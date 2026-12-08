@@ -1,0 +1,4 @@
+# Worker secrets for local dev. Copy to .dev.vars (never committed).
+# In production set these with: npx wrangler secret put <NAME>
+SUPABASE_URL=http://127.0.0.1:54321
+SUPABASE_SERVICE_ROLE_KEY=

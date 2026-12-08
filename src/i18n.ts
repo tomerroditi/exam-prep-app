@@ -1,0 +1,43 @@
+import i18n from "i18next";
+import { initReactI18next } from "react-i18next";
+import he from "./locales/he/common.json";
+import en from "./locales/en/common.json";
+import nounsHe from "./content/nouns/strings.he.json";
+
+export const locales = {
+  he: { dir: "rtl", label: "עברית" },
+  en: { dir: "ltr", label: "English" },
+} as const;
+export type Locale = keyof typeof locales;
+
+const STORAGE_KEY = "exam-prep:locale";
+
+function initialLocale(): Locale {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  return saved && saved in locales ? (saved as Locale) : "he";
+}
+
+// Setting dir on <html> mirrors the whole layout, because the CSS uses logical properties only.
+function applyLocale(locale: string) {
+  const dir = locale in locales ? locales[locale as Locale].dir : "ltr";
+  document.documentElement.lang = locale;
+  document.documentElement.dir = dir;
+}
+
+void i18n.use(initReactI18next).init({
+  // `common` is UI chrome, translated per locale. `nouns` is unit content and exists only in
+  // its content language; it is read through c() in content/nouns/strings.ts.
+  resources: { he: { common: he, nouns: nounsHe }, en: { common: en } },
+  lng: initialLocale(),
+  fallbackLng: "en",
+  defaultNS: "common",
+  interpolation: { escapeValue: false },
+});
+
+applyLocale(i18n.language);
+i18n.on("languageChanged", (locale) => {
+  localStorage.setItem(STORAGE_KEY, locale);
+  applyLocale(locale);
+});
+
+export default i18n;

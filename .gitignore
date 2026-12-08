@@ -1,0 +1,14 @@
+node_modules
+dist
+dev-dist
+.wrangler
+.dev.vars
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+*.log
+.DS_Store
+supabase/.temp
+supabase/.branches
+.cloudflare

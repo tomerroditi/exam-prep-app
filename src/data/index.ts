@@ -1,0 +1,12 @@
+import { createClient } from "@supabase/supabase-js";
+import { createLocalStore } from "./localStore";
+import { createSupabaseStore } from "./supabaseStore";
+import type { DataStore } from "./types";
+
+export * from "./types";
+
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+
+/** Supabase when .env.local is filled in, device storage otherwise. Screens cannot tell the difference. */
+export const store: DataStore = url && anonKey ? createSupabaseStore(createClient(url, anonKey)) : createLocalStore();

@@ -1,0 +1,44 @@
+{
+  "appName": "Exam Prep",
+  "levels": { "0": "Easy", "1": "Medium", "2": "Hard" },
+  "levelDesc": { "0": "First steps", "1": "A bit more", "2": "Language champions" },
+  "level": "Level: {{name}}",
+  "common": { "home": "🏠 Home", "backHome": "🏠 Back to home", "yes": "Yes", "cancel": "Cancel", "ok": "Got it", "signOut": "Sign out", "loading": "Loading…", "error": "Something went wrong. Please try again.", "game": "Game" },
+  "welcome": {
+    "studentTab": "I'm a student", "teacherTab": "I'm a teacher",
+    "code": "What is your class code? 🔑", "codePlaceholder": "The code your teacher gave you", "name": "What is your name? 😊", "namePlaceholder": "First and last name",
+    "go": "Let's go! 🚀",
+    "errName": "Please type your name 🙂", "errCode": "Please type the class code 🙂", "errNotFound": "We couldn't find a class with that code. Check with your teacher 🙂"
+  },
+  "teacherAuth": {
+    "signIn": "Teacher sign-in", "signUp": "Teacher sign-up", "email": "Email", "password": "Password", "displayName": "Full name",
+    "submitIn": "Sign in", "submitUp": "Create account", "toSignUp": "I don't have an account yet", "toSignIn": "I already have an account",
+    "errBad": "Wrong email or password.", "errTaken": "An account with this email already exists.", "errPassword": "The password needs at least 8 characters.", "errFields": "Please fill in every field."
+  },
+  "demo": "Demo mode: data is saved on this device only. Connecting Supabase will sync it across devices.",
+  "home": {
+    "hello": "Hello, {{name}}! 👋", "classLine": "Class {{cls}}", "keepGoing": "Keep going!", "letsStart": "Let's start learning and playing",
+    "notMe": "👋 Not me? Switch student", "notMeConfirm": "Sign out of {{name}}'s account? Progress is kept; come back with the same class code and name.",
+    "chooseLevel": "Choose a level", "passedOf": "{{n}} of {{need}} tasks passed",
+    "unlockRule": "To open the next level, pass {{need}} different tasks at the current level with at least {{pass}}%. Every question has a 🤔 help button with an explanation.",
+    "unlockedByTeacher": "🔓 Every level and task is open for your class.",
+    "otherTasks": "🔄 Tasks you already passed at an earlier level are greyed out. Pick different tasks at this level to meet new games!",
+    "chooseTask": "Choose a task · {{level}} level",
+    "doneNote": "✓ Done · play again to improve", "retryNote": "Try again to reach {{pass}}%", "usedNote": "✓ Done at {{level}} level – pick another task",
+    "lockedToast": "This level is still locked. Pass {{need}} tasks at the previous level first.",
+    "usedToast": "You already passed this task at {{used}} level. At {{level}} level pick another one – {{free}} more tasks are waiting! 🙂",
+    "report": "📊 My report"
+  },
+  "play": { "leaveConfirm": "Go back home? Progress in this round will not be saved.", "notFound": "Task not found." },
+  "report": { "title": "My progress report", "teacherSees": "Your progress is saved and reaches your teacher automatically. You can also share this report with your parents.", "share": "💬 Share report", "copy": "📋 Copy report", "copied": "Report copied." },
+  "teacher": {
+    "title": "My classes", "hello": "Hello, {{name}}", "newClass": "New class", "newClassPlaceholder": "e.g. 4B", "create": "Create class", "noClasses": "No classes yet. Create one and give students the code.",
+    "code": "Join code", "open": "Student list →", "back": "← All classes",
+    "howTo": "Students open the site, choose \"I'm a student\", and type the code and their name.",
+    "unlockAll": "Open every level and task for this class", "noStudents": "No students in this class yet.",
+    "colStudent": "Student", "colLevels": "Tasks passed per level", "colAvg": "Average", "colWeak": "Needs work", "colLast": "Last active", "colRounds": "Rounds",
+    "never": "No activity yet", "details": "Details", "hide": "Hide", "unit": "Unit: {{unit}}"
+  },
+  "pwa": { "updateAvailable": "A new version is available.", "reload": "Reload", "offline": "You are offline." },
+  "notFound": "Page not found"
+}

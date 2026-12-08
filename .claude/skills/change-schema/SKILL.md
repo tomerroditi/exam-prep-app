@@ -1,0 +1,26 @@
+---
+name: change-schema
+description: Change the Postgres schema or an RLS policy. Use when asked to add a table or column, change who can see or write data, or add a database function.
+---
+
+# Change the schema or a policy
+
+The schema and its policies are the most expensive things in this project to get wrong. Read
+`.claude/rules/data-and-rls.md` first.
+
+1. **State the access rule in words** before writing SQL: for each role (student, teacher,
+   parent, signed-out), what can it read and write, and what must it never see.
+2. **New migration**: `npx supabase migration new <name>`. Never edit an applied migration.
+3. In the same migration: create the table, `enable row level security`, add the policies, add
+   indexes for the columns the policies and queries filter on.
+4. Cross-table checks use the `SECURITY DEFINER` helpers (`is_teacher_of`, `is_parent_of`,
+   `owns_class`, `is_enrolled_in`) or a new one written the same way (`set search_path = ''`).
+5. Human-readable content gets a `*_translations` table keyed by locale, never a text column on
+   the main table.
+6. **Tests**: add allowed and refused cases to `supabase/tests/rls_checklist.md` and automate
+   them. A policy without a refused-case test is not done.
+7. **Client**: update `src/data/types.ts`, then `localStore.ts` and `supabaseStore.ts` so both
+   enforce the same rule, then the hooks in `src/app/session.tsx`.
+8. Update `worker/GLOSSARY.md` (tables, roles, functions) and `src/GLOSSARY.md` (client terms).
+9. If the change is hard to reverse (drops data, changes a key, loosens a policy), stop and ask
+   the user before applying it to the hosted project.

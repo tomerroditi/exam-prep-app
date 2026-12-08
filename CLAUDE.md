@@ -1,0 +1,34 @@
+# Exam-prep app
+
+Practice app for school children (first unit: Hebrew nouns, grade 4). Students join a class with
+a code, play activities across three levels, and their teacher sees progress.
+
+## Stack
+
+React + Vite static client (`src/`), a small Hono API on Cloudflare Workers (`worker/`), Supabase
+Postgres + Auth with Row Level Security (`supabase/`). No server rendering. Media goes in R2.
+
+## Commands
+
+- `npm run dev` — client and Worker together on http://localhost:5173
+- `npm run build` — typecheck, then build client assets and the Worker
+- `npm test` — unit tests (Vitest)
+- `npm run deploy` — build and deploy to Cloudflare
+
+## Where things are
+
+- `src/data/` — the `DataStore` interface and its two implementations (device storage, Supabase)
+- `src/domain/` — pure progress rules, no React, no I/O
+- `src/units/<unit>/` — a unit's activities, question generators and config
+- `src/content/<unit>/` — a unit's teaching content and content-language strings
+- `src/locales/` — UI strings per locale
+- `worker/` — API routes that need a secret
+- `supabase/migrations/` — schema and RLS; `supabase/tests/` — what the policies must prove
+
+## Read before changing code
+
+- `.claude/rules/` — the non-negotiable decisions (architecture, RTL, data access, caching, content, privacy)
+- `src/CODING_STANDARDS.md`, `src/GLOSSARY.md` — frontend
+- `worker/CODING_STANDARDS.md`, `worker/GLOSSARY.md` — backend
+
+When you add a term to the code, add it to the matching glossary in the same change.
