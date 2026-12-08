@@ -72,8 +72,9 @@ Working in V0:
 - Hebrew and English interface, RTL/LTR, self-hosted fonts, installable PWA shell
 
 Database: the schema and policies are applied to the hosted Supabase project (EU, Frankfurt), and
-`supabase/tests/rls.sql` passes against it. `src/data/supabaseStore.ts` has **not yet been
-exercised end to end in the browser**: that needs anonymous sign-ins switched on first.
+`supabase/tests/rls.sql` passes against it. `src/data/supabaseStore.ts` has been run against it
+end to end (teacher sign-up, class, two students joining, attempts, roster, unlock-all, a second
+teacher seeing nothing). Anonymous sign-ins are on; "Confirm email" is off while developing.
 
 Not built yet: parent accounts, R2 media, the nightly summary job, the iOS install hint, custom
 SMTP and backups.
