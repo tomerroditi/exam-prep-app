@@ -31,9 +31,23 @@ Cloudflare Workers for work that needs a secret. The decisions behind these rule
 ## Secrets and bindings
 
 - Declared in `cloudflare.config.ts` and in the `Bindings` type, listed in `.dev.vars.example`,
-  set in production with `npx wrangler secret put`. Never in the repo, never in a `VITE_` variable.
+  set in production as Worker secrets (Cloudflare dashboard or CLI). Never in the repo, never in a `VITE_` variable.
 - Declare a secret in the same change as the code that reads it: a declared secret is required
   for `npm run dev`.
+
+## Environment files and credentials
+
+- The only env files in git are `.env.example` and `.dev.vars.example`. They list variable names
+  with placeholders; anything named `*KEY*`, `*SECRET*`, `*TOKEN*` or `*PASSWORD*` is left empty.
+- Real values live in `.env.local` (client) and `.dev.vars` (Worker), which are git-ignored, and
+  in the hosting provider's settings for production. Never paste a real value into code, a test,
+  a doc, a commit message or an issue.
+- `npm run check:env` enforces this and runs in CI. Run it before committing a change that
+  touches configuration.
+- If a credential is ever committed, rotate it first, then remove it. Deleting the line does not
+  remove it from git history.
+- Read secrets from the Worker's bindings (`c.env`), never from a literal. Do not log them, and
+  do not return them in a response or an error body.
 
 ## Responses and caching
 

@@ -52,6 +52,21 @@ The decisions behind these are in `.claude/rules/`. This file is the day-to-day 
 - Progress is always derived from attempts with `buildProgress`; never store a running total.
 - Gated features ask `hasAccess()`.
 
+## Environment files and credentials
+
+- The only env files in git are `.env.example` and `.dev.vars.example`. They list variable names
+  with placeholders; anything named `*KEY*`, `*SECRET*`, `*TOKEN*` or `*PASSWORD*` is left empty.
+- Real values live in `.env.local` (client) and `.dev.vars` (Worker), which are git-ignored, and
+  in the hosting provider's settings for production. Never paste a real value into code, a test,
+  a doc, a commit message or an issue.
+- `npm run check:env` enforces this and runs in CI. Run it before committing a change that
+  touches configuration.
+- If a credential is ever committed, rotate it first, then remove it. Deleting the line does not
+  remove it from git history.
+- A `VITE_` variable is compiled into the public bundle, so it may hold only values that are
+  safe for anyone to read: the Supabase URL and the publishable (anon) key. A service-role key,
+  a secret key or any third-party API secret never gets a `VITE_` name and never appears in `src/`.
+
 ## Tests
 
 - `domain/` rules have unit tests next to them (`*.test.ts`, Vitest). A changed rule needs a
