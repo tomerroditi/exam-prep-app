@@ -63,6 +63,9 @@ Conventions: `src/CODING_STANDARDS.md` and `src/GLOSSARY.md` for the frontend,
 
 ## Status
 
+Live at https://exam-prep-app.tomerroditi1.workers.dev (deployed by hand with `npm run deploy`;
+the Supabase URL and publishable key are baked in from `.env.local` at build time).
+
 Working in V0:
 
 - All twelve activities of the nouns unit, three levels, level unlocking and stars
