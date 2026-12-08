@@ -10,7 +10,8 @@
     "typecheck": "tsc -b",
     "deploy": "npm run build && cf deploy",
     "cf-typegen": "wrangler types",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:env": "node scripts/check-env.mjs"
   },
   "dependencies": {
     "@fontsource/rubik": "^5.3.1",

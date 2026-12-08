@@ -13,7 +13,7 @@ description: Add an endpoint to the Hono Worker. Use when asked for a server-sid
    the user id from it. Never accept a user id from the request body or query.
 4. **Authorize**: call `hasAccess(userId, feature)` for anything gated.
 5. Declare any new secret or binding in `cloudflare.config.ts` and `Bindings`, add it to
-   `.dev.vars.example`, and set it in production with `npx wrangler secret put <NAME>`.
+   `.dev.vars.example`, and set it in production as a Worker secret. Run `npm run check:env` before committing.
 6. Responses for per-user data send `Cache-Control: private, no-store`. Only shared content may
    use the Cache API.
 7. No Node-only libraries. Check a new dependency runs on the Workers runtime before adding it.
