@@ -21,7 +21,7 @@ accounts and progress are saved on the device only.
 3. Sign back in as the teacher to see the class's progress.
 
 Other commands: `npm test` (unit tests), `npm run build` (typecheck and build),
-`npm run deploy` (build and deploy to Cloudflare).
+`npm run deploy:staging`, `npm run deploy:production` (check, test, build and deploy one environment).
 
 > **Windows:** if `npm run dev` fails with `SQLITE_CANTOPEN`, the project path is too long for the
 > local Worker runtime. Move the project to a shorter path, or set `CF_STATE_DIR` to a short
@@ -63,8 +63,7 @@ Conventions: `src/CODING_STANDARDS.md` and `src/GLOSSARY.md` for the frontend,
 
 ## Status
 
-Live at https://exam-prep-app.tomerroditi1.workers.dev (deployed by hand with `npm run deploy`;
-the Supabase URL and publishable key are baked in from `.env.local` at build time).
+See "Environments" below for where it runs.
 
 Working in V0:
 
@@ -82,6 +81,26 @@ teacher seeing nothing). Anonymous sign-ins are on; "Confirm email" is off while
 Not built yet: parent accounts, R2 media, the nightly summary job, the iOS install hint, custom
 SMTP and backups.
 
+## Environments
+
+| | Site | Supabase project | Env file |
+| --- | --- | --- | --- |
+| Production | https://exam-prep-app.tomerroditi1.workers.dev | `exam-prep-app` | `.env.production` |
+| Staging | https://exam-prep-app-staging.tomerroditi1.workers.dev | `exam-prep-staging` | `.env.staging` |
+| Local dev | http://localhost:5173 | staging (or none: demo mode) | `.env.local` |
+
+Both Supabase projects are in EU (Frankfurt) and carry the same migrations. Staging data is
+throwaway. Local development never points at production.
+
+The env files are git-ignored. They hold only the project URL and the publishable key, which are
+public values: copy them from the Supabase dashboard (Project Settings → API Keys) whenever a
+machine needs them. `.env.example` lists the names. Real secrets (none yet) go in Cloudflare's
+Worker secrets and GitHub Actions secrets, never in a file.
+
+A change goes: branch → apply any migration to staging and run `supabase/tests/rls.sql` there →
+`npm run deploy:staging` and try it → merge to `main` → apply the migration to production →
+`npm run deploy:production`. Moving the deploys into GitHub Actions is tracked in issue #1.
+
 ## Connecting Supabase
 
 1. Create a project. **The region cannot be changed later**: pick it for the market and any
@@ -89,7 +108,7 @@ SMTP and backups.
 2. Set the two auth switches listed in `supabase/README.md` (anonymous sign-ins, confirm email).
 3. Apply the migration: `npx supabase link` then `npx supabase db push`.
 4. Run `supabase/tests/rls.sql` in the SQL editor and read the results.
-5. Copy `.env.example` to `.env.local` and fill in the project URL and the publishable key. The
+5. Copy `.env.example` to the env file for that environment (see above) and fill in the URL and the publishable key. The
    app switches from demo mode to Supabase on the next start.
 
 ## Decisions to make before a pilot

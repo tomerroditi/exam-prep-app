@@ -56,7 +56,7 @@ The decisions behind these are in `.claude/rules/`. This file is the day-to-day 
 
 - The only env files in git are `.env.example` and `.dev.vars.example`. They list variable names
   with placeholders; anything named `*KEY*`, `*SECRET*`, `*TOKEN*` or `*PASSWORD*` is left empty.
-- Real values live in `.env.local` (client) and `.dev.vars` (Worker), which are git-ignored, and
+- Real values live in `.env.local`, `.env.staging`, `.env.production` (client) and `.dev.vars` (Worker), which are git-ignored, and
   in the hosting provider's settings for production. Never paste a real value into code, a test,
   a doc, a commit message or an issue.
 - `npm run check:env` enforces this and runs in CI. Run it before committing a change that

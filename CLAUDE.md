@@ -13,7 +13,8 @@ Postgres + Auth with Row Level Security (`supabase/`). No server rendering. Medi
 - `npm run dev` — client and Worker together on http://localhost:5173
 - `npm run build` — typecheck, then build client assets and the Worker
 - `npm test` — unit tests (Vitest)
-- `npm run deploy` — build and deploy to Cloudflare
+- `npm run deploy:staging` / `npm run deploy:production` — check, test, build and deploy one environment
+- `npm run check:env` — fail if a credential could reach the repo
 
 ## Where things are
 

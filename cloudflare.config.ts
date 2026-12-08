@@ -1,9 +1,12 @@
 import { defineConfig } from "cf/config";
 import * as entrypoint from "./worker/index.ts" with { type: "cf-worker" };
 
+// One Worker per environment. scripts/deploy.mjs sets DEPLOY_ENV; anything else is production.
+const name = process.env.DEPLOY_ENV === "staging" ? "exam-prep-app-staging" : "exam-prep-app";
+
 export default defineConfig({
   worker: {
-    name: "exam-prep-app",
+    name,
     compatibilityDate: "2026-12-01",
     compatibilityFlags: ["nodejs_compat"],
     entrypoint,
