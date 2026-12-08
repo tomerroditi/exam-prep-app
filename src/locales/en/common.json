@@ -13,7 +13,7 @@
   "teacherAuth": {
     "signIn": "Teacher sign-in", "signUp": "Teacher sign-up", "email": "Email", "password": "Password", "displayName": "Full name",
     "submitIn": "Sign in", "submitUp": "Create account", "toSignUp": "I don't have an account yet", "toSignIn": "I already have an account",
-    "errBad": "Wrong email or password.", "errTaken": "An account with this email already exists.", "errPassword": "The password needs at least 8 characters.", "errFields": "Please fill in every field."
+    "errBad": "Wrong email or password.", "errTaken": "An account with this email already exists.", "confirmEmail": "We sent you an email. Open the link in it to confirm your address, then sign in here.", "errPassword": "The password needs at least 8 characters.", "errFields": "Please fill in every field."
   },
   "demo": "Demo mode: data is saved on this device only. Connecting Supabase will sync it across devices.",
   "home": {

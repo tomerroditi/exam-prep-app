@@ -3,9 +3,12 @@
 Schema, Row Level Security policies and their tests. These come before any UI that uses them.
 
 - `migrations/` — one SQL file per change. The first one creates identity, classes, content,
-  attempts, entitlements and every policy. It has **not been run against a database yet**.
-- `tests/rls_checklist.md` — what each role must and must not be able to do. Automate it before
-  real student data.
+  attempts, entitlements and every policy. Applied to the hosted project (EU, Frankfurt).
+- `tests/rls.sql` — the policy checks as one script. Paste it into the SQL editor; it acts as
+  each role, reports every check in the error text, and rolls itself back. Run it after any
+  policy change.
+- `tests/rls_checklist.md` — what each role must and must not be able to do. Lines not yet
+  covered by `rls.sql` (parent with a link, `unlock_all` by the owner) are still open.
 
 ## Working with it
 
@@ -32,6 +35,9 @@ npx supabase migration new <name>
 
 ## Project settings the migration cannot set
 
-- Authentication → enable anonymous sign-ins (students).
+- Authentication → Sign In / Providers → enable anonymous sign-ins. Students cannot join without it.
+- Authentication → Sign In / Providers → Email → "Confirm email". On: a teacher must click the
+  emailed link before signing in (the app tells them). The built-in mail sender allows only a
+  couple of emails an hour, so turn it off while developing or set up custom SMTP.
 - Authentication → custom SMTP before the first real user.
 - Database → point-in-time recovery before the first real class.

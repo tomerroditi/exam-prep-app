@@ -1,7 +1,5 @@
 -- Initial schema: identity, classes, content, attempts, entitlements, and the RLS that guards them.
 -- RLS is the whole authorization model: the browser queries these tables directly.
--- STATUS: written but not yet run against a database. Apply to a scratch project and run
--- supabase/tests before trusting it with real student data.
 
 create extension if not exists pgcrypto;
 
@@ -142,8 +140,20 @@ begin
   return v_class;
 end;
 $$;
-revoke all on function public.join_class(text, text) from public;
+revoke all on function public.join_class(text, text) from public, anon;
 grant execute on function public.join_class(text, text) to authenticated;
+
+-- Supabase grants execute on new public functions to anon and authenticated by default, which
+-- exposes them as RPC endpoints. Signed-out callers get none of them; the trigger function gets
+-- no callers at all.
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+revoke all on function public.is_teacher_of(uuid) from public, anon;
+revoke all on function public.is_parent_of(uuid) from public, anon;
+revoke all on function public.owns_class(uuid) from public, anon;
+revoke all on function public.is_enrolled_in(uuid) from public, anon;
+revoke all on function public.generate_join_code() from public, anon;
+grant execute on function public.is_teacher_of(uuid), public.is_parent_of(uuid), public.owns_class(uuid),
+  public.is_enrolled_in(uuid), public.generate_join_code() to authenticated;
 
 -- ---------------------------------------------------------------------------------------------
 -- Content. Structure is language-neutral; every human-readable string lives in a translations

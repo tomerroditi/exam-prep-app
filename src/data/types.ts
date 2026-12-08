@@ -54,7 +54,7 @@ export interface RosterEntry {
 
 export class DataError extends Error {
   constructor(
-    public code: "class_not_found" | "email_taken" | "bad_credentials" | "not_signed_in" | "name_required" | "unknown",
+    public code: "class_not_found" | "email_taken" | "confirm_email" | "bad_credentials" | "not_signed_in" | "name_required" | "unknown",
     message?: string,
   ) {
     super(message ?? code);

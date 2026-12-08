@@ -1,6 +1,5 @@
 // DataStore backed by Supabase. The browser talks to Postgres directly and RLS decides what
 // comes back, so nothing here filters by "who am I" for security: the filters only narrow results.
-// NOT YET EXERCISED against a real project: run the RLS tests in supabase/tests before relying on it.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { DataError, type Attempt, type ClassRoom, type DataStore, type Profile, type Session } from "./types";
 
@@ -64,14 +63,16 @@ export function createSupabaseStore(sb: SupabaseClient): DataStore {
     },
 
     async signUpTeacher(email, password, displayName) {
-      const { error } = await sb.auth.signUp({ email, password, options: { data: { display_name: displayName, role: "teacher" } } });
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { display_name: displayName, role: "teacher" } } });
       if (error) throw new DataError(error.message.toLowerCase().includes("registered") ? "email_taken" : "unknown", error.message);
+      // With "Confirm email" on, sign-up succeeds but there is no session until the link is clicked.
+      if (!data.session) throw new DataError("confirm_email");
       return requireSession();
     },
 
     async signInTeacher(email, password) {
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) throw new DataError("bad_credentials", error.message);
+      if (error) throw new DataError(error.code === "email_not_confirmed" ? "confirm_email" : "bad_credentials", error.message);
       return requireSession();
     },
 

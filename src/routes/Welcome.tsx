@@ -66,7 +66,7 @@ function TeacherAuth() {
       setSession(mode === "up" ? await store.signUpTeacher(email, password, displayName) : await store.signInTeacher(email, password));
     } catch (err) {
       const code = err instanceof DataError ? err.code : "unknown";
-      setError(t(code === "email_taken" ? "teacherAuth.errTaken" : code === "bad_credentials" ? "teacherAuth.errBad" : "common.error"));
+      setError(t(code === "email_taken" ? "teacherAuth.errTaken" : code === "bad_credentials" ? "teacherAuth.errBad" : code === "confirm_email" ? "teacherAuth.confirmEmail" : "common.error"));
     } finally {
       setBusy(false);
     }
