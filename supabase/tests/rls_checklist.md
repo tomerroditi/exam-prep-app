@@ -1,38 +1,45 @@
-# RLS test checklist
+# Access-rule checklist
 
-The policies are the entire authorization model, so each line below must be proven with a real
-session token before real student data is loaded. Turn each into an automated test (pgTAP or a
-script using `supabase-js` with three signed-in clients) and keep it in this folder.
+The policies are the entire authorization model. Every line below is proven by a check in
+`rls.sql`; add the line and the check together when a policy changes.
 
-Set up: teacher T1 with class C1, teacher T2 with class C2, student S1 in C1, student S2 in C2,
-parent P1 linked to S1.
+Set up: admin ADM; teachers T1 (school A, class 4/1 with Dana and Noam), T2 (school B, class 4/1
+with Omer), T3 (pending); anonymous sessions S1..S4; parent P1 linked to Dana.
 
 ## Must be allowed
 
-- [ ] S1 inserts an attempt with `student_id = S1`.
-- [ ] S1 reads their own attempts and profile, and class C1.
-- [ ] T1 reads S1's profile and attempts, and lists C1's enrolments.
-- [ ] T1 updates `unlock_all` on C1.
-- [ ] P1 reads S1's profile, attempts and progress summaries.
-- [ ] An anonymous-auth user calls `join_class` with C1's code and becomes a student in C1.
+- [x] A signed-out visitor lists schools and, for one school, the grade and number of its classes.
+- [x] A teacher picks a school while pending; an admin approves them.
+- [x] An approved teacher creates a class in their own school and adds students; codes are generated.
+- [x] The teacher renames and removes a student, sets `unlock_all`, and issues a new code.
+- [x] A session with the right class and code becomes that student (case and spaces ignored).
+- [x] The student reads their own row and class, and inserts and reads their own attempts.
+- [x] A second device with the same code sees the same attempts.
+- [x] The teacher reads their students' attempts.
+- [x] A linked parent reads the child's row and attempts.
+- [x] An admin adds schools, sees every adult profile and class, approves, rejects, grants admin.
 
 ## Must be refused (zero rows or an error)
 
-- [ ] S1 reads S2's attempts or profile.
-- [ ] S1 inserts an attempt with `student_id = S2`.
-- [ ] S1 updates or deletes any attempt, including their own.
-- [ ] S1 updates `unlock_all` on C1, or changes their own `role`.
-- [ ] S1 inserts into `enrolments` directly (must go through `join_class`).
-- [ ] T1 reads S2's profile or attempts, or C2.
-- [ ] T1 inserts an attempt for S1.
-- [ ] T2 reads C1 by guessing its id.
-- [ ] P1 reads S2's attempts.
-- [ ] A teacher account calls `join_class` and becomes a student.
-- [ ] A signed-out client reads any table.
-- [ ] Any signed-in user inserts into `questions`, `question_translations` or `entitlements`.
+- [x] A signed-out visitor reads `classes`, `students` or `profiles`, or calls `claim_student`.
+- [x] A pending or rejected teacher creates a class or reads classes, students or attempts.
+- [x] A teacher sets their own `status`, `is_admin` or `role`, or calls the admin functions.
+- [x] A teacher creates a class in another school, for another teacher, or one that already exists.
+- [x] A teacher chooses a student's code, changes a class's grade, or adds a school.
+- [x] A teacher reads, re-codes or removes another teacher's students, or inserts an attempt.
+- [x] A teacher or parent account signs in as a student.
+- [x] A session without a code reads students or classes, or inserts an attempt.
+- [x] A wrong code, or a right code for a different class, signs nobody in.
+- [x] After five wrong codes even the right one is refused for a while.
+- [x] A student inserts an attempt for someone else, updates or deletes any attempt, renames
+      themself, flips `unlock_all`, links a session directly, or reads profiles or the wrong-code log.
+- [x] After a new code, devices on the old code see nothing and the old code fails.
+- [x] An admin removes their own admin flag; an admin reads students.
+- [x] A parent links themself to a child, creates a class or requests a school.
+- [x] Anyone signed in writes `units` or `entitlements`.
+- [x] Any table in `public` has RLS off.
 
-## Open design question
+## Not covered yet
 
-`join_class` ties a student to one anonymous auth user, so the same child on a second device is
-a new student. Decide before the first pilot: a per-student PIN, a teacher-issued personal code,
-or letting the teacher merge duplicates.
+- The class-wide limit (30 wrong codes in 15 minutes).
+- `progress_summaries` (nothing writes it until the nightly job exists).

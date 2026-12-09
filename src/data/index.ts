@@ -8,5 +8,5 @@ export * from "./types";
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
-/** Supabase when .env.local is filled in, device storage otherwise. Screens cannot tell the difference. */
-export const store: DataStore = url && anonKey ? createSupabaseStore(createClient(url, anonKey)) : createLocalStore();
+/** Supabase when the env file is filled in, device storage otherwise. Screens cannot tell the difference. */
+export const store: DataStore = url && anonKey ? createSupabaseStore(createClient(url, anonKey), { url, anonKey }) : createLocalStore();

@@ -24,5 +24,5 @@ First decide which kind of text it is.
 1. Add it to `locales` in `src/i18n.ts` with its direction, and add `src/locales/<code>/common.json`
    with every key.
 2. Register the resource in `i18n.init`.
-3. Test the mixed-direction case: a name in another script inside a sentence, and a join code.
+3. Test the mixed-direction case: a name in another script inside a sentence, and a personal code.
 4. For Arabic or Russian, check every plural key has all the forms that language needs.

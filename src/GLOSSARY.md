@@ -31,16 +31,22 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 
 | Term | Meaning | In code |
 | --- | --- | --- |
-| **Student** | A child. Identified by a display name within a class; no email or password. | `role: "student"` |
-| **Teacher** | An adult account that owns classes and sees their students' progress. | `role: "teacher"` |
+| **Student** | A child in a class, added by the teacher. Signs in with a personal code; no email or password. | `Student`, `role: "student"` |
+| **Personal code** | The 6-character code a teacher gives one student. The student's only credential; works on any device. | `Student.code` |
+| **Teacher** | An adult account (Google or email) that owns classes and sees their students' progress, once approved. | `role: "teacher"` |
+| **Teacher status** | `pending` after sign-up, then `approved` or `rejected` by an admin. Only approved teachers can do anything. | `TeacherStatus` |
+| **Admin** | A teacher account that approves teachers, adds schools and grants admin. | `Profile.isAdmin` |
+| **School** | Where classes live. Added only by admins; its name is public. | `School` |
+| **Onboarding** | What a teacher sees until they have a school and are approved. | `routes/TeacherOnboarding.tsx` |
 | **Parent** | An adult linked to specific children. Modelled, not built yet. | `role: "parent"` |
-| **Profile** | The app's record of a person. | `Profile` |
-| **Class** | A group of students owned by one teacher. | `ClassRoom` |
-| **Join code** | The 6-character code a student types to enter a class. Not a secret. | `joinCode` |
-| **Enrolment** | A student's membership of a class. | `enrolments` |
+| **Profile** | Who is signed in. A teacher's own record; for a student, built from their student row. | `Profile` |
+| **Class** | A grade and a class number in a school, owned by one teacher. Unique in the school. | `ClassRoom` |
+| **Class option** | What the signed-out picker knows about a class: id, grade, number. | `ClassOption` |
+| **Class label** | How a class is written: `ד׳ 3` in Hebrew, `4-3` in English. | `classLabel()` |
+| **Code slip** | The printed card with a student's name, class and personal code. | `.slips` in `TeacherClass` |
 | **Roster** | A class's students with their attempts, as the teacher sees them. | `RosterEntry` |
 | **Unlock-all** | A teacher's switch that opens every level for a class. | `unlockAll` |
-| **Session** | Who is signed in on this device, plus the student's class. | `Session` |
+| **Session** | Who is signed in on this device, plus the student's class and the school. | `Session` |
 
 ## Content and language
 
@@ -61,7 +67,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | Term | Meaning | In code |
 | --- | --- | --- |
 | **DataStore** | The single interface between screens and persistence. | `data/types.ts` |
-| **Local mode / demo mode** | The DataStore backed by device storage, used when Supabase is not configured. | `createLocalStore` |
+| **Local mode / demo mode** | The DataStore backed by device storage, used when Supabase is not configured. Starts with a demo school; the first teacher account is an approved admin. | `createLocalStore` |
 | **Supabase mode** | The DataStore backed by Supabase, on when `VITE_SUPABASE_URL` and key are set. | `createSupabaseStore` |
 | **Shared data** | Same for every user, cacheable for a long time. | `staleTimes.shared` |
 | **Per-user data** | Belongs to one person; memory only, short-lived. | `staleTimes.perUser` |

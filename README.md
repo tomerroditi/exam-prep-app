@@ -1,7 +1,8 @@
 # Exam-prep app
 
-A practice app for school children. Students join their class with a code, learn a topic, play
-activities across three levels, and their teacher sees how each child is doing.
+A practice app for school children. A student picks their school and class, types a personal
+code from their teacher, learns a topic and plays activities across three levels, and the teacher
+sees how each child is doing.
 
 **V0 content:** Hebrew nouns for grade 4 (שמות עצם – כיתה ד׳): a lesson page, five quiz types, a
 find-the-nouns passage and five games, at three difficulty levels. Teaching content © Almog Ezra.
@@ -14,11 +15,25 @@ npm run dev
 ```
 
 Open http://localhost:5173. With no Supabase project configured the app runs in **demo mode**:
-accounts and progress are saved on the device only.
+accounts and progress are saved on the device only, a demo school exists, and the first teacher
+account is an approved admin.
 
-1. Choose "אני מורה" (I'm a teacher), create an account, create a class. You get a join code.
-2. Sign out, choose "אני תלמיד/ה" (I'm a student), enter the code and a name, and play.
+1. Choose "אני מורה" (I'm a teacher), create an account, choose the school, add a class
+   (grade and number) and add students. Each student gets a personal code.
+2. Sign out, choose "אני תלמיד/ה" (I'm a student), pick the school, grade and class, type a
+   code, and play.
 3. Sign back in as the teacher to see the class's progress.
+
+## Who signs in how
+
+| Who | Signs in with | Can do |
+| --- | --- | --- |
+| Student | School, grade, class number, and a personal code from the teacher | Learn, play, see their own progress. Works on any device |
+| Teacher | Google, or email + password | After an admin approves: add a class in their school, add students, print codes, see progress |
+| Admin | Same as a teacher | Approve or reject teachers, add schools, grant admin |
+
+The first admin is set once by hand (see `supabase/README.md`). The full rules are in
+`.claude/rules/accounts-and-login.md`.
 
 Other commands: `npm test` (unit tests), `npm run build` (typecheck and build),
 `npm run deploy:staging`, `npm run deploy:production` (check, test, build and deploy one environment).
@@ -68,15 +83,19 @@ See "Environments" below for where it runs.
 Working in V0:
 
 - All twelve activities of the nouns unit, three levels, level unlocking and stars
-- Class-code sign-in for students, email sign-in for teachers
+- Student sign-in by school, grade, class and personal code; the same code works on any device
+- Teacher sign-in by email (and Google once the provider is switched on), pending until an admin
+  approves; admin screen for approving teachers and adding schools
 - Attempts saved per round with per-topic tallies; progress derived from attempts
-- Teacher dashboard: classes, join codes, per-student progress, weak topics, unlock-all switch
+- Teacher dashboard: classes, student list with printable personal codes, new code for a lost
+  one, per-student progress, weak topics, unlock-all switch
 - Hebrew and English interface, RTL/LTR, self-hosted fonts, installable PWA shell
 
-Database: the schema and policies are applied to the hosted Supabase project (EU, Frankfurt), and
-`supabase/tests/rls.sql` passes against it. `src/data/supabaseStore.ts` has been run against it
-end to end (teacher sign-up, class, two students joining, attempts, roster, unlock-all, a second
-teacher seeing nothing). Anonymous sign-ins are on; "Confirm email" is off while developing.
+Database: both migrations are applied to **staging**, where `supabase/tests/rls.sql` passes
+(97 checks) and `src/data/supabaseStore.ts` has been run end to end (teacher sign-up, admin
+approval, class, students, sign-in by code on two devices, attempts, roster, new code, rejection).
+**Production still has the first migration only** until this change is merged. Anonymous sign-ins
+are on; Google sign-in and "Confirm email" are off until they are configured (issue #5).
 
 Not built yet: parent accounts, R2 media, the nightly summary job, the iOS install hint, custom
 SMTP and backups.
@@ -105,15 +124,16 @@ A change goes: branch → apply any migration to staging and run `supabase/tests
 
 1. Create a project. **The region cannot be changed later**: pick it for the market and any
    data-residency rules, not for latency.
-2. Set the two auth switches listed in `supabase/README.md` (anonymous sign-ins, confirm email).
-3. Apply the migration: `npx supabase link` then `npx supabase db push`.
+2. Set the auth settings listed in `supabase/README.md` (anonymous sign-ins, Google, redirect
+   URLs, confirm email).
+3. Apply the migrations: `npx supabase link` then `npx supabase db push`.
 4. Run `supabase/tests/rls.sql` in the SQL editor and read the results.
 5. Copy `.env.example` to the env file for that environment (see above) and fill in the URL and the publishable key. The
    app switches from demo mode to Supabase on the next start.
+6. Sign up in the app and make yourself the first admin (one SQL line in `supabase/README.md`).
 
 ## Decisions to make before a pilot
 
-- How a student returns on a second device (today a new device is a new student in Supabase mode).
 - Whether Israeli Ministry of Education rules require local hosting (the project is in Frankfurt).
 - Whether YouTube is reachable on the pilot school's network.
 - Point-in-time recovery, or the nightly dump to R2, before the first real class.

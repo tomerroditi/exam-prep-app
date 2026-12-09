@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+import { classLabel } from "../app/labels";
 import { useMyProgress } from "../app/session";
 import { Content } from "../components/ui";
 import type { Session } from "../data";
@@ -15,7 +16,7 @@ export default function Report({ session }: { session: Session }) {
   if (isPending) return <p className="sub">{t("common.loading")}</p>;
 
   const levelNames = Array.from({ length: LEVEL_COUNT }, (_, i) => t(`levels.${i}`, { lng: "he" }));
-  const text = reportText(progress, { name: session.profile.displayName, className: session.classRoom?.name ?? "", unlockAll: session.classRoom?.unlockAll ?? false }, levelNames);
+  const text = reportText(progress, { name: session.profile.displayName, className: session.classRoom ? classLabel(t, session.classRoom, "he") : "", unlockAll: session.classRoom?.unlockAll ?? false }, levelNames);
 
   return (
     <>

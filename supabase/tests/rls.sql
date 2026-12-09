@@ -1,20 +1,31 @@
--- RLS checks. Run the whole file in the Supabase SQL editor (or psql) as one script.
--- It creates fixture users, acts as each role, and ends by RAISING the results, which aborts the
--- transaction: nothing it creates is kept. Read the error text: every line is
---   n | test | got | want
--- and passes when "got" matches "want" ("ERROR" means any error is the expected outcome).
+-- Access-rule checks. Run the whole file in the Supabase SQL editor (or psql) as one script.
+-- It creates fixture users, acts as each role, and ends by RAISING the outcome, which aborts the
+-- transaction: nothing it creates is kept. The error text is either
+--   ALL <n> CHECKS PASSED
+-- or FAILED followed by one line per failing check:  n | test | got | want
+-- ("want" ERROR means any error is the expected outcome).
 begin;
 create temp table r (n int generated always as identity, test text, got text, want text) on commit drop;
 grant all on r to authenticated, anon;
 
+-- a1..a3 teachers, ad admin (Google-style metadata), b1..b4 anonymous sessions, c1 parent.
 insert into auth.users (id, instance_id, aud, role, email, is_anonymous, raw_user_meta_data) values
  ('00000000-0000-0000-0000-0000000000a1','00000000-0000-0000-0000-000000000000','authenticated','authenticated','t1@example.test',false,'{"display_name":"T1","role":"teacher"}'),
  ('00000000-0000-0000-0000-0000000000a2','00000000-0000-0000-0000-000000000000','authenticated','authenticated','t2@example.test',false,'{"display_name":"T2","role":"student"}'),
+ ('00000000-0000-0000-0000-0000000000a3','00000000-0000-0000-0000-000000000000','authenticated','authenticated','t3@example.test',false,'{"display_name":"T3"}'),
+ ('00000000-0000-0000-0000-0000000000ad','00000000-0000-0000-0000-000000000000','authenticated','authenticated','adm@example.test',false,'{"full_name":"Admin G"}'),
  ('00000000-0000-0000-0000-0000000000b1','00000000-0000-0000-0000-000000000000','authenticated','authenticated',null,true,'{}'),
  ('00000000-0000-0000-0000-0000000000b2','00000000-0000-0000-0000-000000000000','authenticated','authenticated',null,true,'{}'),
+ ('00000000-0000-0000-0000-0000000000b3','00000000-0000-0000-0000-000000000000','authenticated','authenticated',null,true,'{}'),
+ ('00000000-0000-0000-0000-0000000000b4','00000000-0000-0000-0000-000000000000','authenticated','authenticated',null,true,'{}'),
  ('00000000-0000-0000-0000-0000000000c1','00000000-0000-0000-0000-000000000000','authenticated','authenticated','p1@example.test',false,'{"display_name":"P1","role":"parent"}');
 insert into r(test,got,want) select 'trigger: metadata role=student becomes teacher', role::text, 'teacher' from public.profiles where id='00000000-0000-0000-0000-0000000000a2';
-insert into r(test,got,want) select 'trigger: anonymous user gets no profile', count(*)::text, '0' from public.profiles where id in ('00000000-0000-0000-0000-0000000000b1','00000000-0000-0000-0000-0000000000b2');
+insert into r(test,got,want) select 'trigger: new teacher is pending, email copied', status||':'||email, 'pending:t1@example.test' from public.profiles where id='00000000-0000-0000-0000-0000000000a1';
+insert into r(test,got,want) select 'trigger: Google full_name becomes display name', display_name, 'Admin G' from public.profiles where id='00000000-0000-0000-0000-0000000000ad';
+insert into r(test,got,want) select 'trigger: anonymous user gets no profile', count(*)::text, '0' from public.profiles where id::text like '%-0000000000b_';
+insert into r(test,got,want) select 'every public table has RLS on', count(*)::text, '0' from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity;
+-- The first admin is set by hand, exactly like this.
+update public.profiles set is_admin=true, status='approved' where id='00000000-0000-0000-0000-0000000000ad';
 
 create function pg_temp.as_user(u text) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub',u,'role','authenticated')::text, true), set_config('role','authenticated',true);
@@ -26,64 +37,159 @@ begin
   insert into r(test,got,want) values (label, coalesce(g,'null'), want);
 end $$;
 
--- Teachers
+-- Pending teacher
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
-select pg_temp.try('T1 creates class', $q$ with i as (insert into public.classes(name,teacher_id) values ('c1','00000000-0000-0000-0000-0000000000a1') returning join_code) select (length(join_code)=6)::text from i $q$, 'true');
-select pg_temp.try('T1 cannot create class owned by T2', $q$ with i as (insert into public.classes(name,teacher_id) values ('x','00000000-0000-0000-0000-0000000000a2') returning 1) select count(*)::text from i $q$, 'ERROR');
-select pg_temp.try('T1 cannot change own role', $q$ with u as (update public.profiles set role='student' where id='00000000-0000-0000-0000-0000000000a1' returning 1) select count(*)::text from u $q$, 'ERROR');
-select pg_temp.try('T1 cannot join_class as a student', $q$ select (public.join_class((select join_code from public.classes limit 1),'x')).name $q$, 'ERROR');
+select pg_temp.try('pending T1 cannot add a school', $q$ with i as (insert into public.schools(name) values ('X') returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('pending T1 cannot approve self by RPC', $q$ with x as (select public.admin_set_teacher_status('00000000-0000-0000-0000-0000000000a1','approved')) select count(*)::text from x $q$, 'ERROR');
+select pg_temp.try('pending T1 cannot make self admin by RPC', $q$ with x as (select public.admin_set_admin('00000000-0000-0000-0000-0000000000a1',true)) select count(*)::text from x $q$, 'ERROR');
+select pg_temp.try('T1 cannot set own status directly', $q$ with u as (update public.profiles set status='approved' where id='00000000-0000-0000-0000-0000000000a1' returning 1) select count(*)::text from u $q$, 'ERROR');
+select pg_temp.try('T1 cannot set own is_admin directly', $q$ with u as (update public.profiles set is_admin=true where id='00000000-0000-0000-0000-0000000000a1' returning 1) select count(*)::text from u $q$, 'ERROR');
+select pg_temp.try('T1 cannot change own role', $q$ with u as (update public.profiles set role='parent' where id='00000000-0000-0000-0000-0000000000a1' returning 1) select count(*)::text from u $q$, 'ERROR');
+select pg_temp.try('T1 sees only own profile', $q$ select string_agg(display_name,',') from public.profiles $q$, 'T1');
+
+-- Admin sets up schools
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+select pg_temp.try('ADM adds schools', $q$ with i as (insert into public.schools(name,city) values ('A','x'),('B','x') returning 1) select count(*)::text from i $q$, '2');
+select pg_temp.try('ADM sees every adult profile', $q$ select count(*)::text from public.profiles $q$, '5');
+select pg_temp.try('ADM cannot remove own admin flag', $q$ with x as (select public.admin_set_admin('00000000-0000-0000-0000-0000000000ad',false)) select count(*)::text from x $q$, 'ERROR');
+
+-- Teachers pick a school, still pending
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select pg_temp.try('T1 requests school A', $q$ with x as (select public.request_school((select id from public.schools where name='A'))) select count(*)::text from x $q$, '1');
+select pg_temp.try('pending T1 cannot create a class', $q$ with i as (insert into public.classes(teacher_id,school_id,grade,class_number) values ('00000000-0000-0000-0000-0000000000a1',(select id from public.schools where name='A'),4,1) returning 1) select count(*)::text from i $q$, 'ERROR');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
-select pg_temp.try('T2 creates class', $q$ with i as (insert into public.classes(name,teacher_id) values ('c2','00000000-0000-0000-0000-0000000000a2') returning 1) select count(*)::text from i $q$, '1');
-select pg_temp.try('T2 sees only own class', $q$ select string_agg(name,',') from public.classes $q$, 'c2');
+select pg_temp.try('T2 requests school B', $q$ with x as (select public.request_school((select id from public.schools where name='B'))) select count(*)::text from x $q$, '1');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a3');
+select pg_temp.try('T3 requests school A', $q$ with x as (select public.request_school((select id from public.schools where name='A'))) select count(*)::text from x $q$, '1');
+
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+select pg_temp.try('ADM approves T1 and T2', $q$ with x as (select public.admin_set_teacher_status(id,'approved') from public.profiles where display_name in ('T1','T2')) select count(*)::text from x $q$, '2');
+
+-- Approved teachers
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select pg_temp.try('T1 creates class 4/1 in school A', $q$ with i as (insert into public.classes(teacher_id,school_id,grade,class_number) values ('00000000-0000-0000-0000-0000000000a1',(select id from public.schools where name='A'),4,1) returning 1) select count(*)::text from i $q$, '1');
+select pg_temp.try('T1 cannot create the same class twice', $q$ with i as (insert into public.classes(teacher_id,school_id,grade,class_number) values ('00000000-0000-0000-0000-0000000000a1',(select id from public.schools where name='A'),4,1) returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('T1 cannot create a class in school B', $q$ with i as (insert into public.classes(teacher_id,school_id,grade,class_number) values ('00000000-0000-0000-0000-0000000000a1',(select id from public.schools where name='B'),4,2) returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('T1 cannot create a class owned by T2', $q$ with i as (insert into public.classes(teacher_id,school_id,grade,class_number) values ('00000000-0000-0000-0000-0000000000a2',(select id from public.schools where name='A'),4,3) returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('approved T1 cannot move school by self', $q$ with x as (select public.request_school((select id from public.schools where name='B'))) select count(*)::text from x $q$, 'ERROR');
+select pg_temp.try('T1 adds two students, codes generated', $q$ with i as (insert into public.students(class_id,display_name) select id, n from public.classes, (values ('Dana'),('Noam')) v(n) returning code) select string_agg(length(code)::text,',') from i $q$, '6,6');
+select pg_temp.try('T1 cannot choose a student code', $q$ with i as (insert into public.students(class_id,display_name,code) select id,'Z','AAAAAA' from public.classes returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('T1 sets unlock_all on own class', $q$ with u as (update public.classes set unlock_all=true returning 1) select count(*)::text from u $q$, '1');
+select pg_temp.try('T1 cannot change the grade of a class', $q$ with u as (update public.classes set grade=5 returning 1) select count(*)::text from u $q$, 'ERROR');
+select pg_temp.try('T1 cannot add a school', $q$ with i as (insert into public.schools(name) values ('X') returning 1) select count(*)::text from i $q$, 'ERROR');
+
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
+select pg_temp.try('T2 creates class 4/1 in school B', $q$ with i as (insert into public.classes(teacher_id,school_id,grade,class_number) values ('00000000-0000-0000-0000-0000000000a2',(select id from public.schools where name='B'),4,1) returning 1) select count(*)::text from i $q$, '1');
+select pg_temp.try('T2 adds a student', $q$ with i as (insert into public.students(class_id,display_name) select id,'Omer' from public.classes returning 1) select count(*)::text from i $q$, '1');
+select pg_temp.try('T2 sees only own class', $q$ select count(*)::text from public.classes $q$, '1');
+select pg_temp.try('T2 sees only own students', $q$ select string_agg(display_name,',') from public.students $q$, 'Omer');
+select pg_temp.try('T2 cannot add a student to T1 class', $q$ with i as (insert into public.students(class_id,display_name) select id,'Z' from public.list_school_classes((select id from public.schools where name='A')) returning 1) select count(*)::text from i $q$, 'ERROR');
+
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a3');
+select pg_temp.try('pending T3 sees no classes', $q$ select count(*)::text from public.classes $q$, '0');
+select pg_temp.try('pending T3 sees no students', $q$ select count(*)::text from public.students $q$, '0');
+
+reset role;
+create temp table ids on commit drop as select s.id, s.display_name, s.code, s.class_id from public.students s;
+grant select on ids to authenticated, anon;
+insert into public.parent_links (parent_id, student_id) select '00000000-0000-0000-0000-0000000000c1', id from ids where display_name='Dana';
+
+-- Signed out: the login pickers and nothing else
+select set_config('request.jwt.claims','{"role":"anon"}',true), set_config('role','anon',true);
+select pg_temp.try('anon lists schools', $q$ select count(*)::text from public.schools $q$, '2');
+select pg_temp.try('anon lists the classes of a school', $q$ select string_agg(grade||'/'||class_number,',') from public.list_school_classes((select id from public.schools where name='A')) $q$, '4/1');
+select pg_temp.try('anon cannot read the classes table', $q$ select count(*)::text from public.classes $q$, '0');
+select pg_temp.try('anon cannot read students', $q$ select count(*)::text from public.students $q$, 'ERROR');
+select pg_temp.try('anon cannot read profiles', $q$ select count(*)::text from public.profiles $q$, '0');
+select pg_temp.try('anon cannot call claim_student', $q$ select public.claim_student((select class_id from ids limit 1),'AAAAAA')::text $q$, 'ERROR');
+select pg_temp.try('anon cannot call is_teacher_of', $q$ select public.is_teacher_of((select id from ids limit 1))::text $q$, 'ERROR');
+select pg_temp.try('anon cannot add a school', $q$ with i as (insert into public.schools(name) values ('X') returning 1) select count(*)::text from i $q$, 'ERROR');
 
 -- Students
-reset role;
-create temp table codes on commit drop as select name, join_code from public.classes;
-grant select on codes to authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
-select pg_temp.try('S1 before joining sees no classes', $q$ select count(*)::text from public.classes $q$, '0');
-select pg_temp.try('S1 cannot insert attempt before joining', $q$ with i as (insert into public.attempts(student_id,unit_id,activity_id,level,score,correct,total) values ('00000000-0000-0000-0000-0000000000b1','he-nouns-grade4','isnoun',0,80,8,10) returning 1) select count(*)::text from i $q$, 'ERROR');
-select pg_temp.try('S1 bad code', $q$ select (public.join_class('ZZZZZZ','Dana')).name $q$, 'ERROR: class_not_found');
-select pg_temp.try('S1 joins c1 (lowercase, spaced code)', $q$ select (public.join_class((select lower(substr(join_code,1,3))||' '||substr(join_code,4) from codes where name='c1'),'  Dana   K ')).name $q$, 'c1');
-select pg_temp.try('S1 profile is student, name normalised', $q$ select role||':'||display_name from public.profiles where id='00000000-0000-0000-0000-0000000000b1' $q$, 'student:Dana K');
-select pg_temp.try('S1 inserts own attempt', $q$ with i as (insert into public.attempts(student_id,unit_id,activity_id,level,score,correct,total) values ('00000000-0000-0000-0000-0000000000b1','he-nouns-grade4','isnoun',0,80,8,10) returning 1) select count(*)::text from i $q$, '1');
-select pg_temp.try('S1 cannot insert attempt for S2', $q$ with i as (insert into public.attempts(student_id,unit_id,activity_id,level,score,correct,total) values ('00000000-0000-0000-0000-0000000000b2','he-nouns-grade4','isnoun',0,80,8,10) returning 1) select count(*)::text from i $q$, 'ERROR');
-select pg_temp.try('S1 cannot update attempt', $q$ with u as (update public.attempts set score=100 returning 1) select count(*)::text from u $q$, '0');
-select pg_temp.try('S1 cannot delete attempt', $q$ with u as (delete from public.attempts returning 1) select count(*)::text from u $q$, '0');
-select pg_temp.try('S1 sees own class only', $q$ select string_agg(name,',') from public.classes $q$, 'c1');
-select pg_temp.try('S1 cannot flip unlock_all', $q$ with u as (update public.classes set unlock_all=true returning 1) select count(*)::text from u $q$, '0');
-select pg_temp.try('S1 cannot enrol directly', $q$ with i as (insert into public.enrolments(class_id,student_id) values (gen_random_uuid(),'00000000-0000-0000-0000-0000000000b1') returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('S1 before the code sees no students', $q$ select count(*)::text from public.students $q$, '0');
+select pg_temp.try('S1 before the code sees no classes', $q$ select count(*)::text from public.classes $q$, '0');
+select pg_temp.try('S1 before the code cannot insert an attempt', $q$ with i as (insert into public.attempts(student_id,unit_id,activity_id,level,score,correct,total) select id,'he-nouns-grade4','isnoun',0,80,8,10 from ids where display_name='Dana' returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('S1 cannot link a session directly', $q$ with i as (insert into public.student_sessions(auth_user_id,student_id) select '00000000-0000-0000-0000-0000000000b1', id from ids where display_name='Dana' returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('S1 wrong code', $q$ select public.claim_student((select class_id from ids where display_name='Dana'),'ZZZZZZ')->>'error' $q$, 'bad_code');
+select pg_temp.try('S1 right code for another class is refused', $q$ select public.claim_student((select class_id from ids where display_name='Omer'),(select code from ids where display_name='Dana'))->>'error' $q$, 'bad_code');
+select pg_temp.try('S1 signs in as Dana (lowercase, spaced code)', $q$ select (public.claim_student(class_id, lower(substr(code,1,3))||' '||substr(code,4)) ? 'student_id')::text from ids where display_name='Dana' $q$, 'true');
+select pg_temp.try('S1 sees only own student row', $q$ select string_agg(display_name,',') from public.students $q$, 'Dana');
+select pg_temp.try('S1 sees own class only', $q$ select string_agg(grade||'/'||class_number,',') from public.classes $q$, '4/1');
+select pg_temp.try('S1 inserts own attempt', $q$ with i as (insert into public.attempts(student_id,unit_id,activity_id,level,score,correct,total) select id,'he-nouns-grade4','isnoun',0,80,8,10 from ids where display_name='Dana' returning 1) select count(*)::text from i $q$, '1');
+select pg_temp.try('S1 cannot insert an attempt for Noam', $q$ with i as (insert into public.attempts(student_id,unit_id,activity_id,level,score,correct,total) select id,'he-nouns-grade4','isnoun',0,80,8,10 from ids where display_name='Noam' returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('S1 cannot update an attempt', $q$ with u as (update public.attempts set score=100 returning 1) select count(*)::text from u $q$, '0');
+select pg_temp.try('S1 cannot delete an attempt', $q$ with u as (delete from public.attempts returning 1) select count(*)::text from u $q$, '0');
+select pg_temp.try('S1 cannot flip unlock_all', $q$ with u as (update public.classes set unlock_all=false returning 1) select count(*)::text from u $q$, '0');
+select pg_temp.try('S1 cannot rename self', $q$ with u as (update public.students set display_name='x' returning 1) select count(*)::text from u $q$, '0');
+select pg_temp.try('S1 cannot add a student', $q$ with i as (insert into public.students(class_id,display_name) select class_id,'Z' from ids limit 1 returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('S1 cannot read profiles', $q$ select count(*)::text from public.profiles $q$, '0');
+select pg_temp.try('S1 cannot read the wrong-code log', $q$ select count(*)::text from public.claim_failures $q$, 'ERROR');
 select pg_temp.try('S1 reads units', $q$ select count(*)::text from public.units $q$, '1');
 select pg_temp.try('S1 cannot write units', $q$ with i as (insert into public.units(id,subject) values ('x','y') returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('S1 cannot write entitlements', $q$ with i as (insert into public.entitlements(class_id,feature) select class_id,'x' from ids limit 1 returning 1) select count(*)::text from i $q$, 'ERROR');
 
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
-select pg_temp.try('S2 joins c2', $q$ select (public.join_class((select join_code from codes where name='c2'),'Noam')).name $q$, 'c2');
-select pg_temp.try('S2 sees no attempts of S1', $q$ select count(*)::text from public.attempts $q$, '0');
-select pg_temp.try('S2 sees only own profile', $q$ select string_agg(display_name,',') from public.profiles $q$, 'Noam');
-select pg_temp.try('S2 sees only own enrolment', $q$ select count(*)::text from public.enrolments $q$, '1');
+select pg_temp.try('S2 signs in as Omer', $q$ select (public.claim_student(class_id, code) ? 'student_id')::text from ids where display_name='Omer' $q$, 'true');
+select pg_temp.try('S2 sees no attempts of Dana', $q$ select count(*)::text from public.attempts $q$, '0');
+select pg_temp.try('S2 sees only own student row', $q$ select string_agg(display_name,',') from public.students $q$, 'Omer');
 
--- Teachers again, now that students exist
-select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
-select pg_temp.try('T1 sees own + own student profiles', $q$ select string_agg(display_name,',' order by display_name) from public.profiles $q$, 'Dana K,T1');
-select pg_temp.try('T1 sees S1 attempt', $q$ select count(*)::text from public.attempts $q$, '1');
-select pg_temp.try('T1 cannot insert attempt', $q$ with i as (insert into public.attempts(student_id,unit_id,activity_id,level,score,correct,total) values ('00000000-0000-0000-0000-0000000000a1','he-nouns-grade4','isnoun',0,80,8,10) returning 1) select count(*)::text from i $q$, 'ERROR');
-select pg_temp.try('T1 roster: 1 enrolment', $q$ select count(*)::text from public.enrolments $q$, '1');
-select pg_temp.try('T1 cannot rename student', $q$ with u as (update public.profiles set display_name='x' where id='00000000-0000-0000-0000-0000000000b1' returning 1) select count(*)::text from u $q$, '0');
+-- The same child on a second device
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b3');
+select pg_temp.try('second device signs in as Dana', $q$ select (public.claim_student(class_id, code) ? 'student_id')::text from ids where display_name='Dana' $q$, 'true');
+select pg_temp.try('second device sees the attempt from the first', $q$ select count(*)::text from public.attempts $q$, '1');
+
+-- Guessing is slowed down
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b4');
+select pg_temp.try('five wrong codes', $q$ select count(*)::text from generate_series(1,5) g, lateral (select public.claim_student((select class_id from ids where display_name='Omer'),'ZZZZZ'||g) c) x where x.c->>'error'='bad_code' $q$, '5');
+select pg_temp.try('then even the right code is refused for a while', $q$ select public.claim_student(class_id, code)->>'error' from ids where display_name='Omer' $q$, 'too_many_attempts');
+
+-- Parent
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+select pg_temp.try('linked parent sees the child''s attempts', $q$ select count(*)::text from public.attempts $q$, '1');
+select pg_temp.try('linked parent sees only the linked child', $q$ select string_agg(display_name,',') from public.students $q$, 'Dana');
+select pg_temp.try('parent cannot self-link', $q$ with i as (insert into public.parent_links select '00000000-0000-0000-0000-0000000000c1', id from ids where display_name='Omer' returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('parent cannot create a class', $q$ with i as (insert into public.classes(teacher_id,school_id,grade,class_number) values ('00000000-0000-0000-0000-0000000000c1',(select id from public.schools where name='A'),6,1) returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('parent cannot request a school', $q$ with x as (select public.request_school((select id from public.schools where name='A'))) select count(*)::text from x $q$, 'ERROR');
+
+-- Teachers again, now that students have played
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
 select pg_temp.try('T2 sees no attempts', $q$ select count(*)::text from public.attempts $q$, '0');
-select pg_temp.try('T2 cannot remove S1 from c1', $q$ with d as (delete from public.enrolments where student_id='00000000-0000-0000-0000-0000000000b1' returning 1) select count(*)::text from d $q$, '0');
+select pg_temp.try('T2 cannot regenerate Dana''s code', $q$ select public.regenerate_student_code((select id from ids where display_name='Dana')) $q$, 'ERROR');
+select pg_temp.try('T2 cannot remove Dana', $q$ with d as (delete from public.students where id=(select id from ids where display_name='Dana') returning 1) select count(*)::text from d $q$, '0');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select pg_temp.try('T1 sees Dana''s attempt', $q$ select count(*)::text from public.attempts $q$, '1');
+select pg_temp.try('T1 cannot insert an attempt', $q$ with i as (insert into public.attempts(student_id,unit_id,activity_id,level,score,correct,total) select id,'he-nouns-grade4','isnoun',0,80,8,10 from ids where display_name='Dana' returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('T1 cannot sign in as a student', $q$ select public.claim_student(class_id, code)::text from ids where display_name='Dana' $q$, 'ERROR');
+select pg_temp.try('T1 renames a student', $q$ with u as (update public.students set display_name='Noam B' where display_name='Noam' returning 1) select count(*)::text from u $q$, '1');
+select pg_temp.try('T1 removes a student', $q$ with d as (delete from public.students where display_name='Noam B' returning 1) select count(*)::text from d $q$, '1');
+select pg_temp.try('T1 regenerates Dana''s code', $q$ select (public.regenerate_student_code(id) <> code)::text from ids where display_name='Dana' $q$, 'true');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
+select pg_temp.try('after a new code the old devices are signed out', $q$ select count(*)::text from public.attempts $q$, '0');
+select pg_temp.try('the old code no longer works', $q$ select public.claim_student(class_id, code)->>'error' from ids where display_name='Dana' $q$, 'bad_code');
 
--- Parent with no link
-select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
-select pg_temp.try('Parent without link sees no attempts', $q$ select count(*)::text from public.attempts $q$, '0');
-select pg_temp.try('Parent cannot self-link', $q$ with i as (insert into public.parent_links values ('00000000-0000-0000-0000-0000000000c1','00000000-0000-0000-0000-0000000000b1') returning 1) select count(*)::text from i $q$, 'ERROR');
-select pg_temp.try('Parent cannot create class', $q$ with i as (insert into public.classes(name,teacher_id) values ('p','00000000-0000-0000-0000-0000000000c1') returning 1) select count(*)::text from i $q$, 'ERROR');
-
--- Signed out
-select set_config('request.jwt.claims','{"role":"anon"}',true), set_config('role','anon',true);
-select pg_temp.try('anon cannot read classes', $q$ select count(*)::text from public.classes $q$, '0');
-select pg_temp.try('anon cannot call join_class', $q$ select (public.join_class('AAAAAA','x')).name $q$, 'ERROR');
-select pg_temp.try('anon cannot call is_teacher_of', $q$ select public.is_teacher_of('00000000-0000-0000-0000-0000000000b1')::text $q$, 'ERROR');
+-- Admin
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+select pg_temp.try('ADM sees every class', $q$ select count(*)::text from public.classes $q$, '2');
+select pg_temp.try('ADM does not see students', $q$ select count(*)::text from public.students $q$, '0');
+select pg_temp.try('ADM rejects T1', $q$ with x as (select public.admin_set_teacher_status('00000000-0000-0000-0000-0000000000a1','rejected')) select count(*)::text from x $q$, '1');
+select pg_temp.try('ADM makes T2 an admin', $q$ with x as (select public.admin_set_admin('00000000-0000-0000-0000-0000000000a2',true)) select count(*)::text from x $q$, '1');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select pg_temp.try('rejected T1 sees no students', $q$ select count(*)::text from public.students $q$, '0');
+select pg_temp.try('rejected T1 sees no attempts', $q$ select count(*)::text from public.attempts $q$, '0');
+select pg_temp.try('rejected T1 cannot change unlock_all', $q$ with u as (update public.classes set unlock_all=false returning 1) select count(*)::text from u $q$, '0');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
+select pg_temp.try('new admin T2 adds a school', $q$ with i as (insert into public.schools(name) values ('C') returning 1) select count(*)::text from i $q$, '1');
 
 reset role;
-do $$ begin raise exception E'RESULTS\n%', (select string_agg(n||' | '||test||' | '||left(got,60)||' | '||want, E'\n' order by n) from r); end $$;
+do $$
+declare v_fails text; v_n int;
+begin
+  select count(*), string_agg(n||' | '||test||' | '||left(got,70)||' | '||want, E'\n' order by n)
+    filter (where not case when want='ERROR' then got like 'ERROR%' else got = want end)
+  into v_n, v_fails from r;
+  if v_fails is null then
+    raise exception 'ALL % CHECKS PASSED', v_n;
+  end if;
+  raise exception E'FAILED\n%', v_fails;
+end $$;

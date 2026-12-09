@@ -21,7 +21,9 @@ Hebrew and English ship first; Arabic, Russian and French follow as data, not en
 
 - Put `dir="auto"` on anything that renders user text (names, class names).
 - Wrap an embedded opposite-direction run in `<bdi>`: formulas, Latin words, codes inside Hebrew.
-- A join code, an email and a password field are always `dir="ltr"`.
+- A personal code, an email and a password field are always `dir="ltr"`.
+- A class is shown through `classLabel()` (`src/app/labels.ts`), never by joining grade and
+  number by hand: grades are letters in Hebrew and numbers in English.
 - Teaching content keeps its own language whatever the UI locale is: wrap it in `<Content>`.
 - The test case that catches most failures: a Hebrew sentence containing `x² + 3x = 12`.
 
