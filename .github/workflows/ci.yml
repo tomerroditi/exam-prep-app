@@ -1,9 +1,8 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
 
 jobs:
   build:
@@ -18,3 +17,24 @@ jobs:
       - run: npm run check:env
       - run: npm test
       - run: npm run build
+
+  # A throwaway database per run: every migration from scratch, then the access-rule checks.
+  # This is where a schema change is proven. Staging only ever gets what is merged to main.
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Applied migrations are not edited
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-migrations.mjs "origin/${{ github.base_ref }}"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start a local database and apply every migration
+        run: supabase start -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector
+      - name: Access-rule checks
+        run: |
+          eval "$(supabase status -o env)"
+          DB_URL="$DB_URL" node scripts/check-rls.mjs

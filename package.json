@@ -12,7 +12,8 @@
     "deploy:production": "node scripts/deploy.mjs production",
     "cf-typegen": "wrangler types",
     "test": "vitest run",
-    "check:env": "node scripts/check-env.mjs"
+    "check:env": "node scripts/check-env.mjs",
+    "check:rls": "node scripts/check-rls.mjs"
   },
   "dependencies": {
     "@fontsource/rubik": "^5.3.1",
