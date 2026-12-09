@@ -11,8 +11,8 @@ The schema and its policies are the most expensive things in this project to get
 1. **State the access rule in words** before writing SQL: for each role (student, pending
    teacher, approved teacher, admin, parent, signed-out), what can it read and write, and what
    must it never see. `.claude/rules/accounts-and-login.md` says who each of them is.
-2. **New migration**: `npx supabase migration new <name>`. Never edit a migration that has
-   reached production.
+2. **New migration**: `npx supabase migration new <name>`. Never edit a migration that is on
+   `main`. Keep it compatible with the code already deployed: add now, remove in a later change.
 3. In the same migration: create the table, `enable row level security`, add the policies, add
    indexes for the columns the policies and queries filter on.
 4. Cross-table checks use the `SECURITY DEFINER` helpers (`is_teacher_of`, `is_parent_of`,
@@ -22,8 +22,10 @@ The schema and its policies are the most expensive things in this project to get
 5. Human-readable content gets a `*_translations` table keyed by locale, never a text column on
    the main table.
 6. **Tests**: add allowed and refused cases to `supabase/tests/rls_checklist.md` and a check
-   for each in `supabase/tests/rls.sql`. Apply the migration to staging and run the script there:
-   it must end with `ALL <n> CHECKS PASSED`. A policy without a refused-case test is not done.
+   for each in `supabase/tests/rls.sql`. Run them on a throwaway database, never on staging:
+   `npx supabase start`, then `npm run check:rls` (CI does the same on the pull request). A
+   policy without a refused-case test is not done. Staging gets the migration when the pull
+   request merges.
 7. **Client**: update `src/data/types.ts`, then `localStore.ts` and `supabaseStore.ts` so both
    enforce the same rule, then the hooks in `src/app/session.tsx`.
 8. Update `worker/GLOSSARY.md` (tables, roles, functions) and `src/GLOSSARY.md` (client terms).
