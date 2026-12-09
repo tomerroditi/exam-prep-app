@@ -91,8 +91,8 @@ Working in V0:
   one, per-student progress, weak topics, unlock-all switch
 - Hebrew and English interface, RTL/LTR, self-hosted fonts, installable PWA shell
 
-Database: both migrations are applied to **staging**, where `supabase/tests/rls.sql` passes
-(97 checks) and `src/data/supabaseStore.ts` has been run end to end (teacher sign-up, admin
+Database: both migrations are applied to **staging**; `supabase/tests/rls.sql` (97 checks) runs
+in CI on every pull request, and `src/data/supabaseStore.ts` has been run end to end (teacher sign-up, admin
 approval, class, students, sign-in by code on two devices, attempts, roster, new code, rejection).
 **Production still has the first migration only** until this change is merged. Anonymous sign-ins
 are on; Google sign-in and "Confirm email" are off until they are configured (issue #5).
@@ -116,9 +116,34 @@ public values: copy them from the Supabase dashboard (Project Settings → API K
 machine needs them. `.env.example` lists the names. Real secrets (none yet) go in Cloudflare's
 Worker secrets and GitHub Actions secrets, never in a file.
 
-A change goes: branch → apply any migration to staging and run `supabase/tests/rls.sql` there →
-`npm run deploy:staging` and try it → merge to `main` → apply the migration to production →
-`npm run deploy:production`. Moving the deploys into GitHub Actions is tracked in issue #1.
+## Deploying
+
+A change goes: branch → pull request → CI → merge to `main` → staging → production.
+
+- **Pull request.** CI builds and tests the client, and starts a throwaway database: every
+  migration from scratch, then `supabase/tests/rls.sql`. It also fails if a migration that is
+  already on the base branch was edited. `main` is protected: both checks must pass.
+- **Merge to `main`.** The `Staging` workflow applies new migrations to the staging database and
+  deploys the staging Worker. This is the only way anything reaches staging, so staging's schema
+  always equals `main`. Do not apply a migration to staging by hand, and do not point a branch's
+  schema change at it: other branches' previews share that database.
+- **Production** is still by hand: apply the migration, then `npm run deploy:production`
+  (issue #1).
+- **Migrations must not break the code that is already running.** Add first; remove in a later
+  change, once nothing deployed reads the old thing.
+
+The `Staging` workflow needs the `staging` GitHub environment (Settings → Environments):
+
+| Kind | Name | Where it comes from |
+| --- | --- | --- |
+| Variable | `SUPABASE_PROJECT_REF`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | public values of the staging project |
+| Secret | `SUPABASE_ACCESS_TOKEN` | Supabase → Account → Access Tokens |
+| Secret | `SUPABASE_DB_PASSWORD` | Supabase → staging project → Database settings |
+| Secret | `CLOUDFLARE_API_TOKEN` | Cloudflare → API Tokens, "Edit Cloudflare Workers" template |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → Workers → Account ID |
+
+To run the database checks yourself (needs Docker and `psql`): `npx supabase start`, then
+`npm run check:rls`.
 
 ## Connecting Supabase
 

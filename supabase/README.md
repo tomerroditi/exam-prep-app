@@ -6,24 +6,26 @@ Schema, Row Level Security policies and their tests. These come before any UI th
   1. `initial_schema`: identity, classes, content, attempts, entitlements and every policy.
   2. `login_redesign`: schools, students with personal codes, teacher approval, admins
      (see `.claude/rules/accounts-and-login.md`).
-- `tests/rls.sql` — the access-rule checks as one script. Paste it into the SQL editor; it acts
-  as each role, rolls itself back, and its error text is `ALL <n> CHECKS PASSED` or the list of
-  failures. Run it after any policy change.
+- `tests/rls.sql` — the access-rule checks as one script. It acts as each role, rolls itself
+  back, and its error text is `ALL <n> CHECKS PASSED` or the list of failures. CI runs it on
+  every pull request; `npm run check:rls` runs it against the local database.
+- `config.toml` — settings of the local and CI database only.
 - `tests/rls_checklist.md` — what each role must and must not be able to do, in words.
 
 ## Working with it
 
-This project does not need Docker: develop against the staging project, and keep production in
-its own project.
+Screens and text can be developed against the staging project without Docker. A schema change
+is developed on a local database, because staging's schema must always equal `main`:
 
 ```
-npx supabase login
-npx supabase link --project-ref <staging project ref>
-npx supabase db push            # apply migrations
 npx supabase migration new <name>
+npx supabase start              # local database in Docker, applies every migration
+npx supabase db reset           # re-apply after editing your new migration
+npm run check:rls               # the access-rule checks (needs psql)
 ```
 
-(`npx supabase start` runs the whole stack locally in Docker instead; it needs several GB of RAM.)
+CI does the same on every pull request. When the pull request merges, the `Staging` workflow
+runs `supabase db push` against the staging project. Nobody runs it by hand.
 
 ## Decided early, expensive to reverse
 
