@@ -21,6 +21,7 @@ The users are minors. COPPA and GDPR-K are in scope, and schools may add data-re
   and signing out removes the link between the device's session and the student.
 - `<Html>` renders trusted repo content only. Never pass it user input or database text without
   sanitizing first.
+- The audit log identifies a student by id and class only.
 - Error tracking (Sentry) must scrub names and free text before it is switched on.
 - Text a child types is never saved. A typed answer is checked in the browser; the attempt keeps
   the score, the counts and the topic tallies, nothing else.

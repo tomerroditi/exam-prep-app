@@ -54,6 +54,7 @@ both sides, the client name is given.
 | `students` | A child in a class: display name and personal code. | `Student` |
 | `student_sessions` | Which student an anonymous session is acting as. | — |
 | `claim_failures` | Wrong-code log used to slow guessing. No client access. | — |
+| `audit_log` | Who did what and when: approvals, admin grants, schools, classes, students added or removed, new codes. Written by triggers, append-only, admins read. Ids only, never a child's name or code. | — |
 | `parent_links` | Which parent may see which student. | — |
 | `units` | One sub-subject of a subject, written for a grade. One row per unit in the client's registry; `attempts` and `class_units` point at it. | `UnitDef`, `UNIT_ID` |
 | `unit_translations` | A unit's title and description per locale. | — |
