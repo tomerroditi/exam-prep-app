@@ -181,7 +181,26 @@ select pg_temp.try('rejected T1 cannot change unlock_all', $q$ with u as (update
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
 select pg_temp.try('new admin T2 adds a school', $q$ with i as (insert into public.schools(name) values ('C') returning 1) select count(*)::text from i $q$, '1');
 
+-- Audit log: written by triggers, read by admins, changed by nobody (T2 is an admin by now)
+select pg_temp.try('admin reads the audit log', $q$ select (count(*) > 0)::text from public.audit_log $q$, 'true');
+select pg_temp.try('approval and rejection are logged with the admin who did them', $q$ select count(*)::text from public.audit_log where action='teacher_status_changed' and target_id='00000000-0000-0000-0000-0000000000a1' and actor_id='00000000-0000-0000-0000-0000000000ad' $q$, '2');
+select pg_temp.try('granting admin is logged', $q$ select count(*)::text from public.audit_log where action='admin_granted' and target_id='00000000-0000-0000-0000-0000000000a2' $q$, '1');
+select pg_temp.try('the first admin, set by hand, is logged with no actor', $q$ select count(*)::text from public.audit_log where action='admin_granted' and target_id='00000000-0000-0000-0000-0000000000ad' and actor_id is null $q$, '1');
+select pg_temp.try('a new code is logged with the teacher who issued it', $q$ select count(*)::text from public.audit_log where action='student_code_changed' and actor_id='00000000-0000-0000-0000-0000000000a1' $q$, '1');
+select pg_temp.try('adding students, classes and schools is logged', $q$ select count(distinct action)::text from public.audit_log where action in ('student_added','class_added','school_added') $q$, '3');
+select pg_temp.try('the log holds no child name and no code', $q$ select count(*)::text from public.audit_log l where l.details::text like '%Dana%' or l.details::text like '%Noam%' or l.details ? 'code' or l.details ? 'display_name' $q$, '0');
+select pg_temp.try('an admin cannot write to the log', $q$ insert into public.audit_log(action,target_table) values ('x','x') $q$, 'ERROR');
+select pg_temp.try('an admin cannot delete from the log', $q$ delete from public.audit_log $q$, 'ERROR');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a3');
+select pg_temp.try('a teacher does not see the audit log', $q$ select count(*)::text from public.audit_log $q$, '0');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
+select pg_temp.try('a student does not see the audit log', $q$ select count(*)::text from public.audit_log $q$, '0');
+select set_config('request.jwt.claims', '{"role":"anon"}', true), set_config('role', 'anon', true);
+select pg_temp.try('signed out cannot read the audit log', $q$ select count(*)::text from public.audit_log $q$, 'ERROR');
+
 reset role;
+select pg_temp.try('even the database owner cannot delete from the log', $q$ delete from public.audit_log $q$, 'ERROR');
+select pg_temp.try('even the database owner cannot change the log', $q$ update public.audit_log set action='x' $q$, 'ERROR');
 do $$
 declare v_fails text; v_n int;
 begin

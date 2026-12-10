@@ -18,6 +18,8 @@ with Omer), T3 (pending); anonymous sessions S1..S4; parent P1 linked to Dana.
 - [x] The teacher reads their students' attempts.
 - [x] A linked parent reads the child's row and attempts.
 - [x] An admin adds schools, sees every adult profile and class, approves, rejects, grants admin.
+- [x] An admin reads the audit log. Approvals, admin grants, new codes and added schools, classes
+      and students are in it, with who did them; a change made by hand has no actor.
 
 ## Must be refused (zero rows or an error)
 
@@ -38,6 +40,9 @@ with Omer), T3 (pending); anonymous sessions S1..S4; parent P1 linked to Dana.
 - [x] A parent links themself to a child, creates a class or requests a school.
 - [x] Anyone signed in writes `units` or `entitlements`.
 - [x] Any table in `public` has RLS off.
+- [x] A teacher, a student or a signed-out visitor reads the audit log.
+- [x] Anyone, the database owner included, writes to, changes or deletes from the audit log.
+- [x] The audit log holds a child's name or a personal code.
 
 ## Not covered yet
 
