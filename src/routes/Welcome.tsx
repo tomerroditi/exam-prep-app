@@ -1,46 +1,112 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useSetSession } from "../app/session";
+import { useAuthOptions, useSchoolClasses, useSchools, useSetSession } from "../app/session";
 import { c } from "../content/nouns/strings";
 import { DataError, store } from "../data";
 
-function StudentJoin() {
+function StudentLogin() {
   const { t } = useTranslation();
   const setSession = useSetSession();
+  const schools = useSchools();
+  const [pickedSchool, setPickedSchool] = useState("");
+  // One school on the list: nothing to choose.
+  const schoolId = pickedSchool || (schools.data?.length === 1 ? schools.data[0].id : "");
+  const classes = useSchoolClasses(schoolId);
+  const [grade, setGrade] = useState("");
+  const [classId, setClassId] = useState("");
   const [code, setCode] = useState("");
-  const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const grades = [...new Set((classes.data ?? []).map((cl) => cl.grade))];
+  const inGrade = (classes.data ?? []).filter((cl) => String(cl.grade) === grade);
+
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (!schoolId || !classId) return setError(t("welcome.errPick"));
     if (!code.trim()) return setError(t("welcome.errCode"));
-    if (!name.trim()) return setError(t("welcome.errName"));
     setBusy(true);
     try {
-      setSession(await store.joinClass(code, name));
+      setSession(await store.signInStudent(classId, code));
     } catch (err) {
-      setError(t(err instanceof DataError && err.code === "class_not_found" ? "welcome.errNotFound" : "common.error"));
+      const errCode = err instanceof DataError ? err.code : "unknown";
+      setError(t(errCode === "bad_code" ? "welcome.errBadCode" : errCode === "too_many_attempts" ? "welcome.errTooMany" : "common.error"));
     } finally {
       setBusy(false);
     }
   }
 
+  if (schools.isPending) return <p className="sub">{t("common.loading")}</p>;
+  if (!schools.data?.length) return <p className="card sub">{t("welcome.noSchools")}</p>;
+
   return (
     <form className="card" onSubmit={submit} noValidate>
       <div className="field">
-        <label htmlFor="code">{t("welcome.code")}</label>
-        {/* A join code is Latin letters and digits even inside a Hebrew page. */}
-        <input id="code" className="text" dir="ltr" autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder={t("welcome.codePlaceholder")} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+        <label htmlFor="school">{t("welcome.school")}</label>
+        <select
+          id="school"
+          className="text"
+          dir="auto"
+          value={schoolId}
+          onChange={(e) => {
+            setPickedSchool(e.target.value);
+            setGrade("");
+            setClassId("");
+            setError("");
+          }}
+        >
+          <option value="">{t("welcome.schoolPlaceholder")}</option>
+          {schools.data.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.city ? `${s.name} · ${s.city}` : s.name}
+            </option>
+          ))}
+        </select>
       </div>
-      <div className="field">
-        <label htmlFor="name">{t("welcome.name")}</label>
-        <input id="name" className="text" dir="auto" autoComplete="off" placeholder={t("welcome.namePlaceholder")} value={name} onChange={(e) => setName(e.target.value)} />
-      </div>
+      {schoolId && classes.data && !classes.data.length && <p className="sub">{t("welcome.noClasses")}</p>}
+      {grades.length > 0 && (
+        <>
+          <div className="field">
+            <label htmlFor="grade">{t("welcome.grade")}</label>
+            <select
+              id="grade"
+              className="text"
+              value={grade}
+              onChange={(e) => {
+                setGrade(e.target.value);
+                setClassId("");
+              }}
+            >
+              <option value="">{t("welcome.gradePlaceholder")}</option>
+              {grades.map((g) => (
+                <option key={g} value={g}>
+                  {t(`grades.${g}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="classNumber">{t("welcome.classNumber")}</label>
+            <select id="classNumber" className="text" value={classId} disabled={!grade} onChange={(e) => setClassId(e.target.value)}>
+              <option value="">{t("welcome.classPlaceholder")}</option>
+              {inGrade.map((cl) => (
+                <option key={cl.id} value={cl.id}>
+                  {t(`grades.${cl.grade}`)} {cl.classNumber}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="code">{t("welcome.code")}</label>
+            {/* A personal code is Latin letters and digits even inside a Hebrew page. */}
+            <input id="code" className="text" dir="ltr" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={12} placeholder={t("welcome.codePlaceholder")} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+          </div>
+        </>
+      )}
       <div className="err" role="alert">
         {error}
       </div>
-      <button type="submit" className="btn primary big" disabled={busy}>
+      <button type="submit" className="btn primary big" disabled={busy || !grades.length}>
         {t("welcome.go")}
       </button>
     </form>
@@ -50,6 +116,7 @@ function StudentJoin() {
 function TeacherAuth() {
   const { t } = useTranslation();
   const setSession = useSetSession();
+  const options = useAuthOptions();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -75,6 +142,14 @@ function TeacherAuth() {
   return (
     <form className="card" onSubmit={submit} noValidate>
       <h2>{t(mode === "in" ? "teacherAuth.signIn" : "teacherAuth.signUp")}</h2>
+      {options.data?.google && (
+        <>
+          <button type="button" className="btn big" onClick={() => void store.signInWithGoogle().catch(() => setError(t("common.error")))}>
+            {t("teacherAuth.google")}
+          </button>
+          <div className="divider">{t("teacherAuth.or")}</div>
+        </>
+      )}
       {mode === "up" && (
         <div className="field">
           <label htmlFor="displayName">{t("teacherAuth.displayName")}</label>
@@ -128,7 +203,7 @@ export default function Welcome() {
           {t("welcome.teacherTab")}
         </button>
       </div>
-      {tab === "student" ? <StudentJoin /> : <TeacherAuth />}
+      {tab === "student" ? <StudentLogin /> : <TeacherAuth />}
     </div>
   );
 }

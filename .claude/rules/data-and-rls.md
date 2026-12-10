@@ -14,8 +14,9 @@ The policies are the entire authorization model. A mistake here is a data leak, 
 - Each new or changed policy gets a line in `supabase/tests/rls_checklist.md` and a test that runs
   with a real session token for every role: allowed cases and, more importantly, refused cases.
 - Cross-table checks inside a policy go through a `SECURITY DEFINER` helper with
-  `set search_path = ''` (`is_teacher_of`, `is_parent_of`, `owns_class`, `is_enrolled_in`), never an
-  inline subquery on another RLS-protected table (it recurses).
+  `set search_path = ''` (`is_teacher_of`, `is_parent_of`, `owns_class`, `is_enrolled_in`,
+  `is_admin`, `is_approved_teacher`, `my_school_id`, `current_student_id`), never an inline
+  subquery on another RLS-protected table (it recurses).
 - Wrap `auth.uid()` as `(select auth.uid())` in policies so it is evaluated once per statement.
 - The service-role key exists only in the Worker. It never appears in `src/`, in a `VITE_` variable
   or in the repo.
@@ -28,13 +29,32 @@ The policies are the entire authorization model. A mistake here is a data leak, 
 - Content is stored language-neutral with a `*_translations` table keyed by locale, from the
   first migration.
 - `entitlements` is keyed by user or class with a feature and a valid-until date.
-- Roles: `student` (anonymous auth + `join_class`), `teacher`, `parent`. A student account is
-  created only by `join_class()`.
+- People: see `accounts-and-login.md`. A student is a `students` row created by the teacher, and
+  an anonymous auth session becomes that student only through `claim_student()`. `profiles` holds
+  adults only (`teacher`, `parent`), with `status`, `is_admin` and `school_id` changed only by
+  `request_school`, `admin_set_teacher_status` and `admin_set_admin`.
+- Student data (`attempts`, `progress_summaries`, `parent_links`) is keyed by `students.id` and
+  policies compare it with `current_student_id()`, never with `auth.uid()`.
+- A function that must record something and report a failure returns the failure; it does not
+  raise (a raise rolls the record back). `claim_student` is the example.
 
 ## Migrations
 
 - One migration per change, created with `npx supabase migration new <name>`. Never edit a
-  migration that has been applied to the hosted project.
+  migration that is on `main` (CI refuses it): fix it with a new one.
+- A schema change is proven in CI, on a throwaway database: every migration from scratch, then
+  `supabase/tests/rls.sql`. Locally: `npx supabase start`, then `npm run check:rls`.
+- **Staging's schema always equals `main`.** The `Staging` workflow applies migrations on merge.
+  Never apply a branch's migration to staging by hand: every other branch's preview shares that
+  database. Production gets a migration only after staging has it.
+- **A migration must not break the code already deployed.** Add first (new table, new nullable
+  column, new function); remove or rename in a later change, once nothing running reads the old
+  thing. If a breaking change cannot be avoided, stop and ask the user.
+- Staging never holds real children's data and is never filled from production. Use made-up names.
+- A new function is callable by everyone until you revoke it: revoke from `public, anon` and
+  grant to `authenticated` (and to `anon` only for the signed-out pickers).
+- A column a client must not set gets a column-level grant, not a policy: a policy cannot compare
+  old and new values.
 - Update `src/data/types.ts`, both `DataStore` implementations and the glossaries in the same change.
 
 ## Before real student data

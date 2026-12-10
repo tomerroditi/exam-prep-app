@@ -1,7 +1,9 @@
 # Exam-prep app
 
-Practice app for school children (first unit: Hebrew nouns, grade 4). Students join a class with
-a code, play activities across three levels, and their teacher sees progress.
+Practice app for school children (first unit: Hebrew nouns, grade 4). A student picks their
+school and class and types a personal code from their teacher, plays activities across three
+levels, and the teacher sees progress. Teachers sign in with Google or email and are approved by
+an admin; admins add schools.
 
 ## Stack
 
@@ -15,6 +17,7 @@ Postgres + Auth with Row Level Security (`supabase/`). No server rendering. Medi
 - `npm test` — unit tests (Vitest)
 - `npm run deploy:staging` / `npm run deploy:production` — check, test, build and deploy one environment
 - `npm run check:env` — fail if a credential could reach the repo
+- `npm run check:rls` — access-rule checks against the local database (`npx supabase start` first)
 
 ## Where things are
 
@@ -28,7 +31,8 @@ Postgres + Auth with Row Level Security (`supabase/`). No server rendering. Medi
 
 ## Read before changing code
 
-- `.claude/rules/` — the non-negotiable decisions (architecture, RTL, data access, caching, content, privacy)
+- `.claude/rules/` — the non-negotiable decisions (architecture, accounts and login, RTL, data
+  access, caching, content, privacy). Start with `accounts-and-login.md` for who can do what.
 - `src/CODING_STANDARDS.md`, `src/GLOSSARY.md` — frontend
 - `worker/CODING_STANDARDS.md`, `worker/GLOSSARY.md` — backend
 

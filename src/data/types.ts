@@ -2,28 +2,58 @@
 // supabase/migrations (camelCase here, snake_case there).
 
 export type Role = "student" | "teacher" | "parent";
+export type TeacherStatus = "pending" | "approved" | "rejected";
 
+/**
+ * Who is signed in. For a teacher this is their `profiles` row. For a student it is built from
+ * their `students` row (id = student id, role = "student"): students have no account of their own.
+ */
 export interface Profile {
   id: string;
   role: Role;
   displayName: string;
+  email?: string;
+  /** Teachers only. Nothing but choosing a school is possible until an admin approves. */
+  status?: TeacherStatus;
+  isAdmin?: boolean;
+  schoolId?: string | null;
 }
 
-export interface ClassRoom {
+export interface School {
   id: string;
-  teacherId: string;
   name: string;
-  /** Short code a student types to join. Not a secret: it grants enrolment, nothing else. */
-  joinCode: string;
+  city: string;
+}
+
+/** What the signed-out class picker may know about a class: its labels, nothing else. */
+export interface ClassOption {
+  id: string;
+  grade: number;
+  classNumber: number;
+}
+
+export interface ClassRoom extends ClassOption {
+  teacherId: string;
+  schoolId: string;
   /** Teacher override: every level is open for the whole class. */
   unlockAll: boolean;
   createdAt: string;
 }
 
+/** A child in a class. Created by the teacher; `code` is the child's only credential. */
+export interface Student {
+  id: string;
+  classId: string;
+  displayName: string;
+  code: string;
+}
+
 export interface Session {
   profile: Profile;
-  /** The class a student is enrolled in. Undefined for teachers. */
+  /** The class a student belongs to. Undefined for teachers. */
   classRoom?: ClassRoom;
+  /** The student's school, or the school a teacher chose. */
+  school?: School;
 }
 
 export interface TopicTally {
@@ -48,13 +78,26 @@ export interface Attempt {
 export type NewAttempt = Omit<Attempt, "id" | "studentId" | "createdAt">;
 
 export interface RosterEntry {
-  student: Profile;
+  student: Student;
   attempts: Attempt[];
 }
 
+export type DataErrorCode =
+  | "bad_code"
+  | "too_many_attempts"
+  | "class_taken"
+  | "class_not_found"
+  | "school_exists"
+  | "email_taken"
+  | "confirm_email"
+  | "bad_credentials"
+  | "not_signed_in"
+  | "not_allowed"
+  | "unknown";
+
 export class DataError extends Error {
   constructor(
-    public code: "class_not_found" | "email_taken" | "confirm_email" | "bad_credentials" | "not_signed_in" | "name_required" | "unknown",
+    public code: DataErrorCode,
     message?: string,
   ) {
     super(message ?? code);
@@ -67,16 +110,40 @@ export interface DataStore {
   getSession(): Promise<Session | null>;
   signOut(): Promise<void>;
 
-  /** Student entry: no email or password, just a class code and a name. */
-  joinClass(joinCode: string, displayName: string): Promise<Session>;
+  // Signed-out pickers
+  listSchools(): Promise<School[]>;
+  listSchoolClasses(schoolId: string): Promise<ClassOption[]>;
+
+  /** Student entry: the class they picked and the personal code from their teacher. */
+  signInStudent(classId: string, code: string): Promise<Session>;
+
+  // Teacher entry
+  /** Which sign-in methods the backend offers besides email + password. */
+  authOptions(): Promise<{ google: boolean }>;
+  /** Leaves the page for Google; the session exists when the browser comes back. */
+  signInWithGoogle(): Promise<void>;
   signUpTeacher(email: string, password: string, displayName: string): Promise<Session>;
   signInTeacher(email: string, password: string): Promise<Session>;
+  /** A teacher picks the school they teach at. Approval by an admin is a separate step. */
+  requestSchool(schoolId: string): Promise<Session>;
 
+  // Approved teacher
   listMyClasses(): Promise<ClassRoom[]>;
-  createClass(name: string): Promise<ClassRoom>;
+  createClass(grade: number, classNumber: number): Promise<ClassRoom>;
   setClassUnlockAll(classId: string, unlockAll: boolean): Promise<void>;
   listRoster(classId: string): Promise<RosterEntry[]>;
+  addStudents(classId: string, displayNames: string[]): Promise<Student[]>;
+  removeStudent(studentId: string): Promise<void>;
+  /** New code for a lost one; devices signed in with the old code are signed out. */
+  regenerateStudentCode(studentId: string): Promise<string>;
 
+  // Admin
+  listTeachers(): Promise<Profile[]>;
+  setTeacherStatus(teacherId: string, status: TeacherStatus): Promise<void>;
+  setAdmin(teacherId: string, isAdmin: boolean): Promise<void>;
+  createSchool(name: string, city: string): Promise<School>;
+
+  // Student
   recordAttempt(attempt: NewAttempt): Promise<Attempt>;
   listMyAttempts(unitId: string): Promise<Attempt[]>;
 }

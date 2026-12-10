@@ -1,5 +1,6 @@
 import { useNavigate, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
+import { classLabel } from "../app/labels";
 import { useMyProgress, useSignOut } from "../app/session";
 import { Content, useDialogs } from "../components/ui";
 import { c } from "../content/nouns/strings";
@@ -44,7 +45,7 @@ export default function Home({ session }: { session: Session }) {
             {t("home.hello", { name })}
           </b>
           <div className="sub">
-            {session.classRoom && <bdi>{t("home.classLine", { cls: session.classRoom.name })}</bdi>} · {t(passedCount(p, 0, RULES) ? "home.keepGoing" : "home.letsStart")}
+            {session.classRoom && <bdi>{t("home.classLine", { cls: classLabel(t, session.classRoom) })}</bdi>} · {t(passedCount(p, 0, RULES) ? "home.keepGoing" : "home.letsStart")}
           </div>
         </div>
       </div>

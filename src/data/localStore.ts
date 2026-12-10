@@ -1,19 +1,35 @@
-// Device-only DataStore used until a Supabase project is configured.
-// It follows the same access rules the RLS policies enforce, so screens behave the same in both modes.
-import { DataError, type Attempt, type ClassRoom, type DataStore, type Profile, type Session } from "./types";
+// Device-only DataStore used when no Supabase project is configured (demo mode).
+// It follows the same access rules the RLS policies enforce, so screens behave the same in both
+// modes. One difference, so a demo is usable alone: the first teacher account on the device
+// becomes an approved admin.
+import { DataError, type Attempt, type ClassRoom, type DataStore, type Profile, type School, type Session, type Student } from "./types";
 
-const KEY = "exam-prep:local-db:v1";
+const KEY = "exam-prep:local-db:v2";
 
 interface Db {
   profiles: Profile[];
   credentials: { email: string; profileId: string; salt: string; hash: string }[];
+  schools: School[];
   classes: ClassRoom[];
-  enrolments: { classId: string; studentId: string }[];
+  students: Student[];
   attempts: Attempt[];
-  sessionProfileId: string | null;
+  session: { kind: "teacher" | "student"; id: string } | null;
 }
 
-const empty = (): Db => ({ profiles: [], credentials: [], classes: [], enrolments: [], attempts: [], sessionProfileId: null });
+const id = () => crypto.randomUUID();
+const now = () => new Date().toISOString();
+const normName = (s: string) => s.trim().replace(/\s+/g, " ");
+const normCode = (s: string) => s.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+const empty = (): Db => ({
+  profiles: [],
+  credentials: [],
+  schools: [{ id: id(), name: "בית ספר לדוגמה · Demo school", city: "" }],
+  classes: [],
+  students: [],
+  attempts: [],
+  session: null,
+});
 
 function load(): Db {
   try {
@@ -22,20 +38,21 @@ function load(): Db {
   } catch {
     // Corrupt or unavailable storage: start clean rather than crash the shell.
   }
-  return empty();
+  const db = empty();
+  save(db);
+  return db;
 }
 function save(db: Db) {
-  localStorage.setItem(KEY, JSON.stringify(db));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db));
+  } catch {
+    // Storage unavailable (private mode): the demo lasts as long as the page.
+  }
 }
 
-const id = () => crypto.randomUUID();
-const now = () => new Date().toISOString();
-const normName = (s: string) => s.trim().replace(/\s+/g, " ");
-const normCode = (s: string) => s.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-
-// No 0/O/1/I: the code is read aloud in a classroom and typed by nine-year-olds.
+// No 0/O/1/I: the code is read from a printed slip and typed by nine-year-olds.
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-export function generateJoinCode(): string {
+export function generateStudentCode(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(6));
   return Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
 }
@@ -46,16 +63,46 @@ async function hashPassword(password: string, salt: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function sessionFor(db: Db, profile: Profile): Session {
-  if (profile.role !== "student") return { profile };
-  const enrolment = db.enrolments.find((e) => e.studentId === profile.id);
-  return { profile, classRoom: db.classes.find((cl) => cl.id === enrolment?.classId) };
+function currentSession(db: Db): Session | null {
+  if (!db.session) return null;
+  if (db.session.kind === "student") {
+    const student = db.students.find((s) => s.id === db.session?.id);
+    if (!student) return null;
+    const classRoom = db.classes.find((cl) => cl.id === student.classId);
+    return {
+      profile: { id: student.id, role: "student", displayName: student.displayName },
+      classRoom,
+      school: db.schools.find((s) => s.id === classRoom?.schoolId),
+    };
+  }
+  const profile = db.profiles.find((p) => p.id === db.session?.id);
+  return profile ? { profile, school: db.schools.find((s) => s.id === profile.schoolId) } : null;
 }
 
-function requireProfile(db: Db): Profile {
-  const profile = db.profiles.find((p) => p.id === db.sessionProfileId);
+function requireTeacher(db: Db): Profile {
+  const profile = db.session?.kind === "teacher" ? db.profiles.find((p) => p.id === db.session?.id) : undefined;
   if (!profile) throw new DataError("not_signed_in");
   return profile;
+}
+function requireApproved(db: Db): Profile {
+  const me = requireTeacher(db);
+  if (me.status !== "approved") throw new DataError("not_allowed");
+  return me;
+}
+function requireAdmin(db: Db): Profile {
+  const me = requireTeacher(db);
+  if (!me.isAdmin) throw new DataError("not_allowed");
+  return me;
+}
+function requireOwnClass(db: Db, classId: string): ClassRoom {
+  const me = requireApproved(db);
+  const classRoom = db.classes.find((cl) => cl.id === classId && cl.teacherId === me.id);
+  if (!classRoom) throw new DataError("class_not_found");
+  return classRoom;
+}
+function requireStudentId(db: Db): string {
+  if (db.session?.kind !== "student") throw new DataError("not_signed_in");
+  return db.session.id;
 }
 
 export function createLocalStore(): DataStore {
@@ -63,45 +110,61 @@ export function createLocalStore(): DataStore {
     mode: "local",
 
     async getSession() {
-      const db = load();
-      const profile = db.profiles.find((p) => p.id === db.sessionProfileId);
-      return profile ? sessionFor(db, profile) : null;
+      return currentSession(load());
     },
 
     async signOut() {
       const db = load();
-      db.sessionProfileId = null;
+      db.session = null;
       save(db);
     },
 
-    async joinClass(joinCode, displayName) {
+    async listSchools() {
+      return [...load().schools].sort((a, b) => a.name.localeCompare(b.name, "he"));
+    },
+
+    async listSchoolClasses(schoolId) {
+      return load()
+        .classes.filter((cl) => cl.schoolId === schoolId)
+        .map(({ id: classId, grade, classNumber }) => ({ id: classId, grade, classNumber }))
+        .sort((a, b) => a.grade - b.grade || a.classNumber - b.classNumber);
+    },
+
+    async signInStudent(classId, code) {
       const db = load();
-      const name = normName(displayName);
-      if (!name) throw new DataError("name_required");
-      const classRoom = db.classes.find((cl) => cl.joinCode === normCode(joinCode));
-      if (!classRoom) throw new DataError("class_not_found");
-      // Same name in the same class is the same child coming back.
-      const ids = new Set(db.enrolments.filter((e) => e.classId === classRoom.id).map((e) => e.studentId));
-      let profile = db.profiles.find((p) => ids.has(p.id) && p.displayName === name);
-      if (!profile) {
-        profile = { id: id(), role: "student", displayName: name };
-        db.profiles.push(profile);
-        db.enrolments.push({ classId: classRoom.id, studentId: profile.id });
-      }
-      db.sessionProfileId = profile.id;
+      const student = db.students.find((s) => s.classId === classId && s.code === normCode(code));
+      if (!student) throw new DataError("bad_code");
+      db.session = { kind: "student", id: student.id };
       save(db);
-      return { profile, classRoom };
+      return currentSession(db) as Session;
+    },
+
+    async authOptions() {
+      return { google: false };
+    },
+
+    async signInWithGoogle() {
+      throw new DataError("not_allowed");
     },
 
     async signUpTeacher(email, password, displayName) {
       const db = load();
       const mail = email.trim().toLowerCase();
       if (db.credentials.some((cr) => cr.email === mail)) throw new DataError("email_taken");
-      const profile: Profile = { id: id(), role: "teacher", displayName: normName(displayName) || mail };
+      const first = !db.profiles.some((p) => p.role === "teacher");
+      const profile: Profile = {
+        id: id(),
+        role: "teacher",
+        displayName: normName(displayName) || mail,
+        email: mail,
+        status: first ? "approved" : "pending",
+        isAdmin: first,
+        schoolId: null,
+      };
       const salt = id();
       db.profiles.push(profile);
       db.credentials.push({ email: mail, profileId: profile.id, salt, hash: await hashPassword(password, salt) });
-      db.sessionProfileId = profile.id;
+      db.session = { kind: "teacher", id: profile.id };
       save(db);
       return { profile };
     },
@@ -110,26 +173,35 @@ export function createLocalStore(): DataStore {
       const db = load();
       const cred = db.credentials.find((cr) => cr.email === email.trim().toLowerCase());
       if (!cred || cred.hash !== (await hashPassword(password, cred.salt))) throw new DataError("bad_credentials");
-      const profile = db.profiles.find((p) => p.id === cred.profileId);
-      if (!profile) throw new DataError("bad_credentials");
-      db.sessionProfileId = profile.id;
+      if (!db.profiles.some((p) => p.id === cred.profileId)) throw new DataError("bad_credentials");
+      db.session = { kind: "teacher", id: cred.profileId };
       save(db);
-      return { profile };
+      return currentSession(db) as Session;
+    },
+
+    async requestSchool(schoolId) {
+      const db = load();
+      const me = requireTeacher(db);
+      if (!db.schools.some((s) => s.id === schoolId)) throw new DataError("not_allowed");
+      if (me.status === "approved" && me.schoolId) throw new DataError("not_allowed");
+      me.schoolId = schoolId;
+      if (me.status === "rejected") me.status = "pending";
+      save(db);
+      return currentSession(db) as Session;
     },
 
     async listMyClasses() {
       const db = load();
-      const me = requireProfile(db);
-      return db.classes.filter((cl) => cl.teacherId === me.id);
+      const me = requireTeacher(db);
+      return db.classes.filter((cl) => cl.teacherId === me.id).sort((a, b) => a.grade - b.grade || a.classNumber - b.classNumber);
     },
 
-    async createClass(name) {
+    async createClass(grade, classNumber) {
       const db = load();
-      const me = requireProfile(db);
-      if (me.role !== "teacher") throw new DataError("not_signed_in");
-      let joinCode = generateJoinCode();
-      while (db.classes.some((cl) => cl.joinCode === joinCode)) joinCode = generateJoinCode();
-      const classRoom: ClassRoom = { id: id(), teacherId: me.id, name: normName(name), joinCode, unlockAll: false, createdAt: now() };
+      const me = requireApproved(db);
+      if (!me.schoolId) throw new DataError("not_allowed");
+      if (db.classes.some((cl) => cl.schoolId === me.schoolId && cl.grade === grade && cl.classNumber === classNumber)) throw new DataError("class_taken");
+      const classRoom: ClassRoom = { id: id(), teacherId: me.id, schoolId: me.schoolId, grade, classNumber, unlockAll: false, createdAt: now() };
       db.classes.push(classRoom);
       save(db);
       return classRoom;
@@ -137,29 +209,93 @@ export function createLocalStore(): DataStore {
 
     async setClassUnlockAll(classId, unlockAll) {
       const db = load();
-      const me = requireProfile(db);
-      const classRoom = db.classes.find((cl) => cl.id === classId && cl.teacherId === me.id);
-      if (!classRoom) throw new DataError("class_not_found");
-      classRoom.unlockAll = unlockAll;
+      requireOwnClass(db, classId).unlockAll = unlockAll;
       save(db);
     },
 
     async listRoster(classId) {
       const db = load();
-      const me = requireProfile(db);
-      if (!db.classes.some((cl) => cl.id === classId && cl.teacherId === me.id)) throw new DataError("class_not_found");
-      return db.enrolments
-        .filter((e) => e.classId === classId)
-        .flatMap((e) => {
-          const student = db.profiles.find((p) => p.id === e.studentId);
-          return student ? [{ student, attempts: db.attempts.filter((a) => a.studentId === student.id) }] : [];
+      requireOwnClass(db, classId);
+      return db.students.filter((s) => s.classId === classId).map((student) => ({ student, attempts: db.attempts.filter((a) => a.studentId === student.id) }));
+    },
+
+    async addStudents(classId, displayNames) {
+      const db = load();
+      requireOwnClass(db, classId);
+      const added = displayNames
+        .map(normName)
+        .filter(Boolean)
+        .map((displayName): Student => {
+          let code = generateStudentCode();
+          while (db.students.some((s) => s.classId === classId && s.code === code)) code = generateStudentCode();
+          const student = { id: id(), classId, displayName, code };
+          db.students.push(student);
+          return student;
         });
+      save(db);
+      return added;
+    },
+
+    async removeStudent(studentId) {
+      const db = load();
+      const student = db.students.find((s) => s.id === studentId);
+      if (!student) return;
+      requireOwnClass(db, student.classId);
+      db.students = db.students.filter((s) => s.id !== studentId);
+      db.attempts = db.attempts.filter((a) => a.studentId !== studentId);
+      save(db);
+    },
+
+    async regenerateStudentCode(studentId) {
+      const db = load();
+      const student = db.students.find((s) => s.id === studentId);
+      if (!student) throw new DataError("not_allowed");
+      requireOwnClass(db, student.classId);
+      student.code = generateStudentCode();
+      save(db);
+      return student.code;
+    },
+
+    async listTeachers() {
+      const db = load();
+      requireAdmin(db);
+      return db.profiles.filter((p) => p.role === "teacher").reverse();
+    },
+
+    async setTeacherStatus(teacherId, status) {
+      const db = load();
+      requireAdmin(db);
+      const teacher = db.profiles.find((p) => p.id === teacherId && p.role === "teacher");
+      if (!teacher) throw new DataError("not_allowed");
+      teacher.status = status;
+      save(db);
+    },
+
+    async setAdmin(teacherId, isAdmin) {
+      const db = load();
+      const me = requireAdmin(db);
+      // An admin cannot remove their own flag, so the last admin cannot lock everyone out.
+      if (me.id === teacherId && !isAdmin) throw new DataError("not_allowed");
+      const teacher = db.profiles.find((p) => p.id === teacherId && p.role === "teacher");
+      if (!teacher) throw new DataError("not_allowed");
+      teacher.isAdmin = isAdmin;
+      if (isAdmin) teacher.status = "approved";
+      save(db);
+    },
+
+    async createSchool(name, city) {
+      const db = load();
+      requireAdmin(db);
+      const school: School = { id: id(), name: normName(name), city: normName(city) };
+      if (db.schools.some((s) => s.name === school.name && s.city === school.city)) throw new DataError("school_exists");
+      db.schools.push(school);
+      save(db);
+      return school;
     },
 
     async recordAttempt(attempt) {
       const db = load();
-      const me = requireProfile(db);
-      const row: Attempt = { ...attempt, id: id(), studentId: me.id, createdAt: now() };
+      const row: Attempt = { ...attempt, id: id(), studentId: requireStudentId(db), createdAt: now() };
       db.attempts.push(row);
       save(db);
       return row;
@@ -167,8 +303,8 @@ export function createLocalStore(): DataStore {
 
     async listMyAttempts(unitId) {
       const db = load();
-      const me = requireProfile(db);
-      return db.attempts.filter((a) => a.studentId === me.id && a.unitId === unitId);
+      const me = requireStudentId(db);
+      return db.attempts.filter((a) => a.studentId === me && a.unitId === unitId);
     },
   };
 }
