@@ -17,6 +17,7 @@ Postgres + Auth with Row Level Security (`supabase/`). No server rendering. Medi
 - `npm test` — unit tests (Vitest)
 - `npm run deploy:staging` / `npm run deploy:production` — check, test, build and deploy one environment
 - `npm run check:env` — fail if a credential could reach the repo
+- `npm run check:rls` — access-rule checks against the local database (`npx supabase start` first)
 
 ## Where things are
 

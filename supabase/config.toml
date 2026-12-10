@@ -1,0 +1,7 @@
+# Local and CI database (`npx supabase start`). The hosted projects are configured in the
+# Supabase dashboard, not from this file: see supabase/README.md.
+project_id = "exam-prep-app"
+
+[auth]
+# Students sign in through an anonymous session (see .claude/rules/accounts-and-login.md).
+enable_anonymous_sign_ins = true

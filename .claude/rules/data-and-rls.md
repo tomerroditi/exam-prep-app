@@ -41,8 +41,16 @@ The policies are the entire authorization model. A mistake here is a data leak, 
 ## Migrations
 
 - One migration per change, created with `npx supabase migration new <name>`. Never edit a
-  migration that has been applied to production. Apply to staging first, run
-  `supabase/tests/rls.sql` there, and only then to production.
+  migration that is on `main` (CI refuses it): fix it with a new one.
+- A schema change is proven in CI, on a throwaway database: every migration from scratch, then
+  `supabase/tests/rls.sql`. Locally: `npx supabase start`, then `npm run check:rls`.
+- **Staging's schema always equals `main`.** The `Staging` workflow applies migrations on merge.
+  Never apply a branch's migration to staging by hand: every other branch's preview shares that
+  database. Production gets a migration only after staging has it.
+- **A migration must not break the code already deployed.** Add first (new table, new nullable
+  column, new function); remove or rename in a later change, once nothing running reads the old
+  thing. If a breaking change cannot be avoided, stop and ask the user.
+- Staging never holds real children's data and is never filled from production. Use made-up names.
 - A new function is callable by everyone until you revoke it: revoke from `public, anon` and
   grant to `authenticated` (and to `anon` only for the signed-out pickers).
 - A column a client must not set gets a column-level grant, not a policy: a policy cannot compare
