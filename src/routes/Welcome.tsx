@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuthOptions, useSchoolClasses, useSchools, useSetSession } from "../app/session";
 import Captcha from "../components/Captcha";
+import { GoogleButton } from "../components/GoogleButton";
 import { DataError, store } from "../data";
 
 /** A captcha token for one sign-in attempt, when the backend asks for one. */
@@ -186,9 +187,7 @@ function TeacherAuth() {
       <h2>{t(mode === "in" ? "teacherAuth.signIn" : "teacherAuth.signUp")}</h2>
       {options.data?.google && (
         <>
-          <button type="button" className="btn big" onClick={() => void store.signInWithGoogle().catch(() => setError(t("common.error")))}>
-            {t("teacherAuth.google")}
-          </button>
+          <GoogleButton label={t("teacherAuth.google")} onClick={() => void store.signInWithGoogle().catch(() => setError(t("common.error")))} />
           <div className="divider">{t("teacherAuth.or")}</div>
         </>
       )}
