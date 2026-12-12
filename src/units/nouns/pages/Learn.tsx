@@ -1,8 +1,8 @@
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { Content, Html } from "../components/ui";
-import { lessonHtml, type Topic } from "../content/nouns";
-import { c } from "../content/nouns/strings";
+import { Content, Html } from "../../../components/ui";
+import { lessonHtml, type Topic } from "../../../content/nouns";
+import { c } from "../../../content/nouns/strings";
 
 const SECTIONS: { topic: Topic; color: string }[] = [
   { topic: "noun", color: "var(--c1)" },
@@ -13,10 +13,10 @@ const SECTIONS: { topic: Topic; color: string }[] = [
   { topic: "find", color: "var(--c1)" },
 ];
 
-export default function Learn() {
+export default function Learn({ base }: { base: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const home = () => void navigate("/");
+  const home = () => void navigate(base);
   return (
     <>
       <div className="row" style={{ marginBlockEnd: 12 }}>
@@ -24,7 +24,7 @@ export default function Learn() {
           {c("acts.learn.n")} 📖
         </h2>
         <button type="button" className="btn home" onClick={home}>
-          {t("common.home")}
+          {t("common.toTasks")}
         </button>
       </div>
       <Content>

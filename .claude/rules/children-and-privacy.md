@@ -21,3 +21,7 @@ The users are minors. COPPA and GDPR-K are in scope, and schools may add data-re
 - `<Html>` renders trusted repo content only. Never pass it user input or database text without
   sanitizing first.
 - Error tracking (Sentry) must scrub names and free text before it is switched on.
+- Rewards compare a child only with themself: no leaderboard, no class ranking, no daily streak.
+  Stickers and stars are derived from the child's own attempts; nothing new is stored about a
+  child to reward them (`docs/adr/0003`).
+- An admin may see a student's name and nothing else about them (`docs/adr/0002`).

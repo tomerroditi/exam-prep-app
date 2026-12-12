@@ -7,7 +7,10 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 
 | Term | Meaning | In code |
 | --- | --- | --- |
-| **Unit** | One subject at one grade, with its own content and activities. First unit: Hebrew nouns, grade 4. | `UNIT_ID`, `src/units/<unit>/` |
+| **Subject** | A school subject (Hebrew). Groups units; a student sees a subject when at least one of its units is on for their class. Its name is UI chrome. | `SubjectDef`, `SUBJECTS` |
+| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. First unit: Hebrew nouns, grade 4. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
+| **Unit registry** | The catalogue of subjects and units. Lives in code, because a unit is code. | `src/units/registry.ts` |
+| **Class unit** | A unit switched on for a class by its teacher. A new class starts with every unit of its grade on. | `ClassUnit`, `useClassUnits` |
 | **Activity** | One playable task inside a unit: a quiz type or a game. | `ActivityDef`, `ACTIVITIES` |
 | **Game** | An activity with arcade mechanics (balloons, rabbits, baskets, memory, boxes). | `game: true` |
 | **Quiz** | An activity made of multiple-choice questions from a generator. | `Quiz`, `GENERATORS` |
@@ -19,7 +22,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Score** | 0–100 for one attempt. | `score` |
 | **Best** | The highest score for an activity at a level. | `Progress.best` |
 | **Passed** | An activity whose best is at or above the pass mark (70). | `PASS`, `passedCount` |
-| **Unlocked** | A level is open when 3 different activities are passed on the level below, or the class has unlock-all. | `NEED`, `isUnlocked` |
+| **Unlocked** | A level is open when 3 different activities are passed on the level below, or the class has unlock-all for the unit. | `NEED`, `isUnlocked` |
 | **Blocked** | An activity already passed at an easier level, closed on this level to steer children to new ones. | `isBlocked` |
 | **Stars** | 1, 2 or 3 for 3, 6 or 9 activities passed on a level. | `starsFor` |
 | **Weak / strong topic** | Under 60% / at least 80% correct, with at least 3 answers. | `weakTopics`, `strongTopics` |
@@ -35,7 +38,9 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Personal code** | The 6-character code a teacher gives one student. The student's only credential; works on any device. | `Student.code` |
 | **Teacher** | An adult account (Google or email) that owns classes and sees their students' progress, once approved. | `role: "teacher"` |
 | **Teacher status** | `pending` after sign-up, then `approved` or `rejected` by an admin. Only approved teachers can do anything. | `TeacherStatus` |
-| **Admin** | A teacher account that approves teachers, adds schools and grants admin. | `Profile.isAdmin` |
+| **Admin** | A teacher account that approves teachers, adds schools and grants admin. Sees each teacher's classes and the names of the students in them; no codes, no progress. | `Profile.isAdmin` |
+| **Control panel** | The admin's pages: teachers (with their classes and student names) and schools. | `routes/admin/`, `/admin` |
+| **Class overview** | What an admin knows about a class: its labels, its teacher and how many students it has. | `ClassOverview` |
 | **School** | Where classes live. Added only by admins; its name is public. | `School` |
 | **Onboarding** | What a teacher sees until they have a school and are approved. | `routes/TeacherOnboarding.tsx` |
 | **Parent** | An adult linked to specific children. Modelled, not built yet. | `role: "parent"` |
@@ -43,9 +48,11 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Class** | A grade and a class number in a school, owned by one teacher. Unique in the school. | `ClassRoom` |
 | **Class option** | What the signed-out picker knows about a class: id, grade, number. | `ClassOption` |
 | **Class label** | How a class is written: `ד׳ 3` in Hebrew, `4-3` in English. | `classLabel()` |
-| **Code slip** | The printed card with a student's name, class and personal code. | `.slips` in `TeacherClass` |
+| **Code slip** | The printed card with a student's name, class and personal code. | `.slips` in `routes/teacher/ClassStudents.tsx` |
 | **Roster** | A class's students with their attempts, as the teacher sees them. | `RosterEntry` |
-| **Unlock-all** | A teacher's switch that opens every level for a class. | `unlockAll` |
+| **Unlock-all** | A teacher's switch that opens every level of one unit for a class. | `ClassUnit.unlockAll` |
+| **Class page** | A teacher's view of one class, in three tabs: Students (names, codes, slips), Progress (one unit at a time) and Units (what the class sees). | `routes/teacher/ClassLayout.tsx` |
+| **Student home** | The first page a student sees: their subjects and the units that are on for their class. | `routes/student/StudentHome.tsx` |
 | **Session** | Who is signed in on this device, plus the student's class and the school. | `Session` |
 
 ## Content and language
@@ -60,7 +67,8 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Distractor** | A wrong option or a non-noun word placed to test the child. | `NonNoun` |
 | **Passage** | A short text in which the child marks the nouns. | `PASSAGES` |
 | **Help** | The explanation for a topic, opened from any question. | `HelpModal`, `helpHtml` |
-| **Lesson** | The page that shows every explanation in the unit. | `routes/Learn.tsx` |
+| **Lesson** | The page that shows every explanation in the unit. | `units/nouns/pages/Learn.tsx` |
+| **Unit pages** | A unit's own screens (unit home, lesson, play, report), mounted under `/unit/<unit id>` and loaded on demand. | `UnitDef.Pages`, `units/<unit>/pages/` |
 
 ## Technical
 

@@ -1,36 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
-import { classLabel } from "../app/labels";
-import { useCreateClass, useMyClasses, useSignOut } from "../app/session";
-import { DataError, type Session } from "../data";
+import { classLabel } from "../../app/labels";
+import { useCreateClass, useMyClasses } from "../../app/session";
+import { DataError, type Session } from "../../data";
+import { unitIdsForGrade } from "../../units/registry";
 
 const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
 const CLASS_NUMBERS = Array.from({ length: 12 }, (_, i) => i + 1);
 
-export function TeacherBar({ session }: { session: Session }) {
-  const { t } = useTranslation();
-  const signOut = useSignOut();
-  return (
-    <div className="topbar">
-      <div className="who">
-        <b dir="auto">{t("teacher.hello", { name: session.profile.displayName })}</b>
-      </div>
-      <div className="actions">
-        {session.profile.isAdmin && (
-          <Link className="btn small" to="/admin" style={{ textDecoration: "none" }}>
-            {t("teacher.admin")}
-          </Link>
-        )}
-        <button type="button" className="btn small" onClick={() => void signOut()}>
-          {t("common.signOut")}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-export default function Teacher({ session }: { session: Session }) {
+/** A teacher's first page: their classes, and the form that adds one. */
+export default function Classes({ session }: { session: Session }) {
   const { t } = useTranslation();
   const classes = useMyClasses(session);
   const create = useCreateClass(session);
@@ -39,19 +19,18 @@ export default function Teacher({ session }: { session: Session }) {
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    create.mutate({ grade: Number(grade), classNumber: Number(classNumber) });
+    // A new class starts with every unit written for its grade; the teacher changes that on the Units tab.
+    create.mutate({ grade: Number(grade), classNumber: Number(classNumber), unitIds: unitIdsForGrade(Number(grade)) });
   }
 
   return (
     <>
-      <TeacherBar session={session} />
       <h1>{t("teacher.title")}</h1>
       {session.school && (
         <p className="sub" dir="auto">
           {t("teacher.school", { school: session.school.name })}
         </p>
       )}
-      <p className="sub">{t("teacher.howTo")}</p>
       <form className="card" onSubmit={submit}>
         <h2>{t("teacher.newClass")}</h2>
         <div className="row" style={{ justifyContent: "flex-start", gap: 12 }}>

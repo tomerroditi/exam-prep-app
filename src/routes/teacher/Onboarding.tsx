@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useRefreshSession, useSchools, useSetSession } from "../app/session";
-import { store, type Session } from "../data";
-import { TeacherBar } from "./Teacher";
+import { useRefreshSession, useSchools, useSetSession } from "../../app/session";
+import { store, type Session } from "../../data";
 
 /** Shown to a teacher until they have a school and an admin has approved the account. */
 export default function TeacherOnboarding({ session }: { session: Session }) {
@@ -31,7 +30,6 @@ export default function TeacherOnboarding({ session }: { session: Session }) {
 
   return (
     <>
-      <TeacherBar session={session} />
       <h1 dir="auto">{t("onboarding.title", { name: displayName })}</h1>
       {status === "rejected" && (
         <div className="card">
