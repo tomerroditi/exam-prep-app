@@ -2,7 +2,9 @@ import { Mascot } from "../rewards/Mascot";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuthOptions, useSchoolClasses, useSchools, useSetSession } from "../app/session";
+import { AppLogo } from "../components/AppLogo";
 import Captcha from "../components/Captcha";
+import { GoogleButton } from "../components/GoogleButton";
 import { DataError, store } from "../data";
 
 /** A captcha token for one sign-in attempt, when the backend asks for one. */
@@ -183,12 +185,13 @@ function TeacherAuth() {
 
   return (
     <form className="card" onSubmit={submit} noValidate>
-      <h2>{t(mode === "in" ? "teacherAuth.signIn" : "teacherAuth.signUp")}</h2>
+      <div className="authTitle">
+        <h2>{t(mode === "in" ? "teacherAuth.signIn" : "teacherAuth.signUp")}</h2>
+        <p>{t(mode === "in" ? "teacherAuth.signInSub" : "teacherAuth.signUpSub")}</p>
+      </div>
       {options.data?.google && (
         <>
-          <button type="button" className="btn big" onClick={() => void store.signInWithGoogle().catch(() => setError(t("common.error")))}>
-            {t("teacherAuth.google")}
-          </button>
+          <GoogleButton label={t("teacherAuth.google")} onClick={() => void store.signInWithGoogle().catch(() => setError(t("common.error")))} />
           <div className="divider">{t("teacherAuth.or")}</div>
         </>
       )}
@@ -204,7 +207,21 @@ function TeacherAuth() {
       </div>
       <div className="field">
         <label htmlFor="password">{t("teacherAuth.password")}</label>
-        <input id="password" className="text" type="password" dir="ltr" autoComplete={mode === "up" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} />
+        <input
+          id="password"
+          className="text"
+          type="password"
+          dir="ltr"
+          autoComplete={mode === "up" ? "new-password" : "current-password"}
+          aria-describedby={mode === "up" ? "passwordHint" : undefined}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        {mode === "up" && (
+          <p id="passwordHint" className="hint">
+            {t("teacherAuth.passwordHint")}
+          </p>
+        )}
       </div>
       {captcha.widget}
       <div className="err" role="alert">
@@ -213,7 +230,8 @@ function TeacherAuth() {
       <button type="submit" className="btn primary big" disabled={busy || !captcha.ready}>
         {t(mode === "in" ? "teacherAuth.submitIn" : "teacherAuth.submitUp")}
       </button>
-      <div className="footer">
+      <p className="authSwitch">
+        {t(mode === "in" ? "teacherAuth.noAccount" : "teacherAuth.haveAccount")}{" "}
         <button
           type="button"
           className="link"
@@ -222,9 +240,9 @@ function TeacherAuth() {
             setError("");
           }}
         >
-          {t(mode === "in" ? "teacherAuth.toSignUp" : "teacherAuth.toSignIn")}
+          {t(mode === "in" ? "teacherAuth.signUpLink" : "teacherAuth.signInLink")}
         </button>
-      </div>
+      </p>
     </form>
   );
 }
@@ -234,14 +252,20 @@ export default function Welcome() {
   const [tab, setTab] = useState<"student" | "teacher">("student");
   return (
     <div className="welcome">
-      {tab === "student" ? <Mascot className="stack" mood="encouraging" size={104} say={t("mascot.welcome", { mascot: t("mascot.name") })} /> : <div className="emo">🎈</div>}
-      <h1>{t("appName")}</h1>
-      <p className="sub">{t("welcome.tagline")}</p>
-      <div className="tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === "student"} className={`btn ${tab === "student" ? "sel" : ""}`} onClick={() => setTab("student")}>
+      <header className="authHead">
+        {tab === "student" ? (
+          <Mascot className="stack" mood="encouraging" size={88} say={t("mascot.welcome", { mascot: t("mascot.name") })} />
+        ) : (
+          <AppLogo />
+        )}
+        <h1>{t("appName")}</h1>
+        <p className="sub">{t(tab === "student" ? "welcome.tagline" : "welcome.teacherTagline")}</p>
+      </header>
+      <div className="seg" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === "student"} onClick={() => setTab("student")}>
           {t("welcome.studentTab")}
         </button>
-        <button type="button" role="tab" aria-selected={tab === "teacher"} className={`btn ${tab === "teacher" ? "sel" : ""}`} onClick={() => setTab("teacher")}>
+        <button type="button" role="tab" aria-selected={tab === "teacher"} onClick={() => setTab("teacher")}>
           {t("welcome.teacherTab")}
         </button>
       </div>

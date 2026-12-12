@@ -21,10 +21,12 @@ function initialLocale(): Locale {
 }
 
 // Setting dir on <html> mirrors the whole layout, because the CSS uses logical properties only.
+// The browser tab shows the app's name in the active locale.
 function applyLocale(locale: string) {
   const dir = locale in locales ? locales[locale as Locale].dir : "ltr";
   document.documentElement.lang = locale;
   document.documentElement.dir = dir;
+  document.title = i18n.t("appName", { lng: locale });
 }
 
 void i18n.use(initReactI18next).init({
