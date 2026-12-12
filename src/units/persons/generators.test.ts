@@ -1,0 +1,117 @@
+import { describe, expect, it, vi } from "vitest";
+import { ALL_IDX, NAMES, PRES_IDX, PRON, READ, T, VERBS } from "../../content/persons";
+import { LEVEL_COUNT, ROUND } from "./config";
+import { GENERATORS, mixedQuestions } from "./generators";
+import { RULES } from "./rules";
+
+// The strings module starts i18n, which needs a browser. The questions only need distinct texts:
+// a key with its variables stands in for the sentence.
+vi.mock("../../content/persons/strings", () => ({
+  c: (key: string, vars?: Record<string, unknown>) => (vars ? `${key}:${Object.values(vars).join("|")}` : key),
+  cList: () => [],
+}));
+// The explanations are HTML built from the same data; the questions never read them.
+vi.mock("../../content/persons/help.raw", () => ({ HELP: {}, conjTable: () => "" }));
+
+const LEVELS = Array.from({ length: LEVEL_COUNT }, (_, i) => i);
+const QUIZZES = ["who", "tense", "fill", "command", "tf"] as const;
+/** Random rounds: build each a few times so a rare bad draw shows up. */
+const rounds = (id: (typeof QUIZZES)[number], level: number) => Array.from({ length: 30 }, () => GENERATORS[id](level));
+
+describe("the persons content", () => {
+  it("conjugates every verb for every pronoun", () => {
+    expect(PRON).toHaveLength(10);
+    for (const v of VERBS) {
+      for (const tense of ["past", "pres", "fut"] as const) {
+        expect(v.f[tense]).toHaveLength(10);
+        for (const form of v.f[tense]) expect(form.length).toBeGreaterThan(2);
+      }
+      expect(Object.keys(v.f.imp).map(Number)).toEqual([1, 2, 6, 7]);
+    }
+  });
+
+  it("conjugates a regular verb the way the lesson's table shows it", () => {
+    const write = VERBS.find((v) => v.r === "כתב")!;
+    expect(write.f.past.slice(0, 5)).toEqual(["כתבתי", "כתבת", "כתבת", "כתב", "כתבה"]);
+    expect(write.f.pres[1]).toBe("כותב");
+    expect(write.f.pres[2]).toBe("כותבת");
+    expect(write.f.fut[0]).toBe("אכתוב");
+    expect(write.f.fut[2]).toBe("תכתבי");
+    expect(write.f.imp[1]).toBe("כתוב");
+    // A verb whose future takes "a" (ילמד), and a final letter in its end form.
+    const learn = VERBS.find((v) => v.r === "למד")!;
+    expect(learn.f.fut[3]).toBe("ילמד");
+    const guard = VERBS.find((v) => v.r === "שמר")!;
+    expect(guard.f.past[3]).toBe("שמר");
+    expect(VERBS.find((v) => v.r === "זרק")!.f.pres[1]).toBe("זורק");
+  });
+
+  it("starts every future form with one of the letters א, י, ת, נ", () => {
+    for (const v of VERBS) for (const form of v.f.fut) expect("איתנ").toContain(form[0]);
+  });
+
+  it("has a name to speak to for every imperative form, and time words for every tense", () => {
+    for (const i of [1, 2, 6, 7]) expect(NAMES[i].length).toBeGreaterThan(0);
+    for (const tense of ["past", "pres", "fut"] as const) expect(T[tense].w.length).toBeGreaterThan(0);
+    expect(PRES_IDX.every((i) => ALL_IDX.includes(i))).toBe(true);
+  });
+
+  it("has a passage with slots and questions at every level", () => {
+    for (const level of LEVELS) {
+      expect(READ[level].p).toMatch(/\[\[.+?\|.+?\]\]/);
+      expect(READ[level].q.length).toBeGreaterThan(0);
+      for (const [, slot] of READ[level].p.matchAll(/\[\[(.+?)\]\]/g)) expect(new Set(slot.split("|")).size).toBe(3);
+    }
+  });
+});
+
+describe("the persons questions", () => {
+  it("builds full rounds whose answer is one of at least two different options", () => {
+    for (const level of LEVELS)
+      for (const id of QUIZZES)
+        for (const round of rounds(id, level)) {
+          expect(round).toHaveLength(ROUND);
+          for (const q of round) {
+            expect(q.opts).toContain(q.ans);
+            expect(q.opts.length).toBeGreaterThanOrEqual(2);
+            expect(new Set(q.opts).size).toBe(q.opts.length);
+            expect(q.opts.every((o) => typeof o === "string" && o.length > 0 && !o.includes("undefined"))).toBe(true);
+            expect(q.after).not.toContain("undefined");
+          }
+        }
+  });
+
+  it("mixes letter questions into 'who is the person?': 2, 4 and 3 by level", () => {
+    for (const [level, letters] of [[0, 2], [1, 4], [2, 3]] as const)
+      for (const round of rounds("who", level)) expect(round.filter((q) => q.topic === "eitan")).toHaveLength(letters);
+  });
+
+  it("asks about the imperative as a tense only at the hard level", () => {
+    for (const round of rounds("tense", 0)) for (const q of round) expect(q.opts).toHaveLength(3);
+    for (const round of rounds("tense", 2)) for (const q of round) expect(q.opts).toHaveLength(4);
+  });
+
+  it("tallies each question kind under its own topic", () => {
+    const topics = (id: (typeof QUIZZES)[number]) => new Set(GENERATORS[id](2).map((q) => q.topic));
+    expect([...topics("tense")]).toEqual(["tense"]);
+    expect([...topics("fill")]).toEqual(["conj"]);
+    expect([...topics("command")]).toEqual(["imp"]);
+    expect([...topics("tf")]).toEqual(["agree"]);
+  });
+
+  it("mixes a bonus round of the size asked, without a repeat", () => {
+    for (const level of LEVELS)
+      for (const count of [9, 10])
+        for (let n = 0; n < 20; n++) {
+          const round = mixedQuestions(level, count);
+          expect(round).toHaveLength(count);
+          expect(new Set(round.map((q) => q.key)).size).toBe(count);
+        }
+  });
+
+  it("counts six scored activities, three to open a level", () => {
+    expect(RULES.scoredIds).toEqual(["who", "tense", "fill", "command", "tf", "read"]);
+    expect(RULES.need).toBe(3);
+    expect(RULES.stars).toEqual([4, 5]);
+  });
+});

@@ -8,7 +8,7 @@ paths:
 
 - The nouns unit's word pools, sentences, passages and explanations are © Almog Ezra and were
   ported verbatim. Do not reword, "fix" or extend them without the author's say-so; propose
-  changes instead. Keep the credit line in the app footer and in shared reports.
+  changes instead. Keep the credit line in the app footer and in the report text.
 - `*.raw.ts` files are the verbatim port. Read them only through the typed `index.ts` next to them.
 - Content has a language of its own (`CONTENT_LOCALE`), independent of the UI locale. Render it
   inside `<Content>` and read its strings with `c()`.

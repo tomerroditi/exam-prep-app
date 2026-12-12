@@ -10,14 +10,16 @@ the [README](../README.md); open work is in the GitHub issues.
 
 ## What the app is
 
-A practice app for school children. The first unit is Hebrew nouns for grade 4. A student plays
-activities across three levels; the teacher sees each student's progress and weak topics.
+A practice app for school children. Teaching material is organised as **subjects** (Hebrew) and
+their **units** (nouns, connectives…); the first unit is Hebrew nouns for grade 4. A teacher
+chooses which units each class sees. A student plays a unit's activities across its levels; the
+teacher sees each student's progress and weak topics.
 
 | Who | How they get in |
 | --- | --- |
 | Student | Picks school, grade and class, then types a personal code from the teacher |
 | Teacher | Google sign-in, or email and password. An admin approves the account before it can do anything |
-| Admin | A teacher with the admin flag. Approves teachers and adds schools |
+| Admin | A teacher with the admin flag. Approves teachers and adds schools in the control panel, and can see each teacher's classes and the names of their students |
 
 A student has no email and no password of their own. The full flow is in
 `.claude/rules/accounts-and-login.md`.
@@ -25,6 +27,80 @@ A student has no email and no password of their own. The full flow is in
 *Changed since the design doc:* the doc assumed student, teacher and parent accounts with a
 class join code. Students are now rows the teacher creates, with a personal code, inside a
 school and a class. Parent accounts are not built.
+
+## Pages
+
+The app has two surfaces, and each is a set of pages with its own navigation.
+
+| Surface | Pages |
+| --- | --- |
+| Student | Student home (my subjects and units) → a unit's own pages under `/unit/<unit id>`: unit home (levels and activities), lesson, play |
+| Teacher | My classes → a class page with four tabs: Students (names, codes, slips), Progress (one unit at a time), Units (what the class sees, with a preview of each) and Bonus games (which extra games the class gets) |
+| Admin | The control panel, for teachers who are admins: Teachers (a teacher → their classes → student names) and Schools |
+
+A page address carries a unit, activity, class or teacher id. It never carries anything about a
+child.
+
+## Subjects, units and what a class sees
+
+- A **subject** groups **units**. A unit is one sub-subject, written for a grade, with its own
+  content, activities and pages. The catalogue is a registry in code (`src/units/registry.ts`),
+  because a unit is code; the database stores only which units are on for a class
+  (`docs/adr/0001`).
+- A teacher switches units on and off per class. A new class starts with every unit of its grade
+  on, and a teacher may switch on a unit written for another grade.
+- A student sees a subject when at least one of its units is on for their class.
+- Unlock-all, the switch that opens every level, is per class and unit.
+- Units written so far: Hebrew nouns, Hebrew connectives (מילות קישור), persons, tenses and the
+  imperative (גופים, זמנים וציווי), and referents (מאזכרים). The last three were standalone pages
+  by the same author. A port is a real unit: typed content kept verbatim, activities that save
+  attempts and tally topics, no third-party requests.
+- A unit may have one level. It then has no level picker: its home shows how many of its
+  activities are passed, and finishing it means passing the activities its rules count. Scored
+  activities the rules do not count are extra games: saved and shown to the teacher, under
+  their own heading.
+- The screens most units share (unit home, play and result, class progress, bonus games)
+  are written once, in the unit kit (`src/units/kit/`). A unit brings its content, its
+  activities and its rules: the pass mark, how many activities open a level, and the star steps.
+
+## Roadmap
+
+Decided on 12 December 2026, in this order. Each step is one pull request.
+
+1. **App shell, units per class, control panel.** Built.
+2. **Celebration, sound and the mascot.** Built. A right answer gets a burst of stars, a short sound and
+   a streak counter with bigger bursts at 3, 5 and 8 in a row; a wrong answer gets a gentle
+   wobble, a soft sound and the explanation, with no lives and no penalties. The result screen
+   counts the score up, drops confetti on a pass and marks a new personal best; opening a level or
+   completing a unit gets a full-screen moment. Long-term rewards are a sticker album and a
+   progress path on the student home, both derived from attempts (`docs/adr/0003`). Sound is on
+   by default with a mute button remembered on the device, generated in the browser; a teacher
+   can silence a whole class, and those students get no mute button. The mascot is the star from
+   the logo, named כוכבי: student pages only, five moods (idle, happy, cheering, thinking,
+   encouraging), short speech bubbles. All of it is CSS animation that still works with reduced
+   motion and on old Android phones.
+3. **Bonus games and teacher preview.** Built. Three game shells that work in every unit by
+   asking the unit's own questions: rocket, tower and treasure. Off by default, switched on per
+   class and game on the class's Bonus games tab; saved and tallied like any activity, but they
+   do not open levels (`docs/adr/0004`). A teacher can open any unit in preview, from the Units
+   tab or from a game's "Try it" button: every level and every bonus game is open, and nothing
+   is saved.
+4. **Connectives** (מילות קישור). Built. Three levels, five scored activities (four question
+   kinds and a reading passage) and a dictionary. Topics are the groups of connectives (time,
+   cause, result…), so the report names groups, where the original page named single words:
+   nothing new is stored about a child. This step also moved the nouns unit's shared screens
+   into the unit kit.
+5. **Persons, tenses and the imperative** (גופים, זמנים וציווי). Built. Three levels, six scored
+   activities (five question kinds and a reading passage) and a lesson with a conjugation table
+   for eight verbs. The verb forms are computed from each verb's root, as on the original page.
+   The reading activity became part of the unit kit, shared with the connectives unit.
+6. **Referents** (מאזכרים). Built. One level: the three parts of the worksheet finish the unit,
+   and eight games are extra. Four activities are the unit's own (marking the referents in a
+   sentence, writing a word in two words, the bees passage, pressing the word a referent means);
+   the memory game moved into the unit kit, shared with the nouns unit. In part B a child types
+   an answer: it is checked in the browser and never saved, only right or wrong is. The page's
+   code also held free-writing tasks ("write a sentence of your own") that its menu no longer
+   reached; they are not ported, and the app does not save text a child writes.
 
 ## Architecture
 
@@ -46,7 +122,7 @@ for data and identity.
 | API | Hono on Cloudflare Workers | Only what needs a secret: grading, admin, reports |
 | Database | Supabase Postgres | Schools, classes, students, questions, answer history, progress |
 | Identity | Supabase Auth | Teacher and admin accounts; anonymous sessions that a personal code turns into a student |
-| Authorization | Postgres Row Level Security | Who can see whose progress |
+| Authorization | Postgres Row Level Security | Who can see whose progress, and which units a class has |
 | Media | Cloudflare R2, via Worker binding | Worksheets, images, short clips |
 | Live updates | Supabase Realtime | Teacher dashboards during a live session |
 | Caching | TanStack Query, plus the Cloudflare Cache API | Perceived speed and keeping load off the database |

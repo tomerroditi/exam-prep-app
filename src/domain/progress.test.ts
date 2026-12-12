@@ -57,6 +57,22 @@ describe("unlocking", () => {
   });
 });
 
+describe("a unit's own rules", () => {
+  it("gives stars at the unit's own steps", () => {
+    const small = { ...rules, stars: [4, 5] as [number, number] };
+    const passed = (count: number) => progress(...rules.scoredIds.slice(0, count).map((id) => attempt(id, 0, 100)));
+    expect(starsFor(passed(3), 0, small)).toBe(1);
+    expect(starsFor(passed(4), 0, small)).toBe(2);
+    expect(starsFor(passed(5), 0, small)).toBe(3);
+  });
+
+  it("never closes a repeated activity when the unit does not block repeats", () => {
+    const p = progress(...rules.scoredIds.slice(0, 3).map((id) => attempt(id, 0, 100)));
+    expect(isBlocked(p, rules.scoredIds[0], 1, rules)).toBe(true);
+    expect(isBlocked(p, rules.scoredIds[0], 1, { ...rules, blockRepeats: false })).toBe(false);
+  });
+});
+
 describe("isBlocked", () => {
   const p = progress(attempt("a", 0, 100), attempt("b", 0, 100), attempt("c", 0, 100));
 

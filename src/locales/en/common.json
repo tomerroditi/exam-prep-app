@@ -1,5 +1,6 @@
 {
   "appName": "Exam Prep",
+  "credit": "Teaching content: © all rights reserved to Almog Ezra",
   "levels": {
     "0": "Easy",
     "1": "Medium",
@@ -12,8 +13,6 @@
   },
   "level": "Level: {{name}}",
   "common": {
-    "home": "🏠 Home",
-    "backHome": "🏠 Back to home",
     "yes": "Yes",
     "cancel": "Cancel",
     "ok": "Got it",
@@ -21,9 +20,25 @@
     "loading": "Loading…",
     "error": "Something went wrong. Please try again.",
     "captchaFailed": "We couldn't check that this sign-in is real. Try reloading the page.",
-    "game": "Game"
+    "game": "Game",
+    "toTasks": "↩ Tasks",
+    "backToTasks": "↩ Back to the tasks"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "home": "Home",
+    "classes": "My classes",
+    "controlPanel": "Control panel",
+    "notMe": "👋 Not me?",
+    "stickers": "My stickers",
+    "soundOn": "Sound is on. Tap to mute",
+    "soundOff": "Sound is muted. Tap to turn it on"
+  },
+  "subjects": {
+    "hebrew-language": "Hebrew"
   },
   "welcome": {
+    "tagline": "Play, learn and level up!",
     "studentTab": "I'm a student",
     "teacherTab": "I'm a teacher",
     "code": "What is your personal code? 🔑",
@@ -64,55 +79,140 @@
   "home": {
     "hello": "Hello, {{name}}! 👋",
     "classLine": "Class {{cls}}",
-    "keepGoing": "Keep going!",
-    "letsStart": "Let's start learning and playing",
-    "notMe": "👋 Not me? Switch student",
     "notMeConfirm": "Sign out of {{name}}'s account? Progress is kept; come back with your personal code.",
     "chooseLevel": "Choose a level",
     "passedOf": "{{n}} of {{need}} tasks passed",
     "unlockRule": "To open the next level, pass {{need}} different tasks at the current level with at least {{pass}}%. Every question has a 🤔 help button with an explanation.",
+    "unlockRulePlain": "To open the next level, pass {{need}} different tasks at this level with at least {{pass}}%.",
     "unlockedByTeacher": "🔓 Every level and task is open for your class.",
     "otherTasks": "🔄 Tasks you already passed at an earlier level are greyed out. Pick different tasks at this level to meet new games!",
     "chooseTask": "Choose a task · {{level}} level",
+    "chooseTaskPlain": "Choose a task",
     "doneNote": "✓ Done · play again to improve",
     "retryNote": "Try again to reach {{pass}}%",
     "usedNote": "✓ Done at {{level}} level – pick another task",
     "lockedToast": "This level is still locked. Pass {{need}} tasks at the previous level first.",
-    "usedToast": "You already passed this task at {{used}} level. At {{level}} level pick another one – {{free}} more tasks are waiting! 🙂",
-    "report": "📊 My report"
+    "usedToast": "You already passed this task at {{used}} level. At {{level}} level pick another one – {{free}} more tasks are waiting! 🙂"
+  },
+  "studentHome": {
+    "subjects": "My subjects",
+    "allSubjects": "← All subjects",
+    "noUnits": "Your teacher has not opened anything to practise for your class yet. Ask them 🙂",
+    "unitProgress": "{{n}} of {{total}} tasks passed",
+    "unitDone": "🏆 You finished this unit! Keep playing to improve",
+    "unitCount_one": "{{count}} unit",
+    "unitCount_other": "{{count}} units",
+    "finish": "Finish"
+  },
+  "mascot": {
+    "name": "Kochavi",
+    "welcome": "Hi, I'm {{mascot}}! Pick your class, type your code, and off we go",
+    "hello": "I'm {{mascot}}. What are we learning today?",
+    "start": "Good luck! I'm with you",
+    "right": [
+      "Yes!",
+      "Great!",
+      "Spot on!",
+      "Well done!",
+      "That's right!"
+    ],
+    "wrong": [
+      "Never mind, keep going!",
+      "Almost! Read the explanation",
+      "Mistakes help us learn 💪"
+    ],
+    "streak": [
+      "What a streak! 🔥",
+      "On fire! 🔥",
+      "Nothing can stop you!"
+    ],
+    "streakPill_one": "{{count}} in a row ✨",
+    "streakPill_other": "{{count}} in a row ✨",
+    "result": {
+      "great": "Wow! An amazing result!",
+      "pass": "You passed! Well done!",
+      "close": "Almost there! One more round?",
+      "low": "Never mind. Read the explanation and try again"
+    },
+    "newBest": "🎉 A new personal best!"
+  },
+  "moments": {
+    "continue": "Let's go! 🚀",
+    "levelOpen": {
+      "title": "A new level is open!",
+      "body": "The \"{{level}}\" level is waiting for you"
+    },
+    "unitDone": {
+      "title": "You finished the whole unit! 🏆",
+      "body": "Keep playing to improve and collect stickers"
+    }
+  },
+  "stickers": {
+    "title": "My sticker album",
+    "intro": "Every task brings you closer to a new sticker!",
+    "count": "{{n}} of {{total}}",
+    "earned": "Got it! ✓",
+    "new_one": "A new sticker!",
+    "new_other": "{{count}} new stickers!",
+    "first": {
+      "name": "First step",
+      "hint": "Play one round"
+    },
+    "pass": {
+      "name": "First success",
+      "hint": "Pass one task"
+    },
+    "tryAgain": {
+      "name": "Never give up",
+      "hint": "Come back to the same task 3 times"
+    },
+    "explorer": {
+      "name": "Explorer",
+      "hint": "Try 5 different tasks"
+    },
+    "perfect": {
+      "name": "A round hundred",
+      "hint": "Score 100% in a task"
+    },
+    "rounds": {
+      "name": "Ten rounds",
+      "hint": "Play 10 rounds"
+    },
+    "level": {
+      "name": "Level: {{level}}",
+      "hint": "Finish the \"{{level}}\" level"
+    },
+    "allTasks": {
+      "name": "Every task",
+      "hint": "Pass every task of one level"
+    },
+    "unit": {
+      "name": "Unit trophy",
+      "hint": "Finish the unit"
+    }
   },
   "play": {
-    "leaveConfirm": "Go back home? Progress in this round will not be saved.",
+    "leaveConfirm": "Go back to the tasks? Your progress in this round will not be saved.",
     "notFound": "Task not found."
-  },
-  "report": {
-    "title": "My progress report",
-    "teacherSees": "Your progress is saved and reaches your teacher automatically. You can also share this report with your parents.",
-    "share": "💬 Share report",
-    "copy": "📋 Copy report",
-    "copied": "Report copied."
   },
   "teacher": {
     "title": "My classes",
-    "hello": "Hello, {{name}}",
     "newClass": "Add a class",
     "create": "Add class",
     "noClasses": "No classes yet. Add your class, then add your students.",
-    "open": "Student list →",
+    "open": "Open class →",
     "back": "← All classes",
     "howTo": "Add your students to a class and hand each one their personal code. Students choose the school and class on the site and type the code.",
-    "unlockAll": "Open every level and task for this class",
+    "unlockAll": "Open every level and task of this unit for the class",
     "noStudents": "No students in this class yet.",
     "colStudent": "Student",
     "colLevels": "Tasks passed per level",
     "colAvg": "Average",
     "colWeak": "Needs work",
     "colLast": "Last active",
-    "colRounds": "Rounds",
     "never": "No activity yet",
     "details": "Details",
     "hide": "Hide",
-    "unit": "Unit: {{unit}}",
     "school": "School: {{school}}",
     "grade": "Grade",
     "classNumber": "Class number",
@@ -127,9 +227,94 @@
     "removeConfirm": "Remove {{name}} from the class? Their progress is deleted.",
     "printCodes": "🖨️ Print codes",
     "slipHint": "Choose the school and class, then type this code",
-    "admin": "Admin",
     "students_one": "{{count}} student",
-    "students_other": "{{count}} students"
+    "students_other": "{{count}} students",
+    "passedOf": "{{n}} of {{need}}"
+  },
+  "classPage": {
+    "tabs": "Class pages",
+    "students": "Students",
+    "progress": "Progress",
+    "units": "Units",
+    "pickUnit": "Unit",
+    "noUnitsOn": "No unit is on for this class.",
+    "toUnits": "Choose units →",
+    "unitsIntro": "Students see only the units that are on for their class. A new class starts with every unit of its grade.",
+    "unitOn": "On for this class",
+    "forGrade": "Grade {{grade}}",
+    "sound": "🔊 Sound for students",
+    "soundHint": "When off: students in this class hear no sounds, get no vibration, and have no button to turn them on.",
+    "games": "Bonus games",
+    "gamesIntro": "Bonus games work in every unit, with the unit's own questions. They are off until you switch them on for the class. A bonus game is saved in the students' progress and earns stickers, but it does not count toward opening the next level.",
+    "gameOn": "On for this class",
+    "tryIt": "▶ Try the game",
+    "tryWith": "Try with the questions of",
+    "previewUnit": "👁 Preview"
+  },
+  "bonus": {
+    "title": "🎁 Bonus games",
+    "intro": "Extra games with this unit's questions. For fun and extra practice: they do not count toward opening the next level.",
+    "badge": "Bonus game",
+    "games": {
+      "rocket": {
+        "name": "Fly to the moon",
+        "desc": "Every right answer sends the rocket higher",
+        "teacher": "Students answer the unit's questions, and every right answer brings the rocket closer to the moon.",
+        "won": "You landed on the moon! 🌕",
+        "almost": "The rocket almost made it. Another flight?"
+      },
+      "tower": {
+        "name": "Build a tower",
+        "desc": "Every right answer adds a floor",
+        "teacher": "Every right answer adds a floor. When the tower reaches the goal line, a flag goes up.",
+        "won": "The tower reached the flag! 🚩",
+        "almost": "The tower is almost at the flag. Build again?"
+      },
+      "treasure": {
+        "name": "Treasure island",
+        "desc": "Choose where to dig and find treasure",
+        "teacher": "Students choose where to dig on the map. A right answer finds treasure, a wrong one finds a shell.",
+        "won": "What a treasure you found! 💎",
+        "almost": "There is more treasure on the island. Dig again?"
+      }
+    },
+    "rocket": {
+      "toGo_one": "One more right answer to the moon 🌕",
+      "toGo_other": "{{count}} more right answers to the moon 🌕",
+      "landed": "We landed on the moon! 🌕 Every extra right answer is a star",
+      "stars_one": "We landed on the moon! 🌕 And collected one star ⭐",
+      "stars_other": "We landed on the moon! 🌕 And collected {{count}} stars ⭐"
+    },
+    "tower": {
+      "toGo_one": "One more floor to the flag 🚩",
+      "toGo_other": "{{count}} more floors to the flag 🚩",
+      "flagged_one": "The flag is up! 🚩 The tower has one floor",
+      "flagged_other": "The flag is up! 🚩 The tower has {{count}} floors"
+    },
+    "treasure": {
+      "spot": "Spot {{n}}: dig here",
+      "digging": "Digging at spot {{n}}",
+      "spotFound": "Spot {{n}}: treasure found",
+      "spotEmpty": "Spot {{n}}: only a shell",
+      "found_one": "One treasure found",
+      "found_other": "{{count}} treasures found",
+      "pickFirst": "Where to dig? Choose an ✕ on the map",
+      "pickNext": "Where to dig now? Choose an ✕ on the map",
+      "left_one": "One spot left to dig",
+      "left_other": "{{count}} spots left to dig"
+    },
+    "result": {
+      "outOf": "{{correct}} right answers out of {{total}}",
+      "saved": "✓ The result is saved, and your teacher can see it",
+      "saveFailed": "The result was not saved. Check the internet connection.",
+      "again": "🔁 Play again"
+    }
+  },
+  "preview": {
+    "title": "👁 Preview",
+    "body": "This is how class {{cls}} sees the unit. Every level and every bonus game is open, and nothing is saved.",
+    "back": "↩ Back to the class",
+    "notSaved": "Preview: the result is not saved."
   },
   "pwa": {
     "updateAvailable": "A new version is available.",
@@ -164,8 +349,7 @@
     "rejectedBody": "An admin did not approve this account. If you think this is a mistake, contact the site admin, or choose a different school below."
   },
   "admin": {
-    "title": "Admin",
-    "back": "← My classes",
+    "title": "Control panel",
     "pending": "Teachers waiting for approval",
     "noPending": "Nobody is waiting.",
     "approve": "Approve",
@@ -184,7 +368,19 @@
     "schoolName": "School name",
     "city": "City",
     "addSchool": "Add school",
-    "errSchoolExists": "This school is already on the list."
+    "errSchoolExists": "This school is already on the list.",
+    "sections": "Control panel sections",
+    "teachers": "Teachers",
+    "noTeachers": "No teachers yet.",
+    "classes": "Classes",
+    "noClasses": "This teacher has no classes yet.",
+    "classCount_one": "{{count}} class",
+    "classCount_other": "{{count}} classes",
+    "openClass": "Student names →",
+    "backToTeachers": "← All teachers",
+    "backToTeacher": "← This teacher's classes",
+    "taughtBy": "Teacher: {{name}}",
+    "namesOnly": "Only names are shown here. Personal codes and progress are visible only to the class's teacher."
   },
   "legal": {
     "privacyLink": "Privacy policy",
@@ -227,7 +423,7 @@
       {
         "h": "Who can see it",
         "p": [
-          "A student sees their own results. A teacher sees the students and results of their own classes only. Administrators approve teachers and add schools; they cannot see students or results unless they also teach the class.",
+          "A student sees their own results. A teacher sees the students and results of their own classes only. Administrators approve teachers and add schools. They can see which classes each teacher has and the names of the students in them, but not personal codes or results, unless they also teach the class.",
           "The personal code is shown only to the class's teacher and on the printed slip. We never put names, codes or scores in web addresses, logs or analytics."
         ]
       },

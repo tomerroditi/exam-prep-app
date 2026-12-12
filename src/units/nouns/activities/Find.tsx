@@ -3,10 +3,12 @@ import { PASSAGES } from "../../../content/nouns";
 import { c } from "../../../content/nouns/strings";
 import { Html } from "../../../components/ui";
 import { PASS } from "../config";
+import { usePlayFx } from "../../../rewards/PlayFx";
 import type { ActivityProps } from "../types";
 import { pick, record, type Tally } from "../util";
 
 export default function Find({ level, onFinish, onHelp }: ActivityProps) {
+  const cheer = usePlayFx();
   const [passage] = useState(() => pick(PASSAGES[level]));
   // Nouns are marked with * in the source text; trailing punctuation stays outside the button.
   const tokens = useMemo(
@@ -27,7 +29,10 @@ export default function Find({ level, onFinish, onHelp }: ActivityProps) {
   const wrong = tokens.filter((t, i) => !t.noun && selected.has(i));
   const score = Math.round((hits.length / (total + wrong.length)) * 100);
 
-  function check() {
+  function check(el: Element) {
+    // One celebration for the whole passage, not one per word.
+    if (score >= PASS) cheer.right(el);
+    else cheer.wrong();
     hits.forEach(() => record(tally.current, "find", true));
     [...missed, ...wrong].forEach(() => record(tally.current, "find", false));
     setChecked(true);
@@ -111,7 +116,7 @@ export default function Find({ level, onFinish, onHelp }: ActivityProps) {
             {c("q.toSummary")}
           </button>
         ) : (
-          <button type="button" className="btn primary" onClick={check}>
+          <button type="button" className="btn primary" onClick={(e) => check(e.currentTarget)}>
             {c("find.check")}
           </button>
         )}

@@ -75,8 +75,21 @@ select pg_temp.try('approved T1 cannot move school by self', $q$ with x as (sele
 select pg_temp.try('T1 adds two students, codes generated', $q$ with i as (insert into public.students(class_id,display_name) select id, n from public.classes, (values ('Dana'),('Noam')) v(n) returning code) select string_agg(length(code)::text,',') from i $q$, '6,6');
 select pg_temp.try('T1 cannot choose a student code', $q$ with i as (insert into public.students(class_id,display_name,code) select id,'Z','AAAAAA' from public.classes returning 1) select count(*)::text from i $q$, 'ERROR');
 select pg_temp.try('T1 sets unlock_all on own class', $q$ with u as (update public.classes set unlock_all=true returning 1) select count(*)::text from u $q$, '1');
+select pg_temp.try('T1 switches sound off for own class', $q$ with u as (update public.classes set sound_on=false returning 1) select count(*)::text from u $q$, '1');
 select pg_temp.try('T1 cannot change the grade of a class', $q$ with u as (update public.classes set grade=5 returning 1) select count(*)::text from u $q$, 'ERROR');
 select pg_temp.try('T1 cannot add a school', $q$ with i as (insert into public.schools(name) values ('X') returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('T1 switches a unit on for own class', $q$ with i as (insert into public.class_units(class_id,unit_id) select id,'he-nouns-grade4' from public.classes returning 1) select count(*)::text from i $q$, '1');
+select pg_temp.try('T1 cannot switch the same unit on twice', $q$ with i as (insert into public.class_units(class_id,unit_id) select id,'he-nouns-grade4' from public.classes returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('T1 cannot switch on a unit that does not exist', $q$ with i as (insert into public.class_units(class_id,unit_id) select id,'no-such-unit' from public.classes returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('T1 cannot set unlock_all while switching a unit on', $q$ with i as (insert into public.class_units(class_id,unit_id,unlock_all) select id,'he-nouns-grade4',true from public.classes returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('T1 sets unlock_all on a class unit', $q$ with u as (update public.class_units set unlock_all=true returning 1) select count(*)::text from u $q$, '1');
+select pg_temp.try('T1 cannot point a class unit at another class', $q$ with u as (update public.class_units set class_id=gen_random_uuid() returning 1) select count(*)::text from u $q$, 'ERROR');
+select pg_temp.try('T1 switches a bonus game on for own class', $q$ with i as (insert into public.class_bonus_games(class_id,game_id) select id,'rocket' from public.classes returning 1) select count(*)::text from i $q$, '1');
+select pg_temp.try('T1 cannot switch the same bonus game on twice', $q$ with i as (insert into public.class_bonus_games(class_id,game_id) select id,'rocket' from public.classes returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('T1 cannot switch on a bonus game with a malformed id', $q$ with i as (insert into public.class_bonus_games(class_id,game_id) select id,'Not A Game' from public.classes returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('T1 cannot change a bonus game row', $q$ with u as (update public.class_bonus_games set game_id='tower' returning 1) select count(*)::text from u $q$, 'ERROR');
+select pg_temp.try('T1 cannot call the admin class list', $q$ select count(*)::text from public.admin_list_classes() $q$, 'ERROR');
+select pg_temp.try('T1 cannot call the admin student list', $q$ select count(*)::text from public.admin_list_class_students((select id from public.classes)) $q$, 'ERROR');
 
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
 select pg_temp.try('T2 creates class 4/1 in school B', $q$ with i as (insert into public.classes(teacher_id,school_id,grade,class_number) values ('00000000-0000-0000-0000-0000000000a2',(select id from public.schools where name='B'),4,1) returning 1) select count(*)::text from i $q$, '1');
@@ -84,10 +97,20 @@ select pg_temp.try('T2 adds a student', $q$ with i as (insert into public.studen
 select pg_temp.try('T2 sees only own class', $q$ select count(*)::text from public.classes $q$, '1');
 select pg_temp.try('T2 sees only own students', $q$ select string_agg(display_name,',') from public.students $q$, 'Omer');
 select pg_temp.try('T2 cannot add a student to T1 class', $q$ with i as (insert into public.students(class_id,display_name) select id,'Z' from public.list_school_classes((select id from public.schools where name='A')) returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('T2 sees no class units of T1', $q$ select count(*)::text from public.class_units $q$, '0');
+select pg_temp.try('T2 cannot switch a unit on for T1 class', $q$ with i as (insert into public.class_units(class_id,unit_id) select id,'he-nouns-grade4' from public.list_school_classes((select id from public.schools where name='A')) returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('T2 sees no bonus games of T1', $q$ select count(*)::text from public.class_bonus_games $q$, '0');
+select pg_temp.try('T2 cannot switch a bonus game on for T1 class', $q$ with i as (insert into public.class_bonus_games(class_id,game_id) select id,'tower' from public.list_school_classes((select id from public.schools where name='A')) returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('T2 cannot switch a bonus game off for T1 class', $q$ with d as (delete from public.class_bonus_games returning 1) select count(*)::text from d $q$, '0');
+select pg_temp.try('T2 cannot switch sound for a class of T1', $q$ with u as (update public.classes set sound_on=true where teacher_id='00000000-0000-0000-0000-0000000000a1' returning 1) select count(*)::text from u $q$, '0');
+select pg_temp.try('T2 cannot change a class unit of T1', $q$ with u as (update public.class_units set unlock_all=false returning 1) select count(*)::text from u $q$, '0');
+select pg_temp.try('T2 cannot switch a unit off for T1 class', $q$ with d as (delete from public.class_units returning 1) select count(*)::text from d $q$, '0');
 
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a3');
 select pg_temp.try('pending T3 sees no classes', $q$ select count(*)::text from public.classes $q$, '0');
 select pg_temp.try('pending T3 sees no students', $q$ select count(*)::text from public.students $q$, '0');
+select pg_temp.try('pending T3 sees no class units', $q$ select count(*)::text from public.class_units $q$, '0');
+select pg_temp.try('pending T3 sees no bonus games', $q$ select count(*)::text from public.class_bonus_games $q$, '0');
 
 reset role;
 create temp table ids on commit drop as select s.id, s.display_name, s.code, s.class_id from public.students s;
@@ -100,6 +123,10 @@ select pg_temp.try('anon lists schools', $q$ select count(*)::text from public.s
 select pg_temp.try('anon lists the classes of a school', $q$ select string_agg(grade||'/'||class_number,',') from public.list_school_classes((select id from public.schools where name='A')) $q$, '4/1');
 select pg_temp.try('anon cannot read the classes table', $q$ select count(*)::text from public.classes $q$, '0');
 select pg_temp.try('anon cannot read students', $q$ select count(*)::text from public.students $q$, 'ERROR');
+select pg_temp.try('anon cannot read class units', $q$ select count(*)::text from public.class_units $q$, 'ERROR');
+select pg_temp.try('anon cannot read bonus games', $q$ select count(*)::text from public.class_bonus_games $q$, 'ERROR');
+select pg_temp.try('anon cannot call the admin class list', $q$ select count(*)::text from public.admin_list_classes() $q$, 'ERROR');
+select pg_temp.try('anon cannot call the admin student list', $q$ select count(*)::text from public.admin_list_class_students((select class_id from ids limit 1)) $q$, 'ERROR');
 select pg_temp.try('anon cannot read profiles', $q$ select count(*)::text from public.profiles $q$, '0');
 select pg_temp.try('anon cannot call claim_student', $q$ select public.claim_student((select class_id from ids limit 1),'AAAAAA')::text $q$, 'ERROR');
 select pg_temp.try('anon cannot call is_teacher_of', $q$ select public.is_teacher_of((select id from ids limit 1))::text $q$, 'ERROR');
@@ -109,6 +136,8 @@ select pg_temp.try('anon cannot add a school', $q$ with i as (insert into public
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1');
 select pg_temp.try('S1 before the code sees no students', $q$ select count(*)::text from public.students $q$, '0');
 select pg_temp.try('S1 before the code sees no classes', $q$ select count(*)::text from public.classes $q$, '0');
+select pg_temp.try('S1 before the code sees no class units', $q$ select count(*)::text from public.class_units $q$, '0');
+select pg_temp.try('S1 before the code sees no bonus games', $q$ select count(*)::text from public.class_bonus_games $q$, '0');
 select pg_temp.try('S1 before the code cannot insert an attempt', $q$ with i as (insert into public.attempts(student_id,unit_id,activity_id,level,score,correct,total) select id,'he-nouns-grade4','isnoun',0,80,8,10 from ids where display_name='Dana' returning 1) select count(*)::text from i $q$, 'ERROR');
 select pg_temp.try('S1 cannot link a session directly', $q$ with i as (insert into public.student_sessions(auth_user_id,student_id) select '00000000-0000-0000-0000-0000000000b1', id from ids where display_name='Dana' returning 1) select count(*)::text from i $q$, 'ERROR');
 select pg_temp.try('S1 wrong code', $q$ select public.claim_student((select class_id from ids where display_name='Dana'),'ZZZZZZ')->>'error' $q$, 'bad_code');
@@ -121,11 +150,22 @@ select pg_temp.try('S1 cannot insert an attempt for Noam', $q$ with i as (insert
 select pg_temp.try('S1 cannot update an attempt', $q$ with u as (update public.attempts set score=100 returning 1) select count(*)::text from u $q$, '0');
 select pg_temp.try('S1 cannot delete an attempt', $q$ with u as (delete from public.attempts returning 1) select count(*)::text from u $q$, '0');
 select pg_temp.try('S1 cannot flip unlock_all', $q$ with u as (update public.classes set unlock_all=false returning 1) select count(*)::text from u $q$, '0');
+select pg_temp.try('S1 reads the sound setting of own class', $q$ select string_agg(sound_on::text, ',') from public.classes $q$, 'false');
+select pg_temp.try('S1 cannot switch sound on', $q$ with u as (update public.classes set sound_on=true returning 1) select count(*)::text from u $q$, '0');
+select pg_temp.try('S1 sees the units of own class', $q$ select string_agg(unit_id||':'||unlock_all, ',') from public.class_units $q$, 'he-nouns-grade4:true');
+select pg_temp.try('S1 cannot flip a unit''s unlock_all', $q$ with u as (update public.class_units set unlock_all=false returning 1) select count(*)::text from u $q$, '0');
+select pg_temp.try('S1 cannot switch a unit off', $q$ with d as (delete from public.class_units returning 1) select count(*)::text from d $q$, '0');
+select pg_temp.try('S1 cannot switch a unit on', $q$ with i as (insert into public.class_units(class_id,unit_id) select class_id,'he-nouns-grade4' from ids where display_name='Omer' returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('S1 sees the bonus games of own class', $q$ select string_agg(game_id, ',') from public.class_bonus_games $q$, 'rocket');
+select pg_temp.try('S1 cannot switch a bonus game on', $q$ with i as (insert into public.class_bonus_games(class_id,game_id) select class_id,'tower' from ids where display_name='Dana' returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('S1 cannot switch a bonus game off', $q$ with d as (delete from public.class_bonus_games returning 1) select count(*)::text from d $q$, '0');
+select pg_temp.try('S1 cannot call the admin class list', $q$ select count(*)::text from public.admin_list_classes() $q$, 'ERROR');
+select pg_temp.try('S1 cannot call the admin student list', $q$ select count(*)::text from public.admin_list_class_students((select class_id from ids where display_name='Dana')) $q$, 'ERROR');
 select pg_temp.try('S1 cannot rename self', $q$ with u as (update public.students set display_name='x' returning 1) select count(*)::text from u $q$, '0');
 select pg_temp.try('S1 cannot add a student', $q$ with i as (insert into public.students(class_id,display_name) select class_id,'Z' from ids limit 1 returning 1) select count(*)::text from i $q$, 'ERROR');
 select pg_temp.try('S1 cannot read profiles', $q$ select count(*)::text from public.profiles $q$, '0');
 select pg_temp.try('S1 cannot read the wrong-code log', $q$ select count(*)::text from public.claim_failures $q$, 'ERROR');
-select pg_temp.try('S1 reads units', $q$ select count(*)::text from public.units $q$, '1');
+select pg_temp.try('S1 reads units', $q$ select string_agg(id, ',' order by id) from public.units $q$, 'he-connectives-grade4,he-nouns-grade4,he-persons-tenses-grade4,he-referents-grade4');
 select pg_temp.try('S1 cannot write units', $q$ with i as (insert into public.units(id,subject) values ('x','y') returning 1) select count(*)::text from i $q$, 'ERROR');
 select pg_temp.try('S1 cannot write entitlements', $q$ with i as (insert into public.entitlements(class_id,feature) select class_id,'x' from ids limit 1 returning 1) select count(*)::text from i $q$, 'ERROR');
 
@@ -133,6 +173,7 @@ select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
 select pg_temp.try('S2 signs in as Omer', $q$ select (public.claim_student(class_id, code) ? 'student_id')::text from ids where display_name='Omer' $q$, 'true');
 select pg_temp.try('S2 sees no attempts of Dana', $q$ select count(*)::text from public.attempts $q$, '0');
 select pg_temp.try('S2 sees only own student row', $q$ select string_agg(display_name,',') from public.students $q$, 'Omer');
+select pg_temp.try('S2 sees no units: none are on for own class, and not T1''s', $q$ select count(*)::text from public.class_units $q$, '0');
 
 -- The same child on a second device
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b3');
@@ -172,11 +213,21 @@ select pg_temp.try('the old code no longer works', $q$ select public.claim_stude
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
 select pg_temp.try('ADM sees every class', $q$ select count(*)::text from public.classes $q$, '2');
 select pg_temp.try('ADM does not see students', $q$ select count(*)::text from public.students $q$, '0');
+select pg_temp.try('ADM lists every class with its student count', $q$ select string_agg(grade||'/'||class_number||':'||student_count, ',') from public.admin_list_classes() $q$, '4/1:1,4/1:1');
+select pg_temp.try('ADM lists the names in a class', $q$ select string_agg(display_name, ',') from public.admin_list_class_students((select class_id from ids where display_name='Dana')) $q$, 'Dana');
+select pg_temp.try('the admin student list returns id and name only', $q$ select array_to_string(proargnames, ',') from pg_proc where proname = 'admin_list_class_students' $q$, 'p_class,id,display_name');
+select pg_temp.try('ADM does not see class units', $q$ select count(*)::text from public.class_units $q$, '0');
+select pg_temp.try('ADM does not see bonus games', $q$ select count(*)::text from public.class_bonus_games $q$, '0');
+select pg_temp.try('ADM does not see attempts', $q$ select count(*)::text from public.attempts $q$, '0');
 select pg_temp.try('ADM rejects T1', $q$ with x as (select public.admin_set_teacher_status('00000000-0000-0000-0000-0000000000a1','rejected')) select count(*)::text from x $q$, '1');
 select pg_temp.try('ADM makes T2 an admin', $q$ with x as (select public.admin_set_admin('00000000-0000-0000-0000-0000000000a2',true)) select count(*)::text from x $q$, '1');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
 select pg_temp.try('rejected T1 sees no students', $q$ select count(*)::text from public.students $q$, '0');
 select pg_temp.try('rejected T1 sees no attempts', $q$ select count(*)::text from public.attempts $q$, '0');
+select pg_temp.try('rejected T1 sees no class units', $q$ select count(*)::text from public.class_units $q$, '0');
+select pg_temp.try('rejected T1 sees no bonus games', $q$ select count(*)::text from public.class_bonus_games $q$, '0');
+select pg_temp.try('rejected T1 cannot switch a bonus game off', $q$ with d as (delete from public.class_bonus_games returning 1) select count(*)::text from d $q$, '0');
+select pg_temp.try('rejected T1 cannot change a class unit', $q$ with u as (update public.class_units set unlock_all=false returning 1) select count(*)::text from u $q$, '0');
 select pg_temp.try('rejected T1 cannot change unlock_all', $q$ with u as (update public.classes set unlock_all=false returning 1) select count(*)::text from u $q$, '0');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
 select pg_temp.try('new admin T2 adds a school', $q$ with i as (insert into public.schools(name) values ('C') returning 1) select count(*)::text from i $q$, '1');

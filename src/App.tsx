@@ -2,18 +2,27 @@ import { Link, Navigate, Route, Routes } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { useSession } from "./app/session";
-import { c } from "./content/nouns/strings";
 import { store, type Session } from "./data";
 import { locales, type Locale } from "./i18n";
-import Admin from "./routes/Admin";
-import Home from "./routes/Home";
-import Learn from "./routes/Learn";
+import AdminClass from "./routes/admin/AdminClass";
+import AdminLayout from "./routes/admin/AdminLayout";
+import AdminSchools from "./routes/admin/AdminSchools";
+import AdminTeacher from "./routes/admin/AdminTeacher";
+import AdminTeachers from "./routes/admin/AdminTeachers";
 import Legal from "./routes/Legal";
-import Play from "./routes/Play";
-import Report from "./routes/Report";
-import Teacher from "./routes/Teacher";
-import TeacherClass from "./routes/TeacherClass";
-import TeacherOnboarding from "./routes/TeacherOnboarding";
+import StudentHome from "./routes/student/StudentHome";
+import StudentLayout from "./routes/student/StudentLayout";
+import Stickers from "./routes/student/Stickers";
+import UnitRoute from "./routes/student/UnitRoute";
+import ClassGames from "./routes/teacher/ClassGames";
+import ClassLayout from "./routes/teacher/ClassLayout";
+import ClassProgress from "./routes/teacher/ClassProgress";
+import ClassStudents from "./routes/teacher/ClassStudents";
+import ClassUnits from "./routes/teacher/ClassUnits";
+import Classes from "./routes/teacher/Classes";
+import Onboarding from "./routes/teacher/Onboarding";
+import TeacherLayout from "./routes/teacher/TeacherLayout";
+import UnitPreview from "./routes/teacher/UnitPreview";
 import Welcome from "./routes/Welcome";
 
 function LocaleSwitch() {
@@ -29,36 +38,56 @@ function LocaleSwitch() {
   );
 }
 
+/** The control panel. Only an admin's routes include it. */
+function adminRoutes(session: Session) {
+  return (
+    <Route path="/admin" element={<AdminLayout />}>
+      <Route index element={<Navigate to="teachers" replace />} />
+      <Route path="teachers" element={<AdminTeachers session={session} />} />
+      <Route path="teachers/:teacherId" element={<AdminTeacher session={session} />} />
+      <Route path="classes/:classId" element={<AdminClass />} />
+      <Route path="schools" element={<AdminSchools />} />
+    </Route>
+  );
+}
+
+// Two surfaces, each a set of pages inside its own frame: students and teachers. Which one a
+// person gets is decided by the session alone (.claude/rules/accounts-and-login.md).
 function routesFor(session: Session | null) {
   if (!session) return <Route path="*" element={<Welcome />} />;
   if (session.profile.role === "teacher") {
     const { status, schoolId, isAdmin } = session.profile;
-    const admin = isAdmin ? <Route path="/admin" element={<Admin session={session} />} /> : null;
     // Nothing but choosing a school is possible until an admin approves the account.
-    if (status !== "approved" || !schoolId)
-      return (
-        <>
-          {admin}
-          <Route path="*" element={<TeacherOnboarding session={session} />} />
-        </>
-      );
+    const canTeach = status === "approved" && !!schoolId;
     return (
-      <>
-        {admin}
-        <Route path="/teacher" element={<Teacher session={session} />} />
-        <Route path="/teacher/class/:classId" element={<TeacherClass session={session} />} />
-        <Route path="*" element={<Navigate to="/teacher" replace />} />
-      </>
+      <Route element={<TeacherLayout session={session} />}>
+        {isAdmin && adminRoutes(session)}
+        {canTeach ? (
+          <>
+            <Route path="/teacher" element={<Classes session={session} />} />
+            <Route path="/teacher/class/:classId" element={<ClassLayout session={session} />}>
+              <Route index element={<ClassStudents session={session} />} />
+              <Route path="progress" element={<ClassProgress />} />
+              <Route path="units" element={<ClassUnits />} />
+              <Route path="games" element={<ClassGames />} />
+            </Route>
+            <Route path="/teacher/class/:classId/preview/:unitId/*" element={<UnitPreview session={session} />} />
+            <Route path="*" element={<Navigate to="/teacher" replace />} />
+          </>
+        ) : (
+          <Route path="*" element={<Onboarding session={session} />} />
+        )}
+      </Route>
     );
   }
   return (
-    <>
-      <Route path="/" element={<Home session={session} />} />
-      <Route path="/learn" element={<Learn />} />
-      <Route path="/play/:activityId/:level" element={<Play session={session} />} />
-      <Route path="/report" element={<Report session={session} />} />
+    <Route element={<StudentLayout session={session} />}>
+      <Route path="/" element={<StudentHome session={session} />} />
+      <Route path="/subject/:subjectId" element={<StudentHome session={session} />} />
+      <Route path="/unit/:unitId/*" element={<UnitRoute session={session} />} />
+      <Route path="/stickers" element={<Stickers session={session} />} />
       <Route path="*" element={<Navigate to="/" replace />} />
-    </>
+    </Route>
   );
 }
 
@@ -69,9 +98,11 @@ export default function App() {
     needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW();
+  // Teachers work with tables; children get the narrow column the activities were drawn for.
+  const wide = session.data?.profile.role === "teacher";
 
   return (
-    <div className="app">
+    <div className={`app ${wide ? "wide" : ""}`}>
       {needRefresh && (
         <div className="banner" role="status">
           {t("pwa.updateAvailable")}
@@ -89,7 +120,7 @@ export default function App() {
         </Routes>
       )}
       <footer>
-        <p className="demo-note">{c("unit.credit")}</p>
+        <p className="demo-note">{t("credit")}</p>
         {store.mode === "local" && <p className="demo-note">{t("demo")}</p>}
         <LocaleSwitch />
         <nav className="footer">

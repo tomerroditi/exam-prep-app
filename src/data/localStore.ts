@@ -2,7 +2,7 @@
 // It follows the same access rules the RLS policies enforce, so screens behave the same in both
 // modes. One difference, so a demo is usable alone: the first teacher account on the device
 // becomes an approved admin.
-import { DataError, type Attempt, type ClassRoom, type DataStore, type Profile, type School, type Session, type Student } from "./types";
+import { DataError, type Attempt, type ClassRoom, type ClassUnit, type DataStore, type Profile, type School, type Session, type Student } from "./types";
 
 const KEY = "exam-prep:local-db:v2";
 
@@ -11,6 +11,8 @@ interface Db {
   credentials: { email: string; profileId: string; salt: string; hash: string }[];
   schools: School[];
   classes: ClassRoom[];
+  classUnits: ClassUnit[];
+  classBonusGames: { classId: string; gameId: string }[];
   students: Student[];
   attempts: Attempt[];
   session: { kind: "teacher" | "student"; id: string } | null;
@@ -26,6 +28,8 @@ const empty = (): Db => ({
   credentials: [],
   schools: [{ id: id(), name: "בית ספר לדוגמה · Demo school", city: "" }],
   classes: [],
+  classUnits: [],
+  classBonusGames: [],
   students: [],
   attempts: [],
   session: null,
@@ -34,7 +38,17 @@ const empty = (): Db => ({
 function load(): Db {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...empty(), ...(JSON.parse(raw) as Partial<Db>) };
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<Db>;
+      const db = { ...empty(), ...saved };
+      // A demo saved before units were per class: its classes were using the one unit there was,
+      // and unlock-all was a switch on the class.
+      if (!saved.classUnits)
+        db.classUnits = db.classes.map((cl) => ({ classId: cl.id, unitId: "he-nouns-grade4", unlockAll: (cl as { unlockAll?: boolean }).unlockAll ?? false }));
+      // A demo saved before the class Sound switch: sound was always on.
+      for (const cl of db.classes) cl.soundOn ??= true;
+      return db;
+    }
   } catch {
     // Corrupt or unavailable storage: start clean rather than crash the shell.
   }
@@ -197,20 +211,63 @@ export function createLocalStore(): DataStore {
       return db.classes.filter((cl) => cl.teacherId === me.id).sort((a, b) => a.grade - b.grade || a.classNumber - b.classNumber);
     },
 
-    async createClass(grade, classNumber) {
+    async createClass(grade, classNumber, unitIds) {
       const db = load();
       const me = requireApproved(db);
       if (!me.schoolId) throw new DataError("not_allowed");
       if (db.classes.some((cl) => cl.schoolId === me.schoolId && cl.grade === grade && cl.classNumber === classNumber)) throw new DataError("class_taken");
-      const classRoom: ClassRoom = { id: id(), teacherId: me.id, schoolId: me.schoolId, grade, classNumber, unlockAll: false, createdAt: now() };
+      const classRoom: ClassRoom = { id: id(), teacherId: me.id, schoolId: me.schoolId, grade, classNumber, soundOn: true, createdAt: now() };
       db.classes.push(classRoom);
+      for (const unitId of new Set(unitIds)) db.classUnits.push({ classId: classRoom.id, unitId, unlockAll: false });
       save(db);
       return classRoom;
     },
 
-    async setClassUnlockAll(classId, unlockAll) {
+    async listClassUnits(classId) {
       const db = load();
-      requireOwnClass(db, classId).unlockAll = unlockAll;
+      // The class's teacher, or a student of that class. Anyone else gets nothing, as under RLS.
+      const student = db.session?.kind === "student" ? db.students.find((s) => s.id === db.session?.id) : undefined;
+      if (student?.classId !== classId) requireOwnClass(db, classId);
+      return db.classUnits.filter((cu) => cu.classId === classId);
+    },
+
+    async setClassUnit(classId, unitId, on) {
+      const db = load();
+      requireOwnClass(db, classId);
+      const exists = db.classUnits.some((cu) => cu.classId === classId && cu.unitId === unitId);
+      if (on && !exists) db.classUnits.push({ classId, unitId, unlockAll: false });
+      if (!on) db.classUnits = db.classUnits.filter((cu) => !(cu.classId === classId && cu.unitId === unitId));
+      save(db);
+    },
+
+    async setClassUnitUnlockAll(classId, unitId, unlockAll) {
+      const db = load();
+      requireOwnClass(db, classId);
+      const row = db.classUnits.find((cu) => cu.classId === classId && cu.unitId === unitId);
+      if (!row) throw new DataError("not_allowed");
+      row.unlockAll = unlockAll;
+      save(db);
+    },
+
+    async listClassBonusGames(classId) {
+      const db = load();
+      const student = db.session?.kind === "student" ? db.students.find((s) => s.id === db.session?.id) : undefined;
+      if (student?.classId !== classId) requireOwnClass(db, classId);
+      return db.classBonusGames.filter((g) => g.classId === classId).map((g) => g.gameId);
+    },
+
+    async setClassBonusGame(classId, gameId, on) {
+      const db = load();
+      requireOwnClass(db, classId);
+      const exists = db.classBonusGames.some((g) => g.classId === classId && g.gameId === gameId);
+      if (on && !exists) db.classBonusGames.push({ classId, gameId });
+      if (!on) db.classBonusGames = db.classBonusGames.filter((g) => !(g.classId === classId && g.gameId === gameId));
+      save(db);
+    },
+
+    async setClassSound(classId, soundOn) {
+      const db = load();
+      requireOwnClass(db, classId).soundOn = soundOn;
       save(db);
     },
 
@@ -292,6 +349,24 @@ export function createLocalStore(): DataStore {
       db.schools.push(school);
       save(db);
       return school;
+    },
+
+    async listAllClasses() {
+      const db = load();
+      requireAdmin(db);
+      return db.classes
+        .map(({ id: classId, grade, classNumber, teacherId, schoolId }) => ({ id: classId, grade, classNumber, teacherId, schoolId, studentCount: db.students.filter((s) => s.classId === classId).length }))
+        .sort((a, b) => a.grade - b.grade || a.classNumber - b.classNumber);
+    },
+
+    async listClassStudentNames(classId) {
+      const db = load();
+      requireAdmin(db);
+      // Names only: an admin never gets the personal code.
+      return db.students
+        .filter((s) => s.classId === classId)
+        .map(({ id: studentId, displayName }) => ({ id: studentId, displayName }))
+        .sort((a, b) => a.displayName.localeCompare(b.displayName, "he"));
     },
 
     async recordAttempt(attempt) {

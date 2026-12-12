@@ -7,8 +7,13 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 
 | Term | Meaning | In code |
 | --- | --- | --- |
-| **Unit** | One subject at one grade, with its own content and activities. First unit: Hebrew nouns, grade 4. | `UNIT_ID`, `src/units/<unit>/` |
-| **Activity** | One playable task inside a unit: a quiz type or a game. | `ActivityDef`, `ACTIVITIES` |
+| **Subject** | A school subject (Hebrew). Groups units; a student sees a subject when at least one of its units is on for their class. Its name is UI chrome. | `SubjectDef`, `SUBJECTS` |
+| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far, all grade 4 Hebrew: nouns, connectives, persons, tenses and the imperative, and referents. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
+| **Unit registry** | The catalogue of subjects and units. Lives in code, because a unit is code. | `src/units/registry.ts` |
+| **Class unit** | A unit switched on for a class by its teacher. A new class starts with every unit of its grade on. | `ClassUnit`, `useClassUnits` |
+| **Activity** | One playable task inside a unit: a quiz type or a game. | `ActivityDef`, `ACTIVITIES`, `KitActivity` |
+| **Unit kit** | The screens most units share, written once: unit home, play frame and result, quiz, class progress, bonus games. A unit hands the kit its content, activities and rules. | `UnitKit`, `KitPages`, `src/units/kit/` |
+| **Mixed round** | A round that takes the same number of questions from each of a unit's question kinds, never the same word or sentence twice. Used by bonus games and the surprise boxes. | `mixRound`, `UnitKit.mixedQuestions` |
 | **Game** | An activity with arcade mechanics (balloons, rabbits, baskets, memory, boxes). | `game: true` |
 | **Quiz** | An activity made of multiple-choice questions from a generator. | `Quiz`, `GENERATORS` |
 | **Level** | Difficulty within a unit: 0 easy, 1 medium, 2 hard. | `level` |
@@ -19,12 +24,12 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Score** | 0–100 for one attempt. | `score` |
 | **Best** | The highest score for an activity at a level. | `Progress.best` |
 | **Passed** | An activity whose best is at or above the pass mark (70). | `PASS`, `passedCount` |
-| **Unlocked** | A level is open when 3 different activities are passed on the level below, or the class has unlock-all. | `NEED`, `isUnlocked` |
+| **Unlocked** | A level is open when 3 different activities are passed on the level below, or the class has unlock-all for the unit. | `NEED`, `isUnlocked` |
 | **Blocked** | An activity already passed at an easier level, closed on this level to steer children to new ones. | `isBlocked` |
 | **Stars** | 1, 2 or 3 for 3, 6 or 9 activities passed on a level. | `starsFor` |
 | **Weak / strong topic** | Under 60% / at least 80% correct, with at least 3 answers. | `weakTopics`, `strongTopics` |
 | **Progress** | Everything derived from a student's attempts. Never stored. | `Progress`, `buildProgress` |
-| **Report** | Plain-text progress summary for sharing with a parent. | `reportText` |
+| **Report** | One student's progress in a unit as plain text: what the teacher reads under Details on the Progress tab. A student has no report page: the teacher sees progress directly. | `reportText` |
 | **Recommendation** | The suggested next step computed from progress. | `recommend` |
 
 ## People and classes
@@ -35,7 +40,9 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Personal code** | The 6-character code a teacher gives one student. The student's only credential; works on any device. | `Student.code` |
 | **Teacher** | An adult account (Google or email) that owns classes and sees their students' progress, once approved. | `role: "teacher"` |
 | **Teacher status** | `pending` after sign-up, then `approved` or `rejected` by an admin. Only approved teachers can do anything. | `TeacherStatus` |
-| **Admin** | A teacher account that approves teachers, adds schools and grants admin. | `Profile.isAdmin` |
+| **Admin** | A teacher account that approves teachers, adds schools and grants admin. Sees each teacher's classes and the names of the students in them; no codes, no progress. | `Profile.isAdmin` |
+| **Control panel** | The admin's pages: teachers (with their classes and student names) and schools. | `routes/admin/`, `/admin` |
+| **Class overview** | What an admin knows about a class: its labels, its teacher and how many students it has. | `ClassOverview` |
 | **School** | Where classes live. Added only by admins; its name is public. | `School` |
 | **Onboarding** | What a teacher sees until they have a school and are approved. | `routes/TeacherOnboarding.tsx` |
 | **Parent** | An adult linked to specific children. Modelled, not built yet. | `role: "parent"` |
@@ -43,10 +50,34 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Class** | A grade and a class number in a school, owned by one teacher. Unique in the school. | `ClassRoom` |
 | **Class option** | What the signed-out picker knows about a class: id, grade, number. | `ClassOption` |
 | **Class label** | How a class is written: `ד׳ 3` in Hebrew, `4-3` in English. | `classLabel()` |
-| **Code slip** | The printed card with a student's name, class and personal code. | `.slips` in `TeacherClass` |
+| **Code slip** | The printed card with a student's name, class and personal code. | `.slips` in `routes/teacher/ClassStudents.tsx` |
 | **Roster** | A class's students with their attempts, as the teacher sees them. | `RosterEntry` |
-| **Unlock-all** | A teacher's switch that opens every level for a class. | `unlockAll` |
+| **Unlock-all** | A teacher's switch that opens every level of one unit for a class. | `ClassUnit.unlockAll` |
+| **Class page** | A teacher's view of one class, in four tabs: Students (names, codes, slips), Progress (one unit at a time), Units (what the class sees) and Bonus games (which extra games the class gets). | `routes/teacher/ClassLayout.tsx` |
+| **Bonus game** | A game shell (rocket, tower, treasure) that works in every unit by asking the unit's own questions. Off until the teacher switches it on for a class. Its rounds are saved and earn stickers, but never open a level (`docs/adr/0004`). | `games/registry.ts`, `BonusGameDef` |
+| **Bonus round** | One round of a unit's own questions handed to a bonus game: the game owns the scene, the unit owns the question card, its explanation and its help. | `BonusRound`, `games/BonusPlay.tsx` |
+| **Preview** | A teacher looking at a unit the way a class's students see it: every level and every bonus game open, nothing read from a student and nothing saved. | `PreviewProvider`, `usePreview`, `routes/teacher/UnitPreview.tsx` |
+| **Class sound** | The teacher's switch for reward sounds and vibration in one class. Off: its students hear nothing and get no mute button. | `ClassRoom.soundOn`, `routes/teacher/ClassLayout.tsx` |
+| **Student home** | The first page a student sees: their subjects and the units that are on for their class. | `routes/student/StudentHome.tsx` |
 | **Session** | Who is signed in on this device, plus the student's class and the school. | `Session` |
+
+## Rewards
+
+A child is compared only with themself, and nothing is stored to reward them (`docs/adr/0003`).
+
+| Term | Meaning | In code |
+| --- | --- | --- |
+| **Mascot** | The gold star from the logo, with a face, arms and purple shoes. Student pages only. Its name is one UI string (`mascot.name`); code says "mascot". | `rewards/Mascot.tsx` |
+| **Mood** | How the mascot looks: idle, happy, cheering, thinking or encouraging. | `Mood` |
+| **Burst** | The stars that fly from a right answer. | `PlayFxProvider`, `usePlayFx().right` |
+| **Streak** | Right answers in a row inside one round. It grows the burst at 3, 5 and 8, and a wrong answer resets it quietly. Never a daily streak. | `PlayFxProvider` |
+| **Cue** | A reward sound, with a short vibration on phones. Made in the browser, played only when the class sound is on and the device is not muted. | `useRewards().cue`, `rewards/sound.ts` |
+| **Mute** | The child's own sound button. A device preference, kept on the device like the UI language. | `RewardsProvider` |
+| **Big moment** | The full-screen celebration when a level opens or a unit is finished. | `BigMoment` |
+| **Personal best** | A round that beats the child's own earlier best score in the same task and level. | `Finished.newBest` |
+| **Sticker** | A badge earned by what a child did in a unit, worked out from their attempts each time. | `domain/stickers.ts` |
+| **Sticker album** | The page that shows every sticker of every unit that is on, earned or still to earn. | `routes/student/Stickers.tsx` |
+| **Progress path** | The row of level stops on a unit's card on the student home: star, flag, lock, trophy. | `routes/student/UnitCard.tsx` |
 
 ## Content and language
 
@@ -58,9 +89,23 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Content locale** | The language a unit's teaching content is written in. | `CONTENT_LOCALE` |
 | **Pool** | A list of words an activity draws from at a level. | `NounPool` |
 | **Distractor** | A wrong option or a non-noun word placed to test the child. | `NonNoun` |
-| **Passage** | A short text in which the child marks the nouns. | `PASSAGES` |
-| **Help** | The explanation for a topic, opened from any question. | `HelpModal`, `helpHtml` |
-| **Lesson** | The page that shows every explanation in the unit. | `routes/Learn.tsx` |
+| **Passage** | A short text the child works on: marking the nouns in it (nouns), or choosing the connective for each slot and answering questions about it (connectives). | `PASSAGES`, `Passage`, `READ` |
+| **Extra game** | A scored activity of a unit that its rules do not count toward finishing a level: saved, shown to the teacher, listed under its own heading. Not a bonus game, which is a shell shared by every unit. | `scored` and not in `scoredIds` |
+| **One-level unit** | A unit without difficulty levels. Its home has no level picker, its album no level stickers, and it is finished when the activities its rules count are passed. | `levelCount: 1` |
+| **Memory game** | Turn two cards over and find the pairs; fewer tries, higher score. Two units share it. | `MemoryGame` |
+| **Referent** | A word that points back at something already said (מאזכר): a pronoun, a possessive ending, a demonstrative, a synonym, a number word. | `src/units/referents/` |
+| **Part** | One of the three sections of the referents worksheet (א׳, ב׳, ג׳). Passing all three finishes the unit. | `PARTS` |
+| **Passage round** | The reading activity two units share: choose the word for each slot of a passage, answer questions about it, check everything at once. | `PassageRound` |
+| **Person** | Who does the action (גוף): first (the speaker, מדבר), second (the one spoken to, נוכח), third (the one spoken about, נסתר), each singular or plural. | `Pronoun`, `PRON`, `GUF`, `GTERM` |
+| **Tense** | When the action happens: past, present, future. The imperative (ציווי) is taught beside them and has only second-person forms. | `Tense`, `T`, `VerbForms` |
+| **Conjugation** | A verb's form for each person and tense (נטייה), computed from the verb's root. | `Verb`, `conjTableHtml` |
+| **Eitan letters** | The four letters a future form starts with (אית"ן: א, י, ת, נ); the letter tells the person. A topic of its own. | topic `eitan` |
+| **Connective** | A word that links sentences or ideas (מילת קישור). Some are written attached to the next word and shown with "...". | `Word`, `joins`, `shown` |
+| **Group** | The kind of link a connective makes: time, cause, result, contrast, addition, explanation, example (קבוצה). It is the connectives unit's topic. | `Category`, `CATS`, `MAIN` |
+| **Dictionary** | The connectives unit's lesson: every group with its question, its words and an example. | `units/connectives/pages/Learn.tsx` |
+| **Help** | The explanation for a topic, opened from any question. A unit without explanations has no help buttons. | `KitHelp`, `UnitKit.helpHtml` |
+| **Lesson** | The page that teaches the unit before practice: every explanation (nouns, persons), the dictionary (connectives). | `UnitKit.Learn`, `units/<unit>/pages/Learn.tsx` |
+| **Unit pages** | A unit's own screens (unit home, lesson, play), mounted under `/unit/<unit id>` and loaded on demand. | `UnitDef.Pages`, `units/<unit>/pages/` |
 
 ## Technical
 
