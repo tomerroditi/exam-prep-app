@@ -222,3 +222,4 @@ textarea.text{min-block-size:120px;resize:vertical}
   .slip .code{font-size:26px;background:none;margin-block:8px}
   .slip small{display:block;color:#444}
 }
+.legal{text-align:start;line-height:1.6}.legal h2{font-size:20px;margin-block:18px 4px}.legal p{margin-block:6px}.legal .link{display:inline-block;min-block-size:44px;margin-block-start:12px}
