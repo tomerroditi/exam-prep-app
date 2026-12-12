@@ -1,0 +1,231 @@
+# Exam-prep app: overview and decisions
+
+The plan the app is built from: what it is, the stack and why, the decisions that are expensive
+to reverse, the risks still open and what it costs. It started as the design doc of
+8 December 2026 and is kept up to date here. Where a later decision replaced the original plan,
+the text says so.
+
+The rules that follow from this document are in `.claude/rules/`; how to run and deploy is in
+the [README](../README.md); open work is in the GitHub issues.
+
+## What the app is
+
+A practice app for school children. The first unit is Hebrew nouns for grade 4. A student plays
+activities across three levels; the teacher sees each student's progress and weak topics.
+
+| Who | How they get in |
+| --- | --- |
+| Student | Picks school, grade and class, then types a personal code from the teacher |
+| Teacher | Google sign-in, or email and password. An admin approves the account before it can do anything |
+| Admin | A teacher with the admin flag. Approves teachers and adds schools |
+
+A student has no email and no password of their own. The full flow is in
+`.claude/rules/accounts-and-login.md`.
+
+*Changed since the design doc:* the doc assumed student, teacher and parent accounts with a
+class join code. Students are now rows the teacher creates, with a personal code, inside a
+school and a class. Parent accounts are not built.
+
+## Architecture
+
+Three request paths. Two of them skip the API.
+
+1. **Data:** browser → Supabase (Postgres over REST) with the user's session. Row Level Security
+   in the database decides what comes back.
+2. **Media:** browser → Cloudflare R2 by signed URL. It never passes through metered bandwidth.
+3. **Secrets:** browser → `/api/*` on the Worker, only for work that must not run in the browser.
+
+## The stack
+
+A React single-page app built with Vite, a small Hono API on Cloudflare Workers, and Supabase
+for data and identity.
+
+| Layer | Choice | Responsible for |
+| --- | --- | --- |
+| Client | React + Vite, served as static assets; React Router | All screens; no server rendering |
+| API | Hono on Cloudflare Workers | Only what needs a secret: grading, admin, reports |
+| Database | Supabase Postgres | Schools, classes, students, questions, answer history, progress |
+| Identity | Supabase Auth | Teacher and admin accounts; anonymous sessions that a personal code turns into a student |
+| Authorization | Postgres Row Level Security | Who can see whose progress |
+| Media | Cloudflare R2, via Worker binding | Worksheets, images, short clips |
+| Live updates | Supabase Realtime | Teacher dashboards during a live session |
+| Caching | TanStack Query, plus the Cloudflare Cache API | Perceived speed and keeping load off the database |
+| Interface languages | i18next, Hebrew and English | Right-to-left and left-to-right from the start |
+
+Not built yet: R2 media, Realtime, the nightly summary job, server-side API routes.
+
+## Why this stack
+
+The app sits behind a login and serves media-heavy content. That makes outgoing bandwidth the
+dominant cost and search-engine visibility irrelevant. Every choice follows from that.
+
+- **No server rendering.** Server rendering buys search visibility and first paint on public
+  pages, which this product does not have. A static client has no server runtime for a platform
+  to be incompatible with.
+- **Vite rather than Next.js.** Next.js on Cloudflare runs through an emulation layer that is
+  itself a Vite plugin and is in beta. Using Vite directly removes that layer and the features
+  it exists to provide, none of which this app uses.
+- **Hono rather than framework route handlers.** Hono is written for the Workers runtime, not
+  adapted to it.
+- **Supabase over a document store.** Progress tracking is relational and reporting-heavy:
+  averages per topic, per class, over time. Row Level Security also expresses this product's
+  access rules almost exactly: a teacher sees one class, a student sees themselves.
+- **Row Level Security keeps the API small.** The browser queries Postgres directly and the
+  database enforces access. The Worker is left with the few operations that need a secret.
+- **Cloudflare over Vercel.** Vercel meters bandwidth, and every worksheet and video is
+  bandwidth. R2 charges nothing for it, turning the largest variable cost into a fixed one.
+- **The trade-off accepted.** Coding agents have seen far more Next.js than Hono, and the router
+  had to be chosen and wired by hand. That cost was paid once at setup.
+
+## Languages and direction
+
+Hebrew and English ship first. That covers both text directions, so the hard parts are exercised
+from the start. Arabic, Russian and French follow as data, not as engineering.
+
+- **Never write `left` or `right` in CSS.** Logical properties only (`margin-inline-start`,
+  `padding-inline-end`, `text-align: start`). `dir` is set on the `html` element from the active
+  locale and the layout mirrors by itself.
+- **Mixed-direction text needs explicit handling.** Latin characters inside Hebrew sentences
+  (formulas, units) render wrongly without it. Use `dir="auto"` on authored text and wrap
+  opposite-direction runs in `bdi`. A Hebrew question containing `x² + 3x = 12` is the test case.
+- **Interface strings and content are different problems.** Interface strings are JSON files per
+  locale in the repo. Question text, answers and explanations go in translations tables keyed by
+  locale. That is schema, so it was decided at the first migration.
+- **Plural-aware keys from the start.** Russian has three plural forms and Arabic six.
+
+## Client and devices
+
+One responsive codebase for phone and desktop, installable to the home screen.
+
+- **Performance matters more than usual.** The users are children, many on older Android phones.
+  No hover-dependent interactions; touch targets at least 44px.
+- **Installable from day one** through `vite-plugin-pwa`.
+- **iPhones do not prompt to install.** The app needs its own hint: a real button on Android and
+  a one-time illustrated hint on iOS Safari. The iOS hint is not built yet.
+- **Service worker discipline.** It caches the app shell and static files only, never Supabase
+  responses: a days-old progress score is worse than a spinner, and cached signed-in responses
+  leak data on a shared device. A visible "new version" prompt stops month-old builds.
+- **Installable is not offline.** Answering questions offline is a sync problem and belongs much
+  later, if at all. Offline today means the shell loads and says so.
+
+## Caching
+
+What is cached is decided by who owns the data.
+
+- **Shared content is cached hard.** Question banks, subject trees and explanations are the same
+  for every student and change rarely.
+- **Per-user data is cached briefly and only in memory.** Progress, attempts and rosters live in
+  the query cache for the session and never reach the edge cache or the service worker.
+- **Pre-aggregate rather than cache harder.** Teacher dashboards read nightly progress summaries
+  instead of scanning raw attempts.
+- **Invalidate on write, and through Realtime** for teacher dashboards during a live session.
+
+## Content and media
+
+Video is hosted on YouTube and embedded through `youtube-nocookie.com`, never `youtube.com`: the
+standard embed sets tracking cookies, which is a problem on a service for children. Everything
+else lives in R2.
+
+School networks often block YouTube. If it is blocked where it matters, the fallback is
+Cloudflare Stream. Raw video files in R2 are not a substitute: without adaptive quality a slow
+connection stalls.
+
+## Children's data
+
+The users are minors, so COPPA and GDPR-K are in scope. The app collects the minimum: a display
+name, a class and a personal code. No third-party requests from pages a child sees, no child's
+name or score in a URL or a log, and nothing per-user left on a shared device after sign-out.
+Details: `.claude/rules/children-and-privacy.md`.
+
+## Environments and delivery
+
+*Changed since the design doc:* the doc planned no separate staging project. There are now two
+Supabase projects, production and staging, both in Frankfurt, and one Worker for each.
+
+- A pull request is checked in CI: build, tests, and a throwaway database that gets every
+  migration from scratch and then the access-rule checks. `main` requires both to pass.
+- A merge to `main` applies new migrations to staging and deploys the staging site. Staging's
+  schema therefore always equals `main`.
+- Production is migrated and deployed by hand for now (issue #1).
+- Staging never holds real children's data and is never filled from production.
+
+## Payments, later
+
+Billing is out of scope, but its shape is in from the start: an `entitlements` table keyed by
+user or class with a feature and a valid-until date, and one `hasAccess(user, feature)` function
+that every gated path calls. It returns true for everyone today. Adding billing then means
+writing rows from a provider webhook, not adding checks across the code.
+
+When the time comes: Paddle acts as merchant of record and handles VAT across countries, which
+matters when selling from Israel into Europe. Stripe costs less if tax is handled in-house.
+
+## Supporting services
+
+| Need | Choice | Cost | State |
+| --- | --- | --- | --- |
+| Transactional email | Resend or Brevo | Free tier | Not set up (issue #4) |
+| Scheduled jobs | Cloudflare Cron Triggers | Free | Not built |
+| Error tracking | Sentry, or GlitchTip self-hosted | Free tier | Not set up |
+| Analytics | Cloudflare Web Analytics (cookieless) | Free | Not set up |
+| CI | GitHub Actions | Free at this scale | Running |
+
+- **Email is the one that gets forgotten.** Supabase's built-in auth email is rate-limited and
+  carries Supabase branding. A real mail sender is needed before the first real user; until then
+  email confirmation for teachers stays off.
+- **Never self-host transactional email.** Deliverability is the whole problem.
+- **The nightly job earns its place early:** it turns answer history into progress summaries.
+
+## Decisions that are expensive to reverse
+
+- **Supabase region.** A project cannot be moved. Chosen: EU (Frankfurt). Children's data and
+  school sales can bring data-residency rules, so this may need revisiting (see open risks).
+- **Row Level Security.** Adding row-level access to an existing schema is the most painful
+  refactor in this stack. The policies come before the screens, and they are tested in CI.
+- **Schema shape.** Hosting can be ported; a schema with a year of data in it cannot.
+- **Content translation.** Content is stored in translations tables from the first migration.
+- **Backups.** Daily snapshots alone can lose up to 24 hours of answer history. Point-in-time
+  recovery should be bought before the first real class, not after an incident.
+
+## Open risks to verify
+
+- [x] **Supabase client in the browser path.** Works: the app signs in and queries through
+  Row Level Security on staging.
+- [ ] **Supabase calls from the Worker.** Not exercised yet; no server-side route exists.
+- [x] **Access-rule correctness.** Each role is tested against data it must not see, on every
+  pull request. Keep those tests growing with every policy.
+- [ ] **YouTube on school networks.** Test on a real school connection during the first pilot.
+- [ ] **Mixed-direction rendering in real questions**, on both iOS and Android.
+- [ ] **Avoid Node-only libraries** in the Worker (no Prisma; `supabase-js` or Drizzle).
+- [ ] **Compliance for school sales.** Supabase Pro carries no SOC 2, ISO 27001, single sign-on
+  or uptime commitment; those are on the Team plan. Find out what a school actually asks for
+  (issue #9).
+- [ ] **Israeli Ministry of Education requirements.** If local hosting or specific data handling
+  is mandated, it overrides the region decision.
+- [ ] **Google sign-in for teachers** is built but not switched on or tested (issue #5).
+
+## Costs
+
+$0 while building, then $25 a month from the first real users. Cloudflare stays free at this
+scale. Prices are as of December 2026; check the Supabase pricing page before relying on them.
+
+| Stage | Cost | What it buys |
+| --- | --- | --- |
+| Building | $0 | Supabase free plan (two projects: production and staging) |
+| First real users | $25/mo | Supabase Pro: daily backups, no pausing, 8 GB disk |
+| Paying customers | $125/mo | Adds point-in-time recovery at $100/mo per 7 days |
+| School contracts | $599/mo | Supabase Team: SOC 2, ISO 27001, single sign-on, support commitments |
+
+- The free plan is enough for building but not for running the product: no backups, projects
+  pause after a week without activity, and logs are kept one day. The pausing forces the move:
+  the first time a demo is handed to a teacher, the project has to be awake.
+- Until point-in-time recovery is bought, a nightly database dump to R2 is a reasonable
+  stopgap. It is free, but up to 24 hours of answer history can still be lost.
+- On Pro, leave the spend cap on until the bandwidth curve is understood.
+- Self-hosting Supabase would remove most of this cost and is not recommended: taking on
+  backups, upgrades and uptime for children's data to save about $125 a month is a bad trade.
+
+## Sources
+
+- [Supabase pricing](https://supabase.com/pricing)
+- [Next.js on Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)
+- [Cloudflare OpenNext adapter](https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/)

@@ -4,6 +4,8 @@ A practice app for school children. A student picks their school and class, type
 code from their teacher, learns a topic and plays activities across three levels, and the teacher
 sees how each child is doing.
 
+The plan behind it (stack, reasons, costs, open risks) is in [docs/overview.md](docs/overview.md).
+
 **V0 content:** Hebrew nouns for grade 4 (שמות עצם – כיתה ד׳): a lesson page, five quiz types, a
 find-the-nouns passage and five games, at three difficulty levels. Teaching content © Almog Ezra.
 
