@@ -82,7 +82,7 @@ jobs:
           fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Post the link on the pull request
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           URL: ${{ steps.url.outputs.url }}
           DEMO: ${{ steps.migrations.outputs.demo }}
