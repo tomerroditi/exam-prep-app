@@ -16,8 +16,11 @@ with Omer), T3 (pending); anonymous sessions S1..S4; parent P1 linked to Dana.
 - [x] The student reads their own row and class, and inserts and reads their own attempts.
 - [x] A second device with the same code sees the same attempts.
 - [x] The teacher reads their students' attempts.
+- [x] The teacher switches a unit on for their own class and sets that unit's `unlock_all`.
+- [x] The student reads the units of their own class.
 - [x] A linked parent reads the child's row and attempts.
 - [x] An admin adds schools, sees every adult profile and class, approves, rejects, grants admin.
+- [x] An admin lists every class with its student count, and the names of the students in a class.
 
 ## Must be refused (zero rows or an error)
 
@@ -34,7 +37,15 @@ with Omer), T3 (pending); anonymous sessions S1..S4; parent P1 linked to Dana.
 - [x] A student inserts an attempt for someone else, updates or deletes any attempt, renames
       themself, flips `unlock_all`, links a session directly, or reads profiles or the wrong-code log.
 - [x] After a new code, devices on the old code see nothing and the old code fails.
-- [x] An admin removes their own admin flag; an admin reads students.
+- [x] An admin removes their own admin flag; an admin reads the `students` table, attempts or
+      class units. The admin student list returns an id and a name, never a code.
+- [x] A teacher, a student or a signed-out visitor calls `admin_list_classes` or
+      `admin_list_class_students`.
+- [x] A teacher switches the same unit on twice, switches on a unit that does not exist, sets
+      `unlock_all` in the insert, or moves a class unit to another class.
+- [x] A teacher reads, adds, changes or removes a class unit of another teacher's class.
+- [x] A pending or rejected teacher, a session without a code, or a signed-out visitor reads class
+      units. A student sees only their own class's units and cannot add, change or remove one.
 - [x] A parent links themself to a child, creates a class or requests a school.
 - [x] Anyone signed in writes `units` or `entitlements`.
 - [x] Any table in `public` has RLS off.

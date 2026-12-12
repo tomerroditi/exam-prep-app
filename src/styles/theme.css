@@ -223,3 +223,27 @@ textarea.text{min-block-size:120px;resize:vertical}
   .slip small{display:block;color:#444}
 }
 .legal{text-align:start;line-height:1.6}.legal h2{font-size:20px;margin-block:18px 4px}.legal p{margin-block:6px}.legal .link{display:inline-block;min-block-size:44px;margin-block-start:12px}
+/* ===== app shell: pages inside a frame (student, teacher, control panel) ===== */
+.app.wide{max-width:1040px}
+.shellbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:18px;padding:8px 12px;margin-block-end:16px;box-shadow:0 4px 0 #f1d9b5}
+.shellbar .brand{font-family:'Suez One',serif;font-size:18px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-block-size:44px;padding-inline:6px}
+.shellbar .who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.shellbar .who small{display:block}
+.shellbar .whoname{min-inline-size:0}
+.shellbar .whoname b{display:block;max-inline-size:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:520px){.shellbar{flex-wrap:nowrap}.shellbar .who{flex-wrap:nowrap;min-inline-size:0}.shellbar .wide-only{display:none}.shellbar .brand{font-size:24px}.shellbar .whoname b{max-inline-size:7em}}
+.navlinks{display:flex;gap:8px;flex-wrap:wrap}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+.btn.sel{outline:3px solid #7b61ff}
+.tabs.start{justify-content:flex-start;flex-wrap:wrap}
+a.act{display:block;text-decoration:none;color:var(--ink)}
+.act.unit .meter{margin-block:10px 4px}
+.avatar.small{width:36px;height:36px;font-size:18px}
+.listrow{padding-block:10px;border-block-end:1px solid #f0e4cf}
+.listrow:last-child{border-block-end:none}
+.listrow .name{font-weight:700;color:var(--ink);display:inline-flex;align-items:center;min-block-size:44px}
+.check{display:flex;gap:10px;align-items:center;min-block-size:44px}
+.check input{inline-size:22px;block-size:22px;flex:none}
+ol.names{margin:0;padding-inline-start:28px;columns:2;column-gap:24px}
+ol.names li{padding-block:3px;break-inside:avoid}
+@media(max-width:520px){ol.names{columns:1}}

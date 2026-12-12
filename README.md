@@ -68,7 +68,7 @@ src/
   domain/     pure progress rules (unlocking, stars, recommendations) + tests
   units/      one folder per unit: activities, question generators, config
   content/    one folder per unit: teaching content and its strings
-  routes/     screens
+  routes/     shared screens (student/, teacher/, admin/)
   locales/    UI strings per language
 worker/       Hono API
 supabase/     migrations (schema + RLS) and the policy tests

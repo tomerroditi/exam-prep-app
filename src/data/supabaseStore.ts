@@ -1,7 +1,7 @@
 // DataStore backed by Supabase. The browser talks to Postgres directly and RLS decides what
 // comes back, so nothing here filters by "who am I" for security: the filters only narrow results.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { DataError, type Attempt, type ClassRoom, type DataStore, type Profile, type School, type Session, type Student } from "./types";
+import { DataError, type Attempt, type ClassRoom, type ClassUnit, type DataStore, type Profile, type School, type Session, type Student } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const toProfile = (r: any): Profile => ({
@@ -20,9 +20,9 @@ const toClass = (r: any): ClassRoom => ({
   schoolId: r.school_id,
   grade: r.grade,
   classNumber: r.class_number,
-  unlockAll: r.unlock_all,
   createdAt: r.created_at,
 });
+const toClassUnit = (r: any): ClassUnit => ({ classId: r.class_id, unitId: r.unit_id, unlockAll: r.unlock_all });
 const toStudent = (r: any): Student => ({ id: r.id, classId: r.class_id, displayName: r.display_name, code: r.code });
 const toAttempt = (r: any): Attempt => ({
   id: r.id,
@@ -157,7 +157,7 @@ export function createSupabaseStore(sb: SupabaseClient, config: { url: string; a
       return (data ?? []).map(toClass);
     },
 
-    async createClass(grade, classNumber) {
+    async createClass(grade, classNumber, unitIds) {
       const { profile } = await requireSession();
       const { data, error } = await sb
         .from("classes")
@@ -166,11 +166,29 @@ export function createSupabaseStore(sb: SupabaseClient, config: { url: string; a
         .single();
       // 23505: another teacher already registered this grade and number in the school.
       if (error) throw new DataError(error.code === "23505" ? "class_taken" : "unknown", error.message);
-      return toClass(data);
+      const classRoom = toClass(data);
+      // The class exists either way: if this fails, the teacher switches units on from the Units page.
+      const units = [...new Set(unitIds)].map((unitId) => ({ class_id: classRoom.id, unit_id: unitId }));
+      if (units.length) await sb.from("class_units").insert(units);
+      return classRoom;
     },
 
-    async setClassUnlockAll(classId, unlockAll) {
-      const { error } = await sb.from("classes").update({ unlock_all: unlockAll }).eq("id", classId);
+    async listClassUnits(classId) {
+      const { data, error } = await sb.from("class_units").select("*").eq("class_id", classId);
+      if (error) fail(error);
+      return (data ?? []).map(toClassUnit);
+    },
+
+    async setClassUnit(classId, unitId, on) {
+      const { error } = on
+        ? await sb.from("class_units").insert({ class_id: classId, unit_id: unitId })
+        : await sb.from("class_units").delete().eq("class_id", classId).eq("unit_id", unitId);
+      // 23505: the unit is already on, which is what was asked for.
+      if (error && error.code !== "23505") fail(error);
+    },
+
+    async setClassUnitUnlockAll(classId, unitId, unlockAll) {
+      const { error } = await sb.from("class_units").update({ unlock_all: unlockAll }).eq("class_id", classId).eq("unit_id", unitId);
       if (error) fail(error);
     },
 
@@ -229,6 +247,18 @@ export function createSupabaseStore(sb: SupabaseClient, config: { url: string; a
       const { data, error } = await sb.from("schools").insert({ name, city }).select().single();
       if (error) throw new DataError(error.code === "23505" ? "school_exists" : "unknown", error.message);
       return toSchool(data);
+    },
+
+    async listAllClasses() {
+      const { data, error } = await sb.rpc("admin_list_classes");
+      if (error) fail(error);
+      return ((data as any[]) ?? []).map((r) => ({ id: r.id, grade: r.grade, classNumber: r.class_number, teacherId: r.teacher_id, schoolId: r.school_id, studentCount: Number(r.student_count) }));
+    },
+
+    async listClassStudentNames(classId) {
+      const { data, error } = await sb.rpc("admin_list_class_students", { p_class: classId });
+      if (error) fail(error);
+      return ((data as any[]) ?? []).map((r) => ({ id: r.id, displayName: r.display_name }));
     },
 
     async recordAttempt(attempt) {

@@ -35,9 +35,28 @@ export interface ClassOption {
 export interface ClassRoom extends ClassOption {
   teacherId: string;
   schoolId: string;
-  /** Teacher override: every level is open for the whole class. */
-  unlockAll: boolean;
   createdAt: string;
+}
+
+/** A unit switched on for a class. No row means the class does not see the unit. */
+export interface ClassUnit {
+  classId: string;
+  unitId: string;
+  /** Teacher override: every level of this unit is open for the whole class. */
+  unlockAll: boolean;
+}
+
+/** What an admin may know about a class: its labels, its teacher and how many students it has. */
+export interface ClassOverview extends ClassOption {
+  teacherId: string;
+  schoolId: string;
+  studentCount: number;
+}
+
+/** A student as an admin sees them: a name. Never the code, never attempts. */
+export interface StudentName {
+  id: string;
+  displayName: string;
 }
 
 /** A child in a class. Created by the teacher; `code` is the child's only credential. */
@@ -132,8 +151,12 @@ export interface DataStore {
 
   // Approved teacher
   listMyClasses(): Promise<ClassRoom[]>;
-  createClass(grade: number, classNumber: number): Promise<ClassRoom>;
-  setClassUnlockAll(classId: string, unlockAll: boolean): Promise<void>;
+  /** `unitIds` are switched on for the new class: the units of its grade. */
+  createClass(grade: number, classNumber: number, unitIds: string[]): Promise<ClassRoom>;
+  /** The units that are on for a class. For its teacher, and for a student of that class. */
+  listClassUnits(classId: string): Promise<ClassUnit[]>;
+  setClassUnit(classId: string, unitId: string, on: boolean): Promise<void>;
+  setClassUnitUnlockAll(classId: string, unitId: string, unlockAll: boolean): Promise<void>;
   listRoster(classId: string): Promise<RosterEntry[]>;
   addStudents(classId: string, displayNames: string[]): Promise<Student[]>;
   removeStudent(studentId: string): Promise<void>;
@@ -145,6 +168,10 @@ export interface DataStore {
   setTeacherStatus(teacherId: string, status: TeacherStatus): Promise<void>;
   setAdmin(teacherId: string, isAdmin: boolean): Promise<void>;
   createSchool(name: string, city: string): Promise<School>;
+  /** Every class, for the control panel. */
+  listAllClasses(): Promise<ClassOverview[]>;
+  /** The names in one class, for the control panel. */
+  listClassStudentNames(classId: string): Promise<StudentName[]>;
 
   // Student
   recordAttempt(attempt: NewAttempt): Promise<Attempt>;

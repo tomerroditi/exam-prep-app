@@ -11,10 +11,13 @@ export function Html({ html, as: Tag = "div", className }: { html: string; as?: 
   return <Tag className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-/** Wraps teaching content so it keeps its own language and direction under any UI locale. */
-export function Content({ children, className }: { children: ReactNode; className?: string }) {
+/**
+ * Wraps teaching content so it keeps its own language and direction under any UI locale.
+ * Shared screens pass the unit's `locale` and `dir`; inside a unit the defaults are its own.
+ */
+export function Content({ children, className, locale = CONTENT_LOCALE, dir = CONTENT_DIR }: { children: ReactNode; className?: string; locale?: string; dir?: "rtl" | "ltr" }) {
   return (
-    <div lang={CONTENT_LOCALE} dir={CONTENT_DIR} className={className}>
+    <div lang={locale} dir={dir} className={className}>
       {children}
     </div>
   );

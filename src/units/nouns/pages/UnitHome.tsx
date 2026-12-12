@@ -1,23 +1,21 @@
 import { useNavigate, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { classLabel } from "../app/labels";
-import { useMyProgress, useSignOut } from "../app/session";
-import { Content, useDialogs } from "../components/ui";
-import { c } from "../content/nouns/strings";
-import type { Session } from "../data";
-import { freeActivities, isBlocked, isUnlocked, passedCount, starString, starsFor, usedBefore } from "../domain/progress";
-import { ACTIVITIES, LEVEL_COUNT, NEED, PASS } from "../units/nouns/config";
-import { RULES } from "../units/nouns/rules";
+import { useMyProgress } from "../../../app/session";
+import { Content, useDialogs } from "../../../components/ui";
+import { UNIT_ID } from "../../../content/nouns";
+import { c } from "../../../content/nouns/strings";
+import { freeActivities, isBlocked, isUnlocked, passedCount, starString, starsFor, usedBefore } from "../../../domain/progress";
+import type { UnitPagesProps } from "../../types";
+import { ACTIVITIES, LEVEL_COUNT, NEED, PASS } from "../config";
+import { RULES } from "../rules";
 
-export default function Home({ session }: { session: Session }) {
+/** The unit's first page: choose a level, then a task. */
+export default function UnitHome({ session, base, unlockAll }: UnitPagesProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const signOut = useSignOut();
   const dialogs = useDialogs();
   const [params, setParams] = useSearchParams();
-  const { progress: p, isPending } = useMyProgress(session);
-  const unlockAll = session.classRoom?.unlockAll ?? false;
-  const name = session.profile.displayName;
+  const { progress: p, isPending } = useMyProgress(session, UNIT_ID, RULES);
 
   const wanted = Number(params.get("level") ?? 0);
   const L = wanted >= 0 && wanted < LEVEL_COUNT && isUnlocked(p, wanted, RULES, unlockAll) ? wanted : 0;
@@ -35,26 +33,6 @@ export default function Home({ session }: { session: Session }) {
           <div className="sub">{c("unit.subtitle")}</div>
         </Content>
       </div>
-      <div className="card hello">
-        <div className="avatar" aria-hidden="true">
-          {name.charAt(0)}
-        </div>
-        <div style={{ flex: 1 }}>
-          {/* The name is user text: isolate it so a Latin name does not reorder the Hebrew sentence. */}
-          <b style={{ fontSize: 20 }} dir="auto">
-            {t("home.hello", { name })}
-          </b>
-          <div className="sub">
-            {session.classRoom && <bdi>{t("home.classLine", { cls: classLabel(t, session.classRoom) })}</bdi>} · {t(passedCount(p, 0, RULES) ? "home.keepGoing" : "home.letsStart")}
-          </div>
-        </div>
-      </div>
-      <div style={{ textAlign: "center", margin: "-6px 0 16px" }}>
-        <button type="button" className="btn" onClick={() => dialogs.confirm(t("home.notMeConfirm", { name }), () => void signOut())}>
-          {t("home.notMe")}
-        </button>
-      </div>
-
       <h2>{t("home.chooseLevel")}</h2>
       <div className="path" style={{ marginBlockEnd: 8 }}>
         {levels.map((level) => {
@@ -105,7 +83,7 @@ export default function Home({ session }: { session: Session }) {
               style={{ ["--c" as string]: a.color, ["--bg" as string]: a.bg }}
               onClick={() => {
                 if (blocked) return dialogs.notify(t("home.usedToast", { used: levelName(used), level: levelName(L), free: freeActivities(p, L, RULES).length }));
-                void navigate(a.id === "learn" ? "/learn" : `/play/${a.id}/${L}`);
+                void navigate(a.id === "learn" ? `${base}/learn` : `${base}/play/${a.id}/${L}`);
               }}
             >
               <span className="ic" aria-hidden="true">
@@ -132,7 +110,7 @@ export default function Home({ session }: { session: Session }) {
         })}
       </Content>
       <div className="footer" style={{ marginBlockStart: 20 }}>
-        <button type="button" className="btn primary" onClick={() => void navigate("/report")}>
+        <button type="button" className="btn primary" onClick={() => void navigate(`${base}/report`)}>
           {t("home.report")}
         </button>
       </div>

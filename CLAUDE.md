@@ -25,7 +25,9 @@ Postgres + Auth with Row Level Security (`supabase/`). No server rendering. Medi
 
 - `src/data/` — the `DataStore` interface and its two implementations (device storage, Supabase)
 - `src/domain/` — pure progress rules, no React, no I/O
-- `src/units/<unit>/` — a unit's activities, question generators and config
+- `src/units/<unit>/` — a unit's activities, question generators, config and its own pages
+- `src/units/registry.ts` — the catalogue of subjects and units
+- `src/routes/` — shared screens: `student/`, `teacher/`, `admin/` (the control panel)
 - `src/content/<unit>/` — a unit's teaching content and content-language strings
 - `src/locales/` — UI strings per locale
 - `worker/` — API routes that need a secret
@@ -33,8 +35,9 @@ Postgres + Auth with Row Level Security (`supabase/`). No server rendering. Medi
 
 ## Read before changing code
 
-- `docs/overview.md` — the plan: what the app is, why this stack, costs, open risks. Update it
-  in the same change when a decision in it changes.
+- `docs/overview.md` — the plan: what the app is, why this stack, costs, open risks, and the
+  roadmap. Update it in the same change when a decision in it changes.
+- `docs/adr/` — decisions that are hard to reverse, one short file each.
 - `.claude/rules/` — the non-negotiable decisions (architecture, accounts and login, RTL, data
   access, caching, content, privacy). Start with `accounts-and-login.md` for who can do what.
 - `src/CODING_STANDARDS.md`, `src/GLOSSARY.md` — frontend

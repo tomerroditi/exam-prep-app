@@ -1,23 +1,23 @@
 import { useState, type ComponentType } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useMyProgress, useRecordAttempt } from "../app/session";
-import { Content, HelpModal, Html, useDialogs } from "../components/ui";
-import { UNIT_ID, type Topic } from "../content/nouns";
-import { c } from "../content/nouns/strings";
-import type { Session } from "../data";
-import { allLevelsPassed, isBlocked, isUnlocked } from "../domain/progress";
-import Balloons from "../units/nouns/activities/Balloons";
-import Boxes from "../units/nouns/activities/Boxes";
-import Find from "../units/nouns/activities/Find";
-import Memory from "../units/nouns/activities/Memory";
-import Mole from "../units/nouns/activities/Mole";
-import Quiz from "../units/nouns/activities/Quiz";
-import Sort from "../units/nouns/activities/Sort";
-import { LEVEL_COUNT, PASS, activityById, type ActivityDef } from "../units/nouns/config";
-import { isQuizId } from "../units/nouns/generators";
-import { RULES } from "../units/nouns/rules";
-import type { ActivityProps, ActivityResult } from "../units/nouns/types";
+import { useMyProgress, useRecordAttempt } from "../../../app/session";
+import { Content, HelpModal, Html, useDialogs } from "../../../components/ui";
+import { UNIT_ID, type Topic } from "../../../content/nouns";
+import { c } from "../../../content/nouns/strings";
+import { allLevelsPassed, isBlocked, isUnlocked } from "../../../domain/progress";
+import type { UnitPagesProps } from "../../types";
+import Balloons from "../activities/Balloons";
+import Boxes from "../activities/Boxes";
+import Find from "../activities/Find";
+import Memory from "../activities/Memory";
+import Mole from "../activities/Mole";
+import Quiz from "../activities/Quiz";
+import Sort from "../activities/Sort";
+import { LEVEL_COUNT, PASS, activityById, type ActivityDef } from "../config";
+import { isQuizId } from "../generators";
+import { RULES } from "../rules";
+import type { ActivityProps, ActivityResult } from "../types";
 
 const GAMES: Partial<Record<string, ComponentType<ActivityProps>>> = { balloons: Balloons, mole: Mole, sort: Sort, memory: Memory, boxes: Boxes, find: Find };
 
@@ -29,7 +29,7 @@ interface Finished {
   allDone: boolean;
 }
 
-function ResultScreen({ act, level, done, saveState, onAgain, onHelp }: { act: ActivityDef; level: number; done: Finished; saveState: "saving" | "saved" | "failed"; onAgain: () => void; onHelp: () => void }) {
+function ResultScreen({ act, level, base, done, saveState, onAgain, onHelp }: { act: ActivityDef; level: number; base: string; done: Finished; saveState: "saving" | "saved" | "failed"; onAgain: () => void; onHelp: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { score, result } = done;
@@ -58,7 +58,7 @@ function ResultScreen({ act, level, done, saveState, onAgain, onHelp }: { act: A
           {c(passed ? "finish.againImprove" : act.game ? "finish.againGame" : "finish.againRound")}
         </button>
         {done.openedNext && (
-          <button type="button" className="btn" onClick={() => void navigate(`/?level=${level + 1}`)}>
+          <button type="button" className="btn" onClick={() => void navigate(`${base}?level=${level + 1}`)}>
             {c("finish.toLevel", { level: nextLevelName })}
           </button>
         )}
@@ -67,20 +67,20 @@ function ResultScreen({ act, level, done, saveState, onAgain, onHelp }: { act: A
             {c("finish.help")}
           </button>
         )}
-        <button type="button" className="btn home" onClick={() => void navigate(`/?level=${level}`)}>
-          {t("common.home")}
+        <button type="button" className="btn home" onClick={() => void navigate(`${base}?level=${level}`)}>
+          {t("common.toTasks")}
         </button>
       </div>
     </Content>
   );
 }
 
-export default function Play({ session }: { session: Session }) {
+export default function Play({ session, base, unlockAll }: UnitPagesProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const params = useParams();
   const dialogs = useDialogs();
-  const { progress, isPending } = useMyProgress(session);
+  const { progress, isPending } = useMyProgress(session, UNIT_ID, RULES);
   const save = useRecordAttempt(session);
   const [round, setRound] = useState(0);
   const [done, setDone] = useState<Finished | null>(null);
@@ -88,11 +88,10 @@ export default function Play({ session }: { session: Session }) {
 
   const act = activityById(params.activityId ?? "");
   const level = Number(params.level);
-  const unlockAll = session.classRoom?.unlockAll ?? false;
   if (isPending) return <p className="sub">{t("common.loading")}</p>;
   // The URL is user input: a locked level or a closed activity typed by hand goes back home.
   const allowed = act?.scored && Number.isInteger(level) && level >= 0 && level < LEVEL_COUNT && isUnlocked(progress, level, RULES, unlockAll) && (done || !isBlocked(progress, act.id, level, RULES, unlockAll));
-  if (!act || !allowed) return <Navigate to="/" replace />;
+  if (!act || !allowed) return <Navigate to={base} replace />;
 
   function finish(result: ActivityResult) {
     const score = result.score ?? Math.round((result.correct / result.total) * 100);
@@ -107,7 +106,7 @@ export default function Play({ session }: { session: Session }) {
 
   const props: ActivityProps = { level, onFinish: finish, onHelp: setHelpTopic };
   const Game = GAMES[act.id];
-  const leave = () => dialogs.confirm(t("play.leaveConfirm"), () => void navigate(`/?level=${level}`));
+  const leave = () => dialogs.confirm(t("play.leaveConfirm"), () => void navigate(`${base}?level=${level}`));
 
   return (
     <>
@@ -115,6 +114,7 @@ export default function Play({ session }: { session: Session }) {
         <ResultScreen
           act={act}
           level={level}
+          base={base}
           done={done}
           saveState={save.isSuccess ? "saved" : save.isError ? "failed" : "saving"}
           onHelp={() => setHelpTopic(act.topic ?? "noun")}
@@ -133,13 +133,13 @@ export default function Play({ session }: { session: Session }) {
               </h2>
             </Content>
             <button type="button" className="btn home" onClick={leave}>
-              {t("common.home")}
+              {t("common.toTasks")}
             </button>
           </div>
           <Content>{Game ? <Game key={round} {...props} /> : isQuizId(act.id) ? <Quiz key={round} quizId={act.id} {...props} /> : null}</Content>
           <div className="footer">
             <button type="button" className="btn home" onClick={leave}>
-              {t("common.backHome")}
+              {t("common.backToTasks")}
             </button>
           </div>
         </>

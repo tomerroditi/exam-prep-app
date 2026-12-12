@@ -1,0 +1,23 @@
+// The catalogue of subjects and units. It lives in code because a unit is code; the database
+// stores only which units are on for a class (docs/adr/0001). This file and the app shell are
+// the only shared code that may import a specific unit.
+import { groupBySubject, unitIdsForGrade as idsForGrade } from "../domain/catalogue";
+import { nounsUnit } from "./nouns/unit";
+import type { SubjectDef, UnitDef } from "./types";
+
+export type { SubjectDef, UnitDef } from "./types";
+
+export const SUBJECTS: SubjectDef[] = [{ id: "hebrew-language", icon: "📚", bg: "#eadfff", color: "#a78bfa" }];
+
+/** Every unit that can be played. A unit also needs its `units` row in a migration. */
+export const UNITS: UnitDef[] = [nounsUnit];
+
+export const unitById = (id: string): UnitDef | undefined => UNITS.find((u) => u.id === id);
+export const subjectById = (id: string): SubjectDef | undefined => SUBJECTS.find((s) => s.id === id);
+export const unitsOfSubject = (subjectId: string): UnitDef[] => UNITS.filter((u) => u.subjectId === subjectId);
+
+/** The units a new class of this grade starts with. */
+export const unitIdsForGrade = (grade: number): string[] => idsForGrade(UNITS, grade);
+
+/** The units that are on for a class, grouped by subject. Subjects with none are left out. */
+export const subjectsWithUnits = (onUnitIds: string[]) => groupBySubject(SUBJECTS, UNITS, onUnitIds);

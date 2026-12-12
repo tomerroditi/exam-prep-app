@@ -1,29 +1,31 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { classLabel } from "../app/labels";
-import { useMyProgress } from "../app/session";
-import { Content } from "../components/ui";
-import type { Session } from "../data";
-import { LEVEL_COUNT } from "../units/nouns/config";
-import { reportText } from "../units/nouns/report";
+import { classLabel } from "../../../app/labels";
+import { useMyProgress } from "../../../app/session";
+import { Content } from "../../../components/ui";
+import { UNIT_ID } from "../../../content/nouns";
+import type { UnitPagesProps } from "../../types";
+import { LEVEL_COUNT } from "../config";
+import { reportText } from "../report";
+import { RULES } from "../rules";
 
-export default function Report({ session }: { session: Session }) {
+export default function Report({ session, base, unlockAll }: UnitPagesProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { progress, isPending } = useMyProgress(session);
+  const { progress, isPending } = useMyProgress(session, UNIT_ID, RULES);
   const [copied, setCopied] = useState(false);
   if (isPending) return <p className="sub">{t("common.loading")}</p>;
 
   const levelNames = Array.from({ length: LEVEL_COUNT }, (_, i) => t(`levels.${i}`, { lng: "he" }));
-  const text = reportText(progress, { name: session.profile.displayName, className: session.classRoom ? classLabel(t, session.classRoom, "he") : "", unlockAll: session.classRoom?.unlockAll ?? false }, levelNames);
+  const text = reportText(progress, { name: session.profile.displayName, className: session.classRoom ? classLabel(t, session.classRoom, "he") : "", unlockAll }, levelNames);
 
   return (
     <>
       <div className="row" style={{ marginBlockEnd: 12 }}>
         <h2>{t("report.title")}</h2>
-        <button type="button" className="btn home" onClick={() => void navigate("/")}>
-          {t("common.home")}
+        <button type="button" className="btn home" onClick={() => void navigate(base)}>
+          {t("common.toTasks")}
         </button>
       </div>
       <div className="card">

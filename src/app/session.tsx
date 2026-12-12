@@ -1,9 +1,7 @@
 import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { UNIT_ID } from "../content/nouns";
 import { store, type NewAttempt, type Session, type TeacherStatus } from "../data";
-import { buildProgress } from "../domain/progress";
-import { RULES } from "../units/nouns/rules";
+import { buildProgress, type ProgressRules } from "../domain/progress";
 
 // Caching is decided by who owns the data (see the stack doc, "Caching").
 export const staleTimes = {
@@ -19,13 +17,16 @@ export const queryClient = new QueryClient({
 
 const keys = {
   session: ["session"] as const,
-  attempts: (studentId: string) => ["attempts", studentId, UNIT_ID] as const,
+  attempts: (studentId: string, unitId: string) => ["attempts", studentId, unitId] as const,
   classes: (teacherId: string) => ["classes", teacherId] as const,
+  classUnits: (classId: string) => ["classUnits", classId] as const,
   roster: (classId: string) => ["roster", classId] as const,
   schools: ["schools"] as const,
   schoolClasses: (schoolId: string) => ["schoolClasses", schoolId] as const,
   authOptions: ["authOptions"] as const,
   teachers: ["teachers"] as const,
+  allClasses: ["allClasses"] as const,
+  classStudentNames: (classId: string) => ["classStudentNames", classId] as const,
 };
 
 export function useSession() {
@@ -49,9 +50,10 @@ export function useSignOut() {
   };
 }
 
-export function useMyProgress(session: Session) {
-  const query = useQuery({ queryKey: keys.attempts(session.profile.id), queryFn: () => store.listMyAttempts(UNIT_ID) });
-  const progress = useMemo(() => buildProgress(query.data ?? [], RULES), [query.data]);
+/** A student's progress in one unit, derived from their attempts by that unit's rules. */
+export function useMyProgress(session: Session, unitId: string, rules: ProgressRules) {
+  const query = useQuery({ queryKey: keys.attempts(session.profile.id, unitId), queryFn: () => store.listMyAttempts(unitId) });
+  const progress = useMemo(() => buildProgress(query.data ?? [], rules), [query.data, rules]);
   return { ...query, progress };
 }
 
@@ -60,7 +62,7 @@ export function useRecordAttempt(session: Session) {
   return useMutation({
     mutationFn: (attempt: NewAttempt) => store.recordAttempt(attempt),
     // Invalidate on write: the next read of progress comes from the store, not from a stale cache.
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.attempts(session.profile.id) }),
+    onSuccess: (_saved, attempt) => qc.invalidateQueries({ queryKey: keys.attempts(session.profile.id, attempt.unitId) }),
   });
 }
 
@@ -87,16 +89,23 @@ export function useMyClasses(session: Session) {
 export function useCreateClass(session: Session) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (v: { grade: number; classNumber: number }) => store.createClass(v.grade, v.classNumber),
+    mutationFn: (v: { grade: number; classNumber: number; unitIds: string[] }) => store.createClass(v.grade, v.classNumber, v.unitIds),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.classes(session.profile.id) }),
   });
 }
-export function useSetUnlockAll(session: Session) {
+
+/** The units that are on for a class: for its teacher, and for a student of that class. */
+export function useClassUnits(classId: string) {
+  return useQuery({ queryKey: keys.classUnits(classId), queryFn: () => store.listClassUnits(classId), enabled: !!classId });
+}
+/** Switch a unit on or off for a class, and set that unit's unlock-all. */
+export function useClassUnitActions(classId: string) {
   const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (v: { classId: string; unlockAll: boolean }) => store.setClassUnlockAll(v.classId, v.unlockAll),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.classes(session.profile.id) }),
-  });
+  const onSuccess = () => qc.invalidateQueries({ queryKey: keys.classUnits(classId) });
+  return {
+    setOn: useMutation({ mutationFn: (v: { unitId: string; on: boolean }) => store.setClassUnit(classId, v.unitId, v.on), onSuccess }),
+    setUnlockAll: useMutation({ mutationFn: (v: { unitId: string; unlockAll: boolean }) => store.setClassUnitUnlockAll(classId, v.unitId, v.unlockAll), onSuccess }),
+  };
 }
 export function useRoster(classId: string) {
   return useQuery({ queryKey: keys.roster(classId), queryFn: () => store.listRoster(classId) });
@@ -115,6 +124,14 @@ export function useRosterActions(classId: string) {
 // Admin
 export function useTeachers() {
   return useQuery({ queryKey: keys.teachers, queryFn: () => store.listTeachers() });
+}
+/** Every class with its teacher and a student count, for the control panel. */
+export function useAllClasses() {
+  return useQuery({ queryKey: keys.allClasses, queryFn: () => store.listAllClasses() });
+}
+/** The names in one class, for the control panel. Names only: no codes, no progress. */
+export function useClassStudentNames(classId: string) {
+  return useQuery({ queryKey: keys.classStudentNames(classId), queryFn: () => store.listClassStudentNames(classId), enabled: !!classId });
 }
 export function useAdminActions() {
   const qc = useQueryClient();

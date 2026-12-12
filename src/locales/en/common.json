@@ -12,8 +12,6 @@
   },
   "level": "Level: {{name}}",
   "common": {
-    "home": "🏠 Home",
-    "backHome": "🏠 Back to home",
     "yes": "Yes",
     "cancel": "Cancel",
     "ok": "Got it",
@@ -21,7 +19,19 @@
     "loading": "Loading…",
     "error": "Something went wrong. Please try again.",
     "captchaFailed": "We couldn't check that this sign-in is real. Try reloading the page.",
-    "game": "Game"
+    "game": "Game",
+    "toTasks": "↩ Tasks",
+    "backToTasks": "↩ Back to the tasks"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "home": "Home",
+    "classes": "My classes",
+    "controlPanel": "Control panel",
+    "notMe": "👋 Not me?"
+  },
+  "subjects": {
+    "hebrew-language": "Hebrew"
   },
   "welcome": {
     "studentTab": "I'm a student",
@@ -64,9 +74,6 @@
   "home": {
     "hello": "Hello, {{name}}! 👋",
     "classLine": "Class {{cls}}",
-    "keepGoing": "Keep going!",
-    "letsStart": "Let's start learning and playing",
-    "notMe": "👋 Not me? Switch student",
     "notMeConfirm": "Sign out of {{name}}'s account? Progress is kept; come back with your personal code.",
     "chooseLevel": "Choose a level",
     "passedOf": "{{n}} of {{need}} tasks passed",
@@ -81,8 +88,18 @@
     "usedToast": "You already passed this task at {{used}} level. At {{level}} level pick another one – {{free}} more tasks are waiting! 🙂",
     "report": "📊 My report"
   },
+  "studentHome": {
+    "prompt": "What are we learning today?",
+    "subjects": "My subjects",
+    "allSubjects": "← All subjects",
+    "noUnits": "Your teacher has not opened anything to practise for your class yet. Ask them 🙂",
+    "unitProgress": "{{n}} of {{total}} tasks passed",
+    "unitDone": "🏆 You finished this unit! Keep playing to improve",
+    "unitCount_one": "{{count}} unit",
+    "unitCount_other": "{{count}} units"
+  },
   "play": {
-    "leaveConfirm": "Go back home? Progress in this round will not be saved.",
+    "leaveConfirm": "Go back to the tasks? Your progress in this round will not be saved.",
     "notFound": "Task not found."
   },
   "report": {
@@ -94,25 +111,22 @@
   },
   "teacher": {
     "title": "My classes",
-    "hello": "Hello, {{name}}",
     "newClass": "Add a class",
     "create": "Add class",
     "noClasses": "No classes yet. Add your class, then add your students.",
-    "open": "Student list →",
+    "open": "Open class →",
     "back": "← All classes",
     "howTo": "Add your students to a class and hand each one their personal code. Students choose the school and class on the site and type the code.",
-    "unlockAll": "Open every level and task for this class",
+    "unlockAll": "Open every level and task of this unit for the class",
     "noStudents": "No students in this class yet.",
     "colStudent": "Student",
     "colLevels": "Tasks passed per level",
     "colAvg": "Average",
     "colWeak": "Needs work",
     "colLast": "Last active",
-    "colRounds": "Rounds",
     "never": "No activity yet",
     "details": "Details",
     "hide": "Hide",
-    "unit": "Unit: {{unit}}",
     "school": "School: {{school}}",
     "grade": "Grade",
     "classNumber": "Class number",
@@ -127,9 +141,20 @@
     "removeConfirm": "Remove {{name}} from the class? Their progress is deleted.",
     "printCodes": "🖨️ Print codes",
     "slipHint": "Choose the school and class, then type this code",
-    "admin": "Admin",
     "students_one": "{{count}} student",
     "students_other": "{{count}} students"
+  },
+  "classPage": {
+    "tabs": "Class pages",
+    "students": "Students",
+    "progress": "Progress",
+    "units": "Units",
+    "pickUnit": "Unit",
+    "noUnitsOn": "No unit is on for this class.",
+    "toUnits": "Choose units →",
+    "unitsIntro": "Students see only the units that are on for their class. A new class starts with every unit of its grade.",
+    "unitOn": "On for this class",
+    "forGrade": "Grade {{grade}}"
   },
   "pwa": {
     "updateAvailable": "A new version is available.",
@@ -164,8 +189,7 @@
     "rejectedBody": "An admin did not approve this account. If you think this is a mistake, contact the site admin, or choose a different school below."
   },
   "admin": {
-    "title": "Admin",
-    "back": "← My classes",
+    "title": "Control panel",
     "pending": "Teachers waiting for approval",
     "noPending": "Nobody is waiting.",
     "approve": "Approve",
@@ -184,7 +208,19 @@
     "schoolName": "School name",
     "city": "City",
     "addSchool": "Add school",
-    "errSchoolExists": "This school is already on the list."
+    "errSchoolExists": "This school is already on the list.",
+    "sections": "Control panel sections",
+    "teachers": "Teachers",
+    "noTeachers": "No teachers yet.",
+    "classes": "Classes",
+    "noClasses": "This teacher has no classes yet.",
+    "classCount_one": "{{count}} class",
+    "classCount_other": "{{count}} classes",
+    "openClass": "Student names →",
+    "backToTeachers": "← All teachers",
+    "backToTeacher": "← This teacher's classes",
+    "taughtBy": "Teacher: {{name}}",
+    "namesOnly": "Only names are shown here. Personal codes and progress are visible only to the class's teacher."
   },
   "legal": {
     "privacyLink": "Privacy policy",
@@ -227,7 +263,7 @@
       {
         "h": "Who can see it",
         "p": [
-          "A student sees their own results. A teacher sees the students and results of their own classes only. Administrators approve teachers and add schools; they cannot see students or results unless they also teach the class.",
+          "A student sees their own results. A teacher sees the students and results of their own classes only. Administrators approve teachers and add schools. They can see which classes each teacher has and the names of the students in them, but not personal codes or results, unless they also teach the class.",
           "The personal code is shown only to the class's teacher and on the printed slip. We never put names, codes or scores in web addresses, logs or analytics."
         ]
       },
