@@ -4,13 +4,14 @@ import { useMyProgress } from "../../../app/session";
 import { Content, useDialogs } from "../../../components/ui";
 import { UNIT_ID } from "../../../content/nouns";
 import { c } from "../../../content/nouns/strings";
+import { BonusCards } from "../../../games/BonusCards";
 import { freeActivities, isBlocked, isUnlocked, passedCount, starString, starsFor, usedBefore } from "../../../domain/progress";
 import type { UnitPagesProps } from "../../types";
 import { ACTIVITIES, LEVEL_COUNT, NEED, PASS } from "../config";
 import { RULES } from "../rules";
 
 /** The unit's first page: choose a level, then a task. */
-export default function UnitHome({ session, base, unlockAll }: UnitPagesProps) {
+export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitPagesProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dialogs = useDialogs();
@@ -109,6 +110,7 @@ export default function UnitHome({ session, base, unlockAll }: UnitPagesProps) {
           );
         })}
       </Content>
+      <BonusCards bonusGames={bonusGames} base={base} level={L} progress={p} />
       <div className="footer" style={{ marginBlockStart: 20 }}>
         <button type="button" className="btn primary" onClick={() => void navigate(`${base}/report`)}>
           {t("home.report")}

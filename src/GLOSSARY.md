@@ -51,7 +51,10 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Code slip** | The printed card with a student's name, class and personal code. | `.slips` in `routes/teacher/ClassStudents.tsx` |
 | **Roster** | A class's students with their attempts, as the teacher sees them. | `RosterEntry` |
 | **Unlock-all** | A teacher's switch that opens every level of one unit for a class. | `ClassUnit.unlockAll` |
-| **Class page** | A teacher's view of one class, in three tabs: Students (names, codes, slips), Progress (one unit at a time) and Units (what the class sees). | `routes/teacher/ClassLayout.tsx` |
+| **Class page** | A teacher's view of one class, in four tabs: Students (names, codes, slips), Progress (one unit at a time), Units (what the class sees) and Bonus games (which extra games the class gets). | `routes/teacher/ClassLayout.tsx` |
+| **Bonus game** | A game shell (rocket, tower, treasure) that works in every unit by asking the unit's own questions. Off until the teacher switches it on for a class. Its rounds are saved and earn stickers, but never open a level (`docs/adr/0004`). | `games/registry.ts`, `BonusGameDef` |
+| **Bonus round** | One round of a unit's own questions handed to a bonus game: the game owns the scene, the unit owns the question card, its explanation and its help. | `BonusRound`, `games/BonusPlay.tsx` |
+| **Preview** | A teacher looking at a unit the way a class's students see it: every level and every bonus game open, nothing read from a student and nothing saved. | `PreviewProvider`, `usePreview`, `routes/teacher/UnitPreview.tsx` |
 | **Class sound** | The teacher's switch for reward sounds and vibration in one class. Off: its students hear nothing and get no mute button. | `ClassRoom.soundOn`, `routes/teacher/ClassLayout.tsx` |
 | **Student home** | The first page a student sees: their subjects and the units that are on for their class. | `routes/student/StudentHome.tsx` |
 | **Session** | Who is signed in on this device, plus the student's class and the school. | `Session` |

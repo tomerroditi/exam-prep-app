@@ -27,6 +27,8 @@ Postgres + Auth with Row Level Security (`supabase/`). No server rendering. Medi
 - `src/domain/` — pure progress rules, no React, no I/O
 - `src/units/<unit>/` — a unit's activities, question generators, config and its own pages
 - `src/units/registry.ts` — the catalogue of subjects and units
+- `src/games/` — bonus games: shells that work in every unit with the unit's own questions
+- `src/rewards/` — the celebration layer: sounds, the mascot, bursts, confetti, sticker badges
 - `src/routes/` — shared screens: `student/`, `teacher/`, `admin/` (the control panel)
 - `src/content/<unit>/` — a unit's teaching content and content-language strings
 - `src/locales/` — UI strings per locale

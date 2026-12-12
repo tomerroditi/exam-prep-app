@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Attempt } from "../data/types";
-import { buildProgress, type ProgressRules } from "./progress";
+import { buildProgress, isUnlocked, passedCount, type ProgressRules } from "./progress";
 import { albumFor, earnedStickers, newStickers, withRound } from "./stickers";
 
 const rules: ProgressRules = { levelCount: 2, pass: 70, need: 2, scoredIds: ["a", "b", "c"] };
@@ -18,6 +18,21 @@ const attempt = (activityId: string, level: number, score: number): Attempt => (
   createdAt: "2026-01-01T00:00:00Z",
 });
 const earned = (...attempts: Attempt[]) => [...earnedStickers(buildProgress(attempts, rules), rules)].sort();
+
+describe("a bonus game's rounds", () => {
+  // Saved under an id that is in no unit's scored list (docs/adr/0004).
+  const bonus = [attempt("bonus-rocket", 0, 100), attempt("bonus-rocket", 0, 100), attempt("bonus-tower", 0, 90)];
+
+  it("never open the next level, however good they are", () => {
+    const p = buildProgress(bonus, rules);
+    expect(passedCount(p, 0, rules)).toBe(0);
+    expect(isUnlocked(p, 1, rules)).toBe(false);
+  });
+
+  it("still earn the stickers for playing", () => {
+    expect(earned(...bonus)).toEqual(["first", "perfect"]);
+  });
+});
 
 describe("albumFor", () => {
   it("has one level sticker per level of the unit", () => {

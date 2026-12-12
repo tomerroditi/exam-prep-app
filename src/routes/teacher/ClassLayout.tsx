@@ -6,12 +6,12 @@ import type { ClassRoom, Session } from "../../data";
 
 const tabClass = ({ isActive }: { isActive: boolean }) => `btn ${isActive ? "sel" : ""}`;
 
-/** What the three tabs of a class page get from the frame around them. */
+/** What the tabs of a class page get from the frame around them. */
 export function useClassRoom(): ClassRoom {
   return useOutletContext<ClassRoom>();
 }
 
-/** A teacher's class page: the class's name and its three tabs. */
+/** A teacher's class page: the class's name, its Sound switch and its tabs. */
 export default function ClassLayout({ session }: { session: Session }) {
   const { t } = useTranslation();
   const { classId = "" } = useParams();
@@ -52,6 +52,9 @@ export default function ClassLayout({ session }: { session: Session }) {
         </NavLink>
         <NavLink to="units" className={tabClass}>
           {t("classPage.units")}
+        </NavLink>
+        <NavLink to="games" className={tabClass}>
+          {t("classPage.games")}
         </NavLink>
       </nav>
       <Outlet context={classRoom} />

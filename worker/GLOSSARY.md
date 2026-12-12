@@ -49,6 +49,7 @@ both sides, the client name is given.
 | `schools` | A school's name and city. Public to read, admin to write. | `School` |
 | `profiles` | One row per adult: role, display name, email, status, admin flag, school. | `Profile` |
 | `classes` | A teacher's class: school, grade, class number, and `sound_on` (the teacher's switch for reward sounds). (`unlock_all` is deprecated: it moved to `class_units`.) | `ClassRoom` |
+| `class_bonus_games` | A bonus game switched on for a class. The catalogue of games is in the client; a row is only a class and a game id. Written by the class's teacher, read by the teacher and the class's students. | `listClassBonusGames`, `BONUS_GAMES` |
 | `class_units` | A unit switched on for a class, with that unit's unlock-all switch. Written by the class's teacher, read by the teacher and the class's students. | `ClassUnit` |
 | `students` | A child in a class: display name and personal code. | `Student` |
 | `student_sessions` | Which student an anonymous session is acting as. | — |

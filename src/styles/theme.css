@@ -317,3 +317,61 @@ ol.names li{padding-block:3px;break-inside:avoid}
 @media(max-width:520px){.shellbar{gap:6px;padding-inline:8px}.shellbar .navlinks{flex-wrap:nowrap;gap:4px}.shellbar .who{gap:6px}.shellbar .avatar,.shellbar .who small{display:none}.shellbar .whoname b{max-inline-size:5.5em}.shellbar .btn{white-space:nowrap;padding-inline:10px}}
 /* On a phone the mascot's corner must not cover the question: it keeps the star and the streak, without the speech bubble. */
 @media(max-width:520px){.play-buddy .bubble{display:none}.play-buddy svg{inline-size:52px;block-size:auto}}
+
+/* Bonus games (src/games). The scene is decoration: the unit's question card beside it carries the meaning. */
+.bonus-stage{display:grid;gap:12px}
+.bonus-stage>.card{margin-block-end:0}
+.scene{position:relative;overflow:hidden;border-radius:22px;block-size:170px;box-shadow:0 6px 0 #f1d9b5}
+@media(min-width:680px){.bonus-stage{grid-template-columns:220px 1fr}.scene{block-size:auto;min-block-size:340px}}
+.bonus-hud{font-weight:700;background:#eef0ff;border-radius:14px;padding:6px 12px;margin-block-end:10px;text-align:center}
+.bonus-cards{margin-block-start:22px}
+a.act{display:block;text-decoration:none;color:inherit}
+@keyframes bonus-pop{0%{transform:scale(.4)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+/* Rocket */
+.scene.sky{background:linear-gradient(to top,#9bdcff 0%,#5a78d1 38%,#262a6b 72%,#14163f 100%)}
+.sky .twinkle{position:absolute;color:#fff;font-size:10px;opacity:.8;animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.25;transform:scale(.7)}}
+.sky .moon{position:absolute;inset-block-start:6px;inset-inline-start:calc(50% - 20px);font-size:38px;line-height:1.05}
+.sky.landed .moon{animation:moon-glow 1.2s ease-in-out infinite alternate}
+@keyframes moon-glow{to{filter:drop-shadow(0 0 10px #fff3a8);transform:scale(1.08)}}
+.sky .collected{position:absolute;inset-block-start:8px;inset-inline-end:8px;font-size:14px;max-inline-size:34%;text-align:end;line-height:1.2}
+.sky .cloud{position:absolute;inset-block-end:16%;inset-inline-start:8%;font-size:24px;opacity:.75}
+.sky .earth{position:absolute;inset-inline:-10%;inset-block-end:-26px;block-size:44px;border-radius:50%;background:#59c36a}
+.sky .ship{position:absolute;z-index:1;inset-inline-start:calc(50% - 26px);inline-size:52px;display:grid;justify-items:center;inset-block-end:calc(14px + var(--p) * (100% - 112px));transition:inset-block-end .9s cubic-bezier(.3,1.3,.5,1)}
+.sky .ship b{font-size:42px;line-height:1.1;display:block;transform:rotate(-45deg)}
+.sky .ship i{position:absolute;inset-block-start:92%;font-size:22px;font-style:normal;opacity:0;transform:rotate(180deg)}
+.sky .ship.boost i{animation:flame .9s ease-out}
+@keyframes flame{0%{opacity:0;transform:rotate(180deg) scale(.4)}25%{opacity:1;transform:rotate(180deg) scale(1.3)}100%{opacity:0;transform:rotate(180deg) scale(.6)}}
+.sky .ship.stall b{animation:stall .5s ease-in-out}
+@keyframes stall{25%{transform:rotate(-62deg)}75%{transform:rotate(-28deg)}}
+/* Tower */
+.scene.site{background:linear-gradient(to top,#cdeeff 0%,#9fd8ff 100%)}
+.site .sun{position:absolute;inset-block-start:8px;inset-inline-start:10px;font-size:26px}
+.site .crane{position:absolute;inset-block-end:18px;inset-inline-end:6px;font-size:30px}
+.site .grass{position:absolute;inset-inline:0;inset-block-end:0;block-size:22px;background:#7fd796}
+.site .floors{position:absolute;inset-inline:0;inset-block:8px 22px;display:flex;flex-direction:column-reverse;align-items:center}
+.site .floor{flex:none;inline-size:46%;block-size:calc(100% / (var(--floors) + 2));background:var(--c);border-radius:5px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.4);transform:translateX(var(--lean))}
+.site .floor.drop{animation:floor-drop .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes floor-drop{0%{transform:translate(var(--lean),-140px);opacity:0}60%{opacity:1}100%{transform:translate(var(--lean),0)}}
+.site .floor.slip{animation:floor-slip .9s ease-in forwards}
+@keyframes floor-slip{0%{transform:translate(0,-60px)}35%{transform:translate(0,0)}100%{transform:translate(90px,160px) rotate(70deg);opacity:0}}
+.site .flag{font-size:22px;line-height:1;animation:bonus-pop .5s}
+.site .goal-line{position:absolute;inset-inline:6%;inset-block-end:calc(22px + (100% - 30px) * var(--goal) / (var(--floors) + 2));border-block-start:2px dashed rgba(43,45,92,.35)}
+.site .goal-line i{position:absolute;inset-block-end:0;inset-inline-start:0;font-size:13px;font-style:normal;opacity:.7}
+/* Treasure */
+.scene.island{block-size:auto;min-block-size:0;align-content:start;padding:14px;display:grid;gap:8px;background:#ffe9a8;border:6px solid #7fd4f5}
+.island .digs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.island .dig{min-block-size:52px;border:none;border-radius:16px;background:#f6cf7a;box-shadow:0 4px 0 #d9a94a;font-size:24px;line-height:1;color:#c2410c;font-weight:700}
+.island .dig:disabled{opacity:1}
+.island .dig.now{background:#fff3c4;animation:dig .5s ease-in-out infinite alternate}
+@keyframes dig{to{transform:translateY(-4px) rotate(-6deg)}}
+.island .dig.found{background:#fff;box-shadow:0 4px 0 #f2c94c;animation:bonus-pop .5s}
+.island .dig.empty{background:#efe3c2;box-shadow:none}
+.island .chest{background:rgba(255,255,255,.85);border-radius:14px;padding:4px 10px;font-size:20px;min-block-size:38px}
+.bonus-wait{text-align:center;padding-block:18px}
+.bonus-wait .big{font-size:44px;line-height:1.2;animation:dig .6s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.sky .twinkle,.sky.landed .moon,.island .dig.now,.bonus-wait .big{animation:none!important}}
+/* Teacher: the Games tab and the preview bar */
+.game-row{display:flex;gap:14px;align-items:flex-start}
+.game-row .ic{flex:none;inline-size:60px;block-size:60px;display:grid;place-items:center;font-size:34px;background:var(--bg);border-radius:16px;box-shadow:0 4px 0 var(--c)}
+.preview-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff4c7;border:2px dashed #f2c94c;border-radius:16px;padding:8px 12px;margin-block-end:14px}

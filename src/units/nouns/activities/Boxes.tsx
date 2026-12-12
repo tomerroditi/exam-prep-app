@@ -1,22 +1,16 @@
 import { useRef, useState } from "react";
 import { c } from "../../../content/nouns/strings";
 import { Content, Modal } from "../../../components/ui";
-import { GENERATORS } from "../generators";
-import type { ActivityProps, Question } from "../types";
-import { record, shuffle, type Tally } from "../util";
+import { mixedQuestions } from "../generators";
+import type { ActivityProps } from "../types";
+import { record, type Tally } from "../util";
 import { QuestionCard } from "./QuestionCard";
 
 const COLORS = ["#ff5c8a", "#7b61ff", "#ff9f1c", "#2ec4b6", "#3a86ff", "#e63946", "#8ac926", "#f15bb5"];
 const PER_TOPIC = 3;
 
-function buildQuestions(level: number): Question[] {
-  const seen = new Set<string>();
-  const take = (list: Question[]) => list.filter((q) => !seen.has(q.key) && seen.add(q.key)).slice(0, PER_TOPIC);
-  return shuffle([...take(GENERATORS.isnoun(level)), ...take(GENERATORS.gender(level)), ...take(GENERATORS.plural(level)), ...take(GENERATORS.kind(level))]);
-}
-
 export default function Boxes({ level, onFinish, onHelp }: ActivityProps) {
-  const [questions] = useState(() => buildQuestions(level));
+  const [questions] = useState(() => mixedQuestions(level, PER_TOPIC));
   const [results, setResults] = useState<(boolean | null)[]>(() => questions.map(() => null));
   const [openBox, setOpenBox] = useState<number | null>(null);
   const tally = useRef<Tally>({});

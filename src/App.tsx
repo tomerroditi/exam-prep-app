@@ -15,6 +15,7 @@ import StudentHome from "./routes/student/StudentHome";
 import StudentLayout from "./routes/student/StudentLayout";
 import Stickers from "./routes/student/Stickers";
 import UnitRoute from "./routes/student/UnitRoute";
+import ClassGames from "./routes/teacher/ClassGames";
 import ClassLayout from "./routes/teacher/ClassLayout";
 import ClassProgress from "./routes/teacher/ClassProgress";
 import ClassStudents from "./routes/teacher/ClassStudents";
@@ -22,6 +23,7 @@ import ClassUnits from "./routes/teacher/ClassUnits";
 import Classes from "./routes/teacher/Classes";
 import Onboarding from "./routes/teacher/Onboarding";
 import TeacherLayout from "./routes/teacher/TeacherLayout";
+import UnitPreview from "./routes/teacher/UnitPreview";
 import Welcome from "./routes/Welcome";
 
 function LocaleSwitch() {
@@ -68,7 +70,9 @@ function routesFor(session: Session | null) {
               <Route index element={<ClassStudents session={session} />} />
               <Route path="progress" element={<ClassProgress />} />
               <Route path="units" element={<ClassUnits />} />
+              <Route path="games" element={<ClassGames />} />
             </Route>
+            <Route path="/teacher/class/:classId/preview/:unitId/*" element={<UnitPreview session={session} />} />
             <Route path="*" element={<Navigate to="/teacher" replace />} />
           </>
         ) : (

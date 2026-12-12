@@ -12,6 +12,7 @@ interface Db {
   schools: School[];
   classes: ClassRoom[];
   classUnits: ClassUnit[];
+  classBonusGames: { classId: string; gameId: string }[];
   students: Student[];
   attempts: Attempt[];
   session: { kind: "teacher" | "student"; id: string } | null;
@@ -28,6 +29,7 @@ const empty = (): Db => ({
   schools: [{ id: id(), name: "בית ספר לדוגמה · Demo school", city: "" }],
   classes: [],
   classUnits: [],
+  classBonusGames: [],
   students: [],
   attempts: [],
   session: null,
@@ -244,6 +246,22 @@ export function createLocalStore(): DataStore {
       const row = db.classUnits.find((cu) => cu.classId === classId && cu.unitId === unitId);
       if (!row) throw new DataError("not_allowed");
       row.unlockAll = unlockAll;
+      save(db);
+    },
+
+    async listClassBonusGames(classId) {
+      const db = load();
+      const student = db.session?.kind === "student" ? db.students.find((s) => s.id === db.session?.id) : undefined;
+      if (student?.classId !== classId) requireOwnClass(db, classId);
+      return db.classBonusGames.filter((g) => g.classId === classId).map((g) => g.gameId);
+    },
+
+    async setClassBonusGame(classId, gameId, on) {
+      const db = load();
+      requireOwnClass(db, classId);
+      const exists = db.classBonusGames.some((g) => g.classId === classId && g.gameId === gameId);
+      if (on && !exists) db.classBonusGames.push({ classId, gameId });
+      if (!on) db.classBonusGames = db.classBonusGames.filter((g) => !(g.classId === classId && g.gameId === gameId));
       save(db);
     },
 

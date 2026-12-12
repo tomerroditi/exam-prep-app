@@ -159,6 +159,9 @@ export interface DataStore {
   listClassUnits(classId: string): Promise<ClassUnit[]>;
   setClassUnit(classId: string, unitId: string, on: boolean): Promise<void>;
   setClassUnitUnlockAll(classId: string, unitId: string, unlockAll: boolean): Promise<void>;
+  /** The ids of the bonus games that are on for a class. For its teacher, and for a student of that class. */
+  listClassBonusGames(classId: string): Promise<string[]>;
+  setClassBonusGame(classId: string, gameId: string, on: boolean): Promise<void>;
   /** Reward sounds and vibration for a whole class. Only its teacher. */
   setClassSound(classId: string, soundOn: boolean): Promise<void>;
   listRoster(classId: string): Promise<RosterEntry[]>;

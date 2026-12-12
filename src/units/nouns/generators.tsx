@@ -139,4 +139,11 @@ export const GENERATORS = {
 } satisfies Record<string, (L: number) => Question[]>;
 
 export type QuizId = keyof typeof GENERATORS;
+
+/** A round that mixes the multiple-choice topics, without asking about the same word twice. */
+export function mixedQuestions(level: number, perTopic: number): Question[] {
+  const seen = new Set<string>();
+  const take = (list: Question[]) => list.filter((q) => !seen.has(q.key) && seen.add(q.key)).slice(0, perTopic);
+  return shuffle([...take(GENERATORS.isnoun(level)), ...take(GENERATORS.gender(level)), ...take(GENERATORS.plural(level)), ...take(GENERATORS.kind(level))]);
+}
 export const isQuizId = (id: string): id is QuizId => id in GENERATORS;

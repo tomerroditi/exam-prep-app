@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useClassUnitActions, useClassUnits } from "../../app/session";
 import { Content } from "../../components/ui";
@@ -41,10 +42,15 @@ export default function ClassUnits() {
                   </Content>
                   <span className={`pill ${unit.grade === classRoom.grade ? "ok" : ""}`}>{t("classPage.forGrade", { grade: t(`grades.${unit.grade}`) })}</span>
                 </div>
-                <label className="check">
-                  <input type="checkbox" checked={!!row} disabled={busy} onChange={(e) => actions.setOn.mutate({ unitId: unit.id, on: e.target.checked })} />
-                  {t("classPage.unitOn")}
-                </label>
+                <div className="row" style={{ justifyContent: "flex-start", flexWrap: "wrap" }}>
+                  <label className="check">
+                    <input type="checkbox" checked={!!row} disabled={busy} onChange={(e) => actions.setOn.mutate({ unitId: unit.id, on: e.target.checked })} />
+                    {t("classPage.unitOn")}
+                  </label>
+                  <Link to={`/teacher/class/${classRoom.id}/preview/${unit.id}`} className="btn small">
+                    {t("classPage.previewUnit")}
+                  </Link>
+                </div>
                 {row && (
                   <label className="check">
                     <input type="checkbox" checked={row.unlockAll} disabled={busy} onChange={(e) => actions.setUnlockAll.mutate({ unitId: unit.id, unlockAll: e.target.checked })} />
