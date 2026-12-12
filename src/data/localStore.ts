@@ -108,6 +108,7 @@ function requireStudentId(db: Db): string {
 export function createLocalStore(): DataStore {
   return {
     mode: "local",
+    captchaSiteKey: null,
 
     async getSession() {
       return currentSession(load());

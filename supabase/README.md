@@ -48,12 +48,20 @@ Authentication → Sign In / Providers:
   link before signing in (the app tells them). The built-in mail sender allows only a couple of
   emails an hour, so it stays off while developing.
 
+Authentication → Attack Protection (bot and abuse protection):
+
+- **Captcha: Cloudflare Turnstile**, with the widget's secret key. Order matters: first deploy
+  the site with `VITE_TURNSTILE_SITE_KEY` set (Supabase ignores the token while captcha is off),
+  then turn captcha on here. Captcha on without the site key makes every anonymous, email sign-up
+  and email sign-in request fail. Google sign-in is not affected. For staging the site key is
+  the `VITE_TURNSTILE_SITE_KEY` variable of the `staging` GitHub environment.
+
 Authentication → URL Configuration:
 
 - **Site URL** and **Redirect URLs**: every origin the app runs on for this project
   (the deployed site, and `http://localhost:5173` on staging).
 
-Before real users: custom SMTP, captcha on anonymous sign-ins, and point-in-time recovery.
+Before real users: custom SMTP, the Turnstile captcha above, and point-in-time recovery.
 
 ## The first admin
 

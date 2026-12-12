@@ -1,8 +1,45 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuthOptions, useSchoolClasses, useSchools, useSetSession } from "../app/session";
+import Captcha from "../components/Captcha";
 import { c } from "../content/nouns/strings";
 import { DataError, store } from "../data";
+
+/** A captcha token for one sign-in attempt, when the backend asks for one. */
+function useCaptcha() {
+  const { t, i18n } = useTranslation();
+  const [token, setToken] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const siteKey = store.captchaSiteKey;
+  return {
+    token: token ?? undefined,
+    /** Nothing to wait for: no captcha configured, or a token is in hand. */
+    ready: !siteKey || token !== null,
+    error: failed ? t("common.captchaFailed") : "",
+    /** A token works once; call after every attempt, successful or not. */
+    renew() {
+      setToken(null);
+      setRound((r) => r + 1);
+    },
+    widget: siteKey ? (
+      <Captcha
+        key={round}
+        siteKey={siteKey}
+        language={i18n.language}
+        onToken={(next) => {
+          setToken(next);
+          if (next) setFailed(false);
+        }}
+        onError={() => setFailed(true)}
+      />
+    ) : null,
+  };
+}
+
+function errorKey(code: string, fallback: string) {
+  return code === "captcha_failed" ? "common.captchaFailed" : fallback;
+}
 
 function StudentLogin() {
   const { t } = useTranslation();
@@ -17,6 +54,7 @@ function StudentLogin() {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const captcha = useCaptcha();
 
   const grades = [...new Set((classes.data ?? []).map((cl) => cl.grade))];
   const inGrade = (classes.data ?? []).filter((cl) => String(cl.grade) === grade);
@@ -27,11 +65,12 @@ function StudentLogin() {
     if (!code.trim()) return setError(t("welcome.errCode"));
     setBusy(true);
     try {
-      setSession(await store.signInStudent(classId, code));
+      setSession(await store.signInStudent(classId, code, captcha.token));
     } catch (err) {
       const errCode = err instanceof DataError ? err.code : "unknown";
-      setError(t(errCode === "bad_code" ? "welcome.errBadCode" : errCode === "too_many_attempts" ? "welcome.errTooMany" : "common.error"));
+      setError(t(errCode === "bad_code" ? "welcome.errBadCode" : errCode === "too_many_attempts" ? "welcome.errTooMany" : errorKey(errCode, "common.error")));
     } finally {
+      captcha.renew();
       setBusy(false);
     }
   }
@@ -103,10 +142,11 @@ function StudentLogin() {
           </div>
         </>
       )}
+      {captcha.widget}
       <div className="err" role="alert">
-        {error}
+        {error || captcha.error}
       </div>
-      <button type="submit" className="btn primary big" disabled={busy || !grades.length}>
+      <button type="submit" className="btn primary big" disabled={busy || !grades.length || !captcha.ready}>
         {t("welcome.go")}
       </button>
     </form>
@@ -123,6 +163,7 @@ function TeacherAuth() {
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const captcha = useCaptcha();
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -130,11 +171,12 @@ function TeacherAuth() {
     if (mode === "up" && password.length < 8) return setError(t("teacherAuth.errPassword"));
     setBusy(true);
     try {
-      setSession(mode === "up" ? await store.signUpTeacher(email, password, displayName) : await store.signInTeacher(email, password));
+      setSession(mode === "up" ? await store.signUpTeacher(email, password, displayName, captcha.token) : await store.signInTeacher(email, password, captcha.token));
     } catch (err) {
       const code = err instanceof DataError ? err.code : "unknown";
-      setError(t(code === "email_taken" ? "teacherAuth.errTaken" : code === "bad_credentials" ? "teacherAuth.errBad" : code === "confirm_email" ? "teacherAuth.confirmEmail" : "common.error"));
+      setError(t(code === "email_taken" ? "teacherAuth.errTaken" : code === "bad_credentials" ? "teacherAuth.errBad" : code === "confirm_email" ? "teacherAuth.confirmEmail" : errorKey(code, "common.error")));
     } finally {
+      captcha.renew();
       setBusy(false);
     }
   }
@@ -164,10 +206,11 @@ function TeacherAuth() {
         <label htmlFor="password">{t("teacherAuth.password")}</label>
         <input id="password" className="text" type="password" dir="ltr" autoComplete={mode === "up" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} />
       </div>
+      {captcha.widget}
       <div className="err" role="alert">
-        {error}
+        {error || captcha.error}
       </div>
-      <button type="submit" className="btn primary big" disabled={busy}>
+      <button type="submit" className="btn primary big" disabled={busy || !captcha.ready}>
         {t(mode === "in" ? "teacherAuth.submitIn" : "teacherAuth.submitUp")}
       </button>
       <div className="footer">
