@@ -88,7 +88,13 @@ function ResultScreen({ act, level, base, done, saveState, onAgain, onHelp }: { 
   );
 }
 
-export default function Play({ session, base, unlockAll }: UnitPagesProps) {
+/** Plays one activity at one level. A new activity or level in the address starts a fresh round. */
+export default function Play(props: UnitPagesProps) {
+  const { activityId, level } = useParams();
+  return <PlayRound key={`${activityId}/${level}`} {...props} />;
+}
+
+function PlayRound({ session, base, unlockAll }: UnitPagesProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const params = useParams();

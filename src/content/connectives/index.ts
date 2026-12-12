@@ -34,19 +34,14 @@ export interface FillItem {
   d: string[];
   c: Category;
 }
-/** A passage with `[[answer|distractor|distractor]]` where each connective goes. */
-export interface Passage {
-  t: string;
-  p: string;
-  q: { q: string; a: string; d: string[] }[];
-}
 
 export const CATS = raw.CATS as unknown as Record<Category, CategoryInfo>;
 /** The categories a child is asked to tell apart. "example" is taught but not asked as a group. */
 export const MAIN = raw.MAIN as unknown as Category[];
 export const WORDS = raw.WORDS as unknown as Word[];
 export const FILL = raw.FILL as unknown as FillItem[][];
-export const READ = raw.READ as unknown as Passage[];
+/** One passage per level, with `[[answer|distractor|distractor]]` where each connective goes. */
+export const READ = raw.READ as unknown as { t: string; p: string; q: { q: string; a: string; d: string[] }[] }[];
 
 export const categoryOf = (word: string): Category | undefined => WORDS.find((x) => x.w === word)?.c;
 

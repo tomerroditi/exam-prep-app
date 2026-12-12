@@ -1,12 +1,9 @@
-import { useRef, useState } from "react";
-import { CATS, READ, categoryOf, type Category } from "../../../content/connectives";
-import { c } from "../../../content/connectives/strings";
-import type { TopicTally } from "../../../data/types";
-import { usePlayFx } from "../../../rewards/PlayFx";
-import type { ActivityProps } from "../../kit/types";
-import { record, shuffle } from "../../kit/util";
-import { PASS } from "../config";
-import { MissedWords } from "../MissedWords";
+import { useRef, useState, type ReactNode } from "react";
+import type { TopicTally } from "../../data/types";
+import { usePlayFx } from "../../rewards/PlayFx";
+import { useKit } from "./context";
+import type { ActivityProps, Passage } from "./types";
+import { record, shuffle } from "./util";
 
 type Part = { text: string } | { blank: number; answer: string; options: string[] };
 
@@ -20,10 +17,30 @@ function parse(passage: string): Part[] {
   });
 }
 
-/** Reading and understanding: choose the connective for each slot of a passage, then answer about it. */
-export default function Reading({ level, onFinish }: ActivityProps) {
+/**
+ * Reading and understanding: choose the right word for each slot of a passage, answer questions
+ * about it, and check everything at once. The unit's strings are under `read.*`.
+ */
+export default function PassageRound({
+  passage,
+  topicOf,
+  missedNote,
+  extra,
+  helpTopic,
+  onFinish,
+  onHelp,
+}: ActivityProps & {
+  passage: Passage;
+  /** The topic a slot's answer is tallied under. A question about the passage is never tallied. */
+  topicOf: (answer: string) => string | undefined;
+  /** What to add after a missed answer in the feedback, e.g. its group. */
+  missedNote?: (answer: string) => string;
+  /** A review of the missed answers for the result screen. */
+  extra?: (missed: string[]) => ReactNode;
+  helpTopic?: string;
+}) {
+  const { c, rules, helpHtml } = useKit();
   const cheer = usePlayFx();
-  const passage = READ[level];
   const [parts] = useState(() => parse(passage.p));
   const [questions] = useState(() => passage.q.map((x) => ({ ...x, opts: shuffle([x.a, ...x.d]) })));
   const blanks = parts.filter((p): p is Extract<Part, { blank: number }> => "blank" in p);
@@ -36,29 +53,36 @@ export default function Reading({ level, onFinish }: ActivityProps) {
   const missed = blanks.filter((b) => chosen[b.blank] !== b.answer).map((b) => b.answer);
   const total = blanks.length + questions.length;
   const good = blanks.length - missed.length + questions.filter((x, i) => answers[i] === x.a).length;
+  const passed = (good / total) * 100 >= rules.pass;
 
   function check() {
     if (chosen.some((v) => !v) || answers.some((a) => a === null)) return setIncomplete(true);
     setIncomplete(false);
     setChecked(true);
-    if ((good / total) * 100 >= PASS) cheer.right(feedback.current);
+    if (passed) cheer.right(feedback.current);
     else cheer.wrong();
     requestAnimationFrame(() => feedback.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
   }
   function finish() {
-    // Only the connectives are tallied by group; a question about the passage has no group.
-    const topics: Partial<Record<Category, TopicTally>> = {};
+    const topics: Record<string, TopicTally> = {};
     for (const b of blanks) {
-      const cat = categoryOf(b.answer);
-      if (cat) record(topics, cat, chosen[b.blank] === b.answer);
+      const topic = topicOf(b.answer);
+      if (topic) record(topics, topic, chosen[b.blank] === b.answer);
     }
-    onFinish({ correct: good, total, topics: topics as Record<string, TopicTally>, extra: <MissedWords words={missed} /> });
+    onFinish({ correct: good, total, topics, extra: missed.length ? extra?.(missed) : undefined });
   }
 
   return (
     <>
       <div className="card">
-        <h3 style={{ fontSize: 22, marginBlockEnd: 6 }}>{passage.t}</h3>
+        <div className="row">
+          <h3 style={{ fontSize: 22, marginBlockEnd: 6 }}>{passage.t}</h3>
+          {helpHtml && helpTopic && (
+            <button type="button" className="btn help" onClick={() => onHelp(helpTopic)}>
+              {c("q.help")}
+            </button>
+          )}
+        </div>
         <div className="sub">{c("read.partA")}</div>
         <div className="passage">
           {parts.map((part, i) =>
@@ -100,7 +124,7 @@ export default function Reading({ level, onFinish }: ActivityProps) {
       <div ref={feedback} aria-live="polite">
         {incomplete && <div className="card feedback no">{c("read.incomplete")}</div>}
         {checked && (
-          <div className={`card feedback ${(good / total) * 100 >= PASS ? "ok" : "no"}`}>
+          <div className={`card feedback ${passed ? "ok" : "no"}`}>
             <b>{c("read.score", { good, total })}</b>
             {missed.length ? (
               <div>
@@ -108,7 +132,8 @@ export default function Reading({ level, onFinish }: ActivityProps) {
                 {[...new Set(missed)].map((word, i) => (
                   <span key={word}>
                     {i > 0 && ", "}
-                    <b>{word}</b> ({CATS[categoryOf(word) ?? "add"].n})
+                    <b>{word}</b>
+                    {missedNote ? ` ${missedNote(word)}` : ""}
                   </span>
                 ))}
               </div>

@@ -4,6 +4,7 @@ import he from "./locales/he/common.json";
 import en from "./locales/en/common.json";
 import connectivesHe from "./content/connectives/strings.he.json";
 import nounsHe from "./content/nouns/strings.he.json";
+import personsHe from "./content/persons/strings.he.json";
 
 export const locales = {
   he: { dir: "rtl", label: "עברית" },
@@ -28,7 +29,7 @@ function applyLocale(locale: string) {
 void i18n.use(initReactI18next).init({
   // `common` is UI chrome, translated per locale. The other namespaces are unit content: each
   // exists only in its content language and is read through c() in content/<unit>/strings.ts.
-  resources: { he: { common: he, nouns: nounsHe, connectives: connectivesHe }, en: { common: en } },
+  resources: { he: { common: he, nouns: nounsHe, connectives: connectivesHe, persons: personsHe }, en: { common: en } },
   lng: initialLocale(),
   fallbackLng: "en",
   defaultNS: "common",

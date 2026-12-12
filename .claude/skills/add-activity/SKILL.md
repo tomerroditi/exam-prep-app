@@ -27,6 +27,8 @@ should get; what is special about one unit stays in that unit.
    - A multiple-choice activity only needs a generator in `generators.tsx` that returns the kit's
      `Question` shape; the kit's `Quiz` renders it. Give every question a `key` (the word or
      sentence asked about): mixed rounds and bonus games use it to avoid repeats.
+   - A reading passage with slots and questions is the kit's `PassageRound`: the unit gives it
+     the passage and says which topic each slot is tallied under.
    - Tell the celebration layer about each answer: `const cheer = usePlayFx()` from
      `src/rewards/PlayFx.tsx`, then `cheer.right(tappedElement)` or `cheer.wrong()`. Do not add
      sounds, confetti or praise animations of your own.
