@@ -156,8 +156,8 @@ Supabase projects, production and staging, both in Frankfurt, and one Worker for
   branch adds a migration, so branch migrations never run on the shared database. That is how
   UI changes are tried on a phone before they merge.
 - A merge into `staging` applies new migrations to staging and deploys the staging site.
-- A release is a pull request from `staging` into `main`. Merging it deploys production after
-  one approval, and only with migrations the staging deploy already ran. The schema is saved
+- A release is a pull request from `staging` into `main`. Merging it deploys production, only
+  from `main` and only with migrations the staging deploy already ran. The schema is saved
   as a workflow artifact first; data backups are Supabase's, which is one more reason for the
   Pro plan before real users.
 - Removals take three releases (add, stop using and mark deprecated, drop), enforced by CI.

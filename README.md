@@ -127,7 +127,7 @@ request into `main` → production. `staging` is the default branch.
 | --- | --- | --- | --- |
 | feature branch | a preview URL, posted on its pull request | staging, or none (demo mode) | every push |
 | `staging` | the staging site | staging | every merge |
-| `main` | the production site | production | every merge, after approval |
+| `main` | the production site | production | every merge |
 
 - **Pull request into `staging`.** CI builds and tests the client, and starts a throwaway
   database: every migration from scratch, then `supabase/tests/rls.sql`. It fails if a
@@ -144,9 +144,10 @@ request into `main` → production. `staging` is the default branch.
   apply a migration to staging by hand.
 - **Release: a pull request from `staging` into `main`**, merged with a merge commit, never
   squashed (squashing gives `main` commits `staging` does not have). CI fails any other pull
-  request into `main`. Hotfixes go through `staging` too.
-- **Merge into `main`.** The `Production` workflow waits for a required reviewer of the
-  `production` environment to approve, checks that the last successful `Staging` run already had
+  request into `main`. Hotfixes go through `staging` too. Before merging a release that drops or
+  rewrites data, stop and get the owner's yes.
+- **Merge into `main`.** Merging the release pull request is the decision to ship: there is no
+  second approval. The `Production` workflow checks that the last successful `Staging` run already had
   every migration, saves the production schema as a workflow artifact, applies the migrations
   and deploys production. Data backups are Supabase's (daily on the Pro plan), never a GitHub
   artifact: children's data does not leave the EU.
@@ -172,7 +173,8 @@ data still needs the owner's yes (`.claude/rules/architecture.md`).
 - Branches: `staging` is the default branch. `staging` and `main` are protected: pull request
   required, the CI checks required, "Require branches to be up to date before merging" on.
 - Environments (Settings → Environments): `staging` and `production`, each with the values
-  below from its own projects. `production` has you as a **required reviewer**.
+  below from its own projects. `production` accepts deployments from `main` only, so nothing but
+  a merged release reaches it.
 
 | Kind | Name | Where it comes from |
 | --- | --- | --- |
