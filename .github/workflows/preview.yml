@@ -40,7 +40,7 @@ jobs:
     steps:
       # The pull request merged into `staging`, as GitHub checks it out: the preview includes
       # everything already on staging, however old the branch is.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Does the branch add migrations staging has not run?
