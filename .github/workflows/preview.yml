@@ -17,6 +17,10 @@ concurrency:
   group: preview-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+# The token can only read the repository unless a job asks for more.
+permissions:
+  contents: read
+
 jobs:
   preview:
     # Branches of this repository only: a fork's code never runs with the staging secrets.
