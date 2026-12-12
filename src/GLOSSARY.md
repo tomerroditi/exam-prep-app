@@ -8,7 +8,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | Term | Meaning | In code |
 | --- | --- | --- |
 | **Subject** | A school subject (Hebrew). Groups units; a student sees a subject when at least one of its units is on for their class. Its name is UI chrome. | `SubjectDef`, `SUBJECTS` |
-| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far: Hebrew nouns and Hebrew connectives, both grade 4. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
+| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far, all grade 4 Hebrew: nouns, connectives, and persons, tenses and the imperative. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
 | **Unit registry** | The catalogue of subjects and units. Lives in code, because a unit is code. | `src/units/registry.ts` |
 | **Class unit** | A unit switched on for a class by its teacher. A new class starts with every unit of its grade on. | `ClassUnit`, `useClassUnits` |
 | **Activity** | One playable task inside a unit: a quiz type or a game. | `ActivityDef`, `ACTIVITIES`, `KitActivity` |
@@ -90,11 +90,16 @@ A child is compared only with themself, and nothing is stored to reward them (`d
 | **Pool** | A list of words an activity draws from at a level. | `NounPool` |
 | **Distractor** | A wrong option or a non-noun word placed to test the child. | `NonNoun` |
 | **Passage** | A short text the child works on: marking the nouns in it (nouns), or choosing the connective for each slot and answering questions about it (connectives). | `PASSAGES`, `Passage`, `READ` |
+| **Passage round** | The reading activity two units share: choose the word for each slot of a passage, answer questions about it, check everything at once. | `PassageRound` |
+| **Person** | Who does the action (גוף): first (the speaker, מדבר), second (the one spoken to, נוכח), third (the one spoken about, נסתר), each singular or plural. | `Pronoun`, `PRON`, `GUF`, `GTERM` |
+| **Tense** | When the action happens: past, present, future. The imperative (ציווי) is taught beside them and has only second-person forms. | `Tense`, `T`, `VerbForms` |
+| **Conjugation** | A verb's form for each person and tense (נטייה), computed from the verb's root. | `Verb`, `conjTableHtml` |
+| **Eitan letters** | The four letters a future form starts with (אית"ן: א, י, ת, נ); the letter tells the person. A topic of its own. | topic `eitan` |
 | **Connective** | A word that links sentences or ideas (מילת קישור). Some are written attached to the next word and shown with "...". | `Word`, `joins`, `shown` |
 | **Group** | The kind of link a connective makes: time, cause, result, contrast, addition, explanation, example (קבוצה). It is the connectives unit's topic. | `Category`, `CATS`, `MAIN` |
 | **Dictionary** | The connectives unit's lesson: every group with its question, its words and an example. | `units/connectives/pages/Learn.tsx` |
 | **Help** | The explanation for a topic, opened from any question. A unit without explanations has no help buttons. | `KitHelp`, `UnitKit.helpHtml` |
-| **Lesson** | The page that teaches the unit before practice: every explanation (nouns), the dictionary (connectives). | `UnitKit.Learn`, `units/<unit>/pages/Learn.tsx` |
+| **Lesson** | The page that teaches the unit before practice: every explanation (nouns, persons), the dictionary (connectives). | `UnitKit.Learn`, `units/<unit>/pages/Learn.tsx` |
 | **Unit pages** | A unit's own screens (unit home, lesson, play, report), mounted under `/unit/<unit id>` and loaded on demand. | `UnitDef.Pages`, `units/<unit>/pages/` |
 
 ## Technical

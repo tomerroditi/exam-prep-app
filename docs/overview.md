@@ -51,10 +51,10 @@ child.
   on, and a teacher may switch on a unit written for another grade.
 - A student sees a subject when at least one of its units is on for their class.
 - Unlock-all, the switch that opens every level, is per class and unit.
-- Units written so far: Hebrew nouns and Hebrew connectives (מילות קישור). Two more exist as
-  standalone pages by the same author and are ported one at a time (see the roadmap): persons,
-  tenses and the imperative (גופים, זמנים וציווי), and referents (מאזכרים). A port is a real unit:
-  typed content kept verbatim, activities that save attempts and tally topics, no third-party
+- Units written so far: Hebrew nouns, Hebrew connectives (מילות קישור), and persons, tenses and
+  the imperative (גופים, זמנים וציווי). One more exists as a standalone page by the same author
+  and is still to be ported (see the roadmap): referents (מאזכרים). A port is a real unit: typed
+  content kept verbatim, activities that save attempts and tally topics, no third-party
   requests.
 - The screens most units share (unit home, play and result, report, class progress, bonus games)
   are written once, in the unit kit (`src/units/kit/`). A unit brings its content, its
@@ -87,7 +87,10 @@ Decided on 12 December 2026, in this order. Each step is one pull request.
    cause, result…), so the report names groups, where the original page named single words:
    nothing new is stored about a child. This step also moved the nouns unit's shared screens
    into the unit kit.
-5. **Persons, tenses and the imperative** (גופים, זמנים וציווי). Three levels, six scored activities.
+5. **Persons, tenses and the imperative** (גופים, זמנים וציווי). Built. Three levels, six scored
+   activities (five question kinds and a reading passage) and a lesson with a conjugation table
+   for eight verbs. The verb forms are computed from each verb's root, as on the original page.
+   The reading activity became part of the unit kit, shared with the connectives unit.
 6. **Referents** (מאזכרים). No levels; three scored parts, eight games, and free-writing tasks
    whose text is typed by children, which needs its own decision on storage and on who reads it.
 

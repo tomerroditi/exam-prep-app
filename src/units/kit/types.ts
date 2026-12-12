@@ -47,9 +47,17 @@ export interface Question {
   ans: string;
   /** Explanation HTML (trusted unit content). */
   after: string;
-  optsClass?: "one" | "three";
+  /** one: a single column; three: three columns; lines: a column of whole sentences; letters: big single letters. */
+  optsClass?: "one" | "three" | "lines" | "letters";
   /** How an option is shown, when that is more than its text. */
   optLabel?: (opt: string) => ReactNode;
+}
+
+/** A text with `[[answer|distractor|distractor]]` where a word is chosen, and questions about it. */
+export interface Passage {
+  t: string;
+  p: string;
+  q: { q: string; a: string; d: string[] }[];
 }
 
 export interface UnitKit {
@@ -62,7 +70,8 @@ export interface UnitKit {
   activities: KitActivity[];
   /**
    * The unit's content strings. The kit reads `unit.*`, `acts.<id>.n|p`, `q.*`, `finish.*`,
-   * `report.*` and `topics.<topic>`: a new unit's strings file starts as a copy of those keys.
+   * `report.*` and `topics.<topic>` (and `read.*` when the unit uses `PassageRound`): a new
+   * unit's strings file starts as a copy of those keys.
    */
   c: (key: string, vars?: Record<string, unknown>) => string;
   cList: (key: string) => string[];

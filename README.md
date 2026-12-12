@@ -9,6 +9,8 @@ The plan behind it (stack, reasons, costs, open risks) is in [docs/overview.md](
 **V0 content:** Hebrew nouns for grade 4 (שמות עצם – כיתה ד׳): a lesson page, five quiz types, a
 find-the-nouns passage and five games, at three difficulty levels. A second unit, Hebrew
 connectives (מילות קישור – כיתה ד׳), has a dictionary, four question kinds and a reading passage.
+A third, persons, tenses and the imperative (גופים, זמנים וציווי – כיתה ד׳), has a lesson with a
+conjugation table, five question kinds and a reading passage.
 Teaching content © Almog Ezra.
 
 ## Run it
@@ -88,6 +90,7 @@ Working in V0:
 
 - All twelve activities of the nouns unit, three levels, level unlocking and stars
 - The connectives unit (מילות קישור): dictionary, five scored activities, three levels
+- The persons, tenses and imperative unit (גופים, זמנים וציווי): lesson, six scored activities, three levels
 - Student sign-in by school, grade, class and personal code; the same code works on any device
 - Teacher sign-in by email (and Google once the provider is switched on), pending until an admin
   approves; admin screen for approving teachers and adding schools

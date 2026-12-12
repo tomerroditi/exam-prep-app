@@ -165,7 +165,7 @@ select pg_temp.try('S1 cannot rename self', $q$ with u as (update public.student
 select pg_temp.try('S1 cannot add a student', $q$ with i as (insert into public.students(class_id,display_name) select class_id,'Z' from ids limit 1 returning 1) select count(*)::text from i $q$, 'ERROR');
 select pg_temp.try('S1 cannot read profiles', $q$ select count(*)::text from public.profiles $q$, '0');
 select pg_temp.try('S1 cannot read the wrong-code log', $q$ select count(*)::text from public.claim_failures $q$, 'ERROR');
-select pg_temp.try('S1 reads units', $q$ select string_agg(id, ',' order by id) from public.units $q$, 'he-connectives-grade4,he-nouns-grade4');
+select pg_temp.try('S1 reads units', $q$ select string_agg(id, ',' order by id) from public.units $q$, 'he-connectives-grade4,he-nouns-grade4,he-persons-tenses-grade4');
 select pg_temp.try('S1 cannot write units', $q$ with i as (insert into public.units(id,subject) values ('x','y') returning 1) select count(*)::text from i $q$, 'ERROR');
 select pg_temp.try('S1 cannot write entitlements', $q$ with i as (insert into public.entitlements(class_id,feature) select class_id,'x' from ids limit 1 returning 1) select count(*)::text from i $q$, 'ERROR');
 
