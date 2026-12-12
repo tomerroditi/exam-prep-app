@@ -21,6 +21,8 @@ The users are minors. COPPA and GDPR-K are in scope, and schools may add data-re
 - `<Html>` renders trusted repo content only. Never pass it user input or database text without
   sanitizing first.
 - Error tracking (Sentry) must scrub names and free text before it is switched on.
+- Text a child types is never saved. A typed answer is checked in the browser; the attempt keeps
+  the score, the counts and the topic tallies, nothing else.
 - Rewards compare a child only with themself: no leaderboard, no class ranking, no daily streak.
   Stickers and stars are derived from the child's own attempts; nothing new is stored about a
   child to reward them (`docs/adr/0003`).

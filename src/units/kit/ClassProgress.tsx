@@ -25,7 +25,13 @@ function StudentRow({ kit, entry, className, unlockAll }: { kit: UnitKit; entry:
         <td>
           {LEVELS.map((level) => (
             <div key={level}>
-              {t(`levels.${level}`)}: {passedCount(p, level, RULES)} <span className="stars">{starString(starsFor(p, level, RULES))}</span>
+              {LEVELS.length > 1 ? (
+                <>
+                  {t(`levels.${level}`)}: {passedCount(p, level, RULES)} <span className="stars">{starString(starsFor(p, level, RULES))}</span>
+                </>
+              ) : (
+                t("teacher.passedOf", { n: passedCount(p, level, RULES), need: RULES.need })
+              )}
             </div>
           ))}
         </td>

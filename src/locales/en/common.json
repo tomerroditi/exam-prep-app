@@ -87,6 +87,7 @@
     "unlockedByTeacher": "🔓 Every level and task is open for your class.",
     "otherTasks": "🔄 Tasks you already passed at an earlier level are greyed out. Pick different tasks at this level to meet new games!",
     "chooseTask": "Choose a task · {{level}} level",
+    "chooseTaskPlain": "Choose a task",
     "doneNote": "✓ Done · play again to improve",
     "retryNote": "Try again to reach {{pass}}%",
     "usedNote": "✓ Done at {{level}} level – pick another task",
@@ -144,7 +145,7 @@
     },
     "unitDone": {
       "title": "You finished the whole unit! 🏆",
-      "body": "You passed every level. Keep playing to collect stickers"
+      "body": "Keep playing to improve and collect stickers"
     }
   },
   "stickers": {
@@ -188,7 +189,7 @@
     },
     "unit": {
       "name": "Unit trophy",
-      "hint": "Finish every level"
+      "hint": "Finish the unit"
     }
   },
   "play": {
@@ -235,7 +236,8 @@
     "printCodes": "🖨️ Print codes",
     "slipHint": "Choose the school and class, then type this code",
     "students_one": "{{count}} student",
-    "students_other": "{{count}} students"
+    "students_other": "{{count}} students",
+    "passedOf": "{{n}} of {{need}}"
   },
   "classPage": {
     "tabs": "Class pages",

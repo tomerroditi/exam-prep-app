@@ -51,7 +51,8 @@ function ResultScreen({ act, level, base, done, saveState, onAgain, onHelp }: { 
     <Content className="card" locale={kit.locale} dir={kit.dir}>
       <div style={{ textAlign: "center" }}>
         <div className="sub">
-          {c(`acts.${act.id}.n`)} · {t("level", { name: t(`levels.${level}`, { lng: kit.locale }), lng: kit.locale })}
+          {c(`acts.${act.id}.n`)}
+          {kit.rules.levelCount > 1 && ` · ${t("level", { name: t(`levels.${level}`, { lng: kit.locale }), lng: kit.locale })}`}
         </div>
         <div className="result-big">
           <CountUp to={score} suffix="%" />
@@ -155,7 +156,7 @@ function PlayRound({ session, base, unlockAll }: UnitPagesProps) {
         <>
           <div className="row">
             <Content locale={kit.locale} dir={kit.dir}>
-              <span className="tag">{t("level", { name: t(`levels.${level}`, { lng: kit.locale }), lng: kit.locale })}</span>
+              {RULES.levelCount > 1 && <span className="tag">{t("level", { name: t(`levels.${level}`, { lng: kit.locale }), lng: kit.locale })}</span>}
               <h2>
                 {act.icon} {c(`acts.${act.id}.n`)}
               </h2>

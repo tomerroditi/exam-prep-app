@@ -51,11 +51,14 @@ child.
   on, and a teacher may switch on a unit written for another grade.
 - A student sees a subject when at least one of its units is on for their class.
 - Unlock-all, the switch that opens every level, is per class and unit.
-- Units written so far: Hebrew nouns, Hebrew connectives (מילות קישור), and persons, tenses and
-  the imperative (גופים, זמנים וציווי). One more exists as a standalone page by the same author
-  and is still to be ported (see the roadmap): referents (מאזכרים). A port is a real unit: typed
-  content kept verbatim, activities that save attempts and tally topics, no third-party
-  requests.
+- Units written so far: Hebrew nouns, Hebrew connectives (מילות קישור), persons, tenses and the
+  imperative (גופים, זמנים וציווי), and referents (מאזכרים). The last three were standalone pages
+  by the same author. A port is a real unit: typed content kept verbatim, activities that save
+  attempts and tally topics, no third-party requests.
+- A unit may have one level. It then has no level picker: its home shows how many of its
+  activities are passed, and finishing it means passing the activities its rules count. Scored
+  activities the rules do not count are extra games: saved and shown to the teacher, under
+  their own heading.
 - The screens most units share (unit home, play and result, report, class progress, bonus games)
   are written once, in the unit kit (`src/units/kit/`). A unit brings its content, its
   activities and its rules: the pass mark, how many activities open a level, and the star steps.
@@ -91,8 +94,13 @@ Decided on 12 December 2026, in this order. Each step is one pull request.
    activities (five question kinds and a reading passage) and a lesson with a conjugation table
    for eight verbs. The verb forms are computed from each verb's root, as on the original page.
    The reading activity became part of the unit kit, shared with the connectives unit.
-6. **Referents** (מאזכרים). No levels; three scored parts, eight games, and free-writing tasks
-   whose text is typed by children, which needs its own decision on storage and on who reads it.
+6. **Referents** (מאזכרים). Built. One level: the three parts of the worksheet finish the unit,
+   and eight games are extra. Four activities are the unit's own (marking the referents in a
+   sentence, writing a word in two words, the bees passage, pressing the word a referent means);
+   the memory game moved into the unit kit, shared with the nouns unit. In part B a child types
+   an answer: it is checked in the browser and never saved, only right or wrong is. The page's
+   code also held free-writing tasks ("write a sentence of your own") that its menu no longer
+   reached; they are not ported, and the app does not save text a child writes.
 
 ## Architecture
 

@@ -19,8 +19,13 @@ const EXPLORER_ACTIVITIES = 5;
 const MANY_ROUNDS = 10;
 const TRY_AGAIN_PLAYS = 3;
 
-/** The slots in a unit's album, in the order a child is likely to fill them. */
+/**
+ * The slots in a unit's album, in the order a child is likely to fill them. A unit with one
+ * level has no level stickers and no "every task at one level": both would be the unit's trophy
+ * under another name.
+ */
 export function albumFor(rules: ProgressRules): Sticker[] {
+  const leveled = rules.levelCount > 1;
   return [
     { id: "first", kind: "first", icon: "👣" },
     { id: "pass", kind: "pass", icon: "🎯" },
@@ -28,8 +33,8 @@ export function albumFor(rules: ProgressRules): Sticker[] {
     { id: "explorer", kind: "explorer", icon: "🧭" },
     { id: "perfect", kind: "perfect", icon: "💯" },
     { id: "rounds", kind: "rounds", icon: "🚀" },
-    ...Array.from({ length: rules.levelCount }, (_, level): Sticker => ({ id: `level-${level}`, kind: "level", icon: LEVEL_ICONS[level] ?? "🏅", level })),
-    { id: "allTasks", kind: "allTasks", icon: "🌟" },
+    ...(leveled ? Array.from({ length: rules.levelCount }, (_, level): Sticker => ({ id: `level-${level}`, kind: "level", icon: LEVEL_ICONS[level] ?? "🏅", level })) : []),
+    ...(leveled ? [{ id: "allTasks", kind: "allTasks", icon: "🌟" } as Sticker] : []),
     { id: "unit", kind: "unit", icon: "🏆" },
   ];
 }
@@ -49,8 +54,10 @@ export function earnedStickers(p: Progress, rules: ProgressRules): Set<string> {
   if (played.size >= EXPLORER_ACTIVITIES) earned.add("explorer");
   if (bests.some((score) => score >= 100)) earned.add("perfect");
   if (rounds >= MANY_ROUNDS) earned.add("rounds");
-  for (const level of levels) if (passedCount(p, level, rules) >= rules.need) earned.add(`level-${level}`);
-  if (rules.scoredIds.length > 0 && levels.some((level) => passedCount(p, level, rules) === rules.scoredIds.length)) earned.add("allTasks");
+  if (rules.levelCount > 1) {
+    for (const level of levels) if (passedCount(p, level, rules) >= rules.need) earned.add(`level-${level}`);
+    if (rules.scoredIds.length > 0 && levels.some((level) => passedCount(p, level, rules) === rules.scoredIds.length)) earned.add("allTasks");
+  }
   if (allLevelsPassed(p, rules)) earned.add("unit");
   return earned;
 }

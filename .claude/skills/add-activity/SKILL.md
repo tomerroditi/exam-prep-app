@@ -28,7 +28,12 @@ should get; what is special about one unit stays in that unit.
      `Question` shape; the kit's `Quiz` renders it. Give every question a `key` (the word or
      sentence asked about): mixed rounds and bonus games use it to avoid repeats.
    - A reading passage with slots and questions is the kit's `PassageRound`: the unit gives it
-     the passage and says which topic each slot is tallied under.
+     the passage and says which topic each slot is tallied under. A memory game is the kit's
+     `MemoryGame`: the unit gives it the pairs and how tries become a score.
+   - An activity that should be saved but not count toward finishing a level is an extra game:
+     `scored: true` in the unit's config, and left out of the rules' `scoredIds`.
+   - When a child types an answer, check it in the component and save only right or wrong.
+     Never put what a child typed in an attempt.
    - Tell the celebration layer about each answer: `const cheer = usePlayFx()` from
      `src/rewards/PlayFx.tsx`, then `cheer.right(tappedElement)` or `cheer.wrong()`. Do not add
      sounds, confetti or praise animations of your own.

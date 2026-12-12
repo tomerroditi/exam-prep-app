@@ -106,6 +106,7 @@ export default function PassageRound({
           )}
         </div>
       </div>
+      {questions.length > 0 && (
       <div className="card">
         <div className="sub">{c("read.partB")}</div>
         {questions.map((x, i) => (
@@ -121,6 +122,7 @@ export default function PassageRound({
           </fieldset>
         ))}
       </div>
+      )}
       <div ref={feedback} aria-live="polite">
         {incomplete && <div className="card feedback no">{c("read.incomplete")}</div>}
         {checked && (
