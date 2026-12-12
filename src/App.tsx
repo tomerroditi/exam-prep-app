@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router";
+import { Link, Navigate, Route, Routes } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { useSession } from "./app/session";
@@ -8,6 +8,7 @@ import { locales, type Locale } from "./i18n";
 import Admin from "./routes/Admin";
 import Home from "./routes/Home";
 import Learn from "./routes/Learn";
+import Legal from "./routes/Legal";
 import Play from "./routes/Play";
 import Report from "./routes/Report";
 import Teacher from "./routes/Teacher";
@@ -79,11 +80,26 @@ export default function App() {
           </button>
         </div>
       )}
-      {session.isPending ? <p className="sub">{t("common.loading")}</p> : <Routes>{routesFor(session.data ?? null)}</Routes>}
+      {session.isPending ? <p className="sub">{t("common.loading")}</p> : (
+        <Routes>
+          {/* Open to everyone, before any session routing: Google sign-in links to both. */}
+          <Route path="/privacy" element={<Legal doc="privacy" />} />
+          <Route path="/terms" element={<Legal doc="terms" />} />
+          {routesFor(session.data ?? null)}
+        </Routes>
+      )}
       <footer>
         <p className="demo-note">{c("unit.credit")}</p>
         {store.mode === "local" && <p className="demo-note">{t("demo")}</p>}
         <LocaleSwitch />
+        <nav className="footer">
+          <Link to="/privacy" className="link">
+            {t("legal.privacyLink")}
+          </Link>
+          <Link to="/terms" className="link">
+            {t("legal.termsLink")}
+          </Link>
+        </nav>
       </footer>
     </div>
   );

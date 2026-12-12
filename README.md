@@ -153,7 +153,7 @@ To run the database checks yourself (needs Docker and `psql`): `npx supabase sta
    data-residency rules, not for latency.
 2. Set the auth settings listed in `supabase/README.md` (anonymous sign-ins, Google, redirect
    URLs, confirm email).
-3. Apply the migrations: `npx supabase link` then `npx supabase db push`.
+3. Apply the migrations: `npx supabase link` then `npx supabase db push --remote`.
 4. Run `supabase/tests/rls.sql` in the SQL editor and read the results.
 5. Copy `.env.example` to the env file for that environment (see above) and fill in the URL and the publishable key. The
    app switches from demo mode to Supabase on the next start.
