@@ -55,25 +55,31 @@
     "errBadCode": "That code doesn't match this class. Check the slip from your teacher 🙂",
     "errTooMany": "Too many tries. Wait a few minutes and ask your teacher for help.",
     "noSchools": "No schools have been added yet.",
-    "noClasses": "This school has no classes yet. Ask your teacher."
+    "noClasses": "This school has no classes yet. Ask your teacher.",
+    "teacherTagline": "Track your students' progress"
   },
   "teacherAuth": {
-    "signIn": "Teacher sign-in",
-    "signUp": "Teacher sign-up",
+    "signIn": "Sign in",
+    "signUp": "Create your account",
     "email": "Email",
     "password": "Password",
     "displayName": "Full name",
     "submitIn": "Sign in",
     "submitUp": "Create account",
-    "toSignUp": "I don't have an account yet",
-    "toSignIn": "I already have an account",
     "errBad": "Wrong email or password.",
     "errTaken": "An account with this email already exists.",
     "confirmEmail": "We sent you an email. Open the link in it to confirm your address, then sign in here.",
     "errPassword": "The password needs at least 8 characters.",
     "errFields": "Please fill in every field.",
     "google": "Continue with Google",
-    "or": "or with email"
+    "or": "or",
+    "signInSub": "Welcome back. Sign in to manage your classes.",
+    "signUpSub": "An admin approves new teacher accounts before first use.",
+    "noAccount": "Don't have an account?",
+    "signUpLink": "Sign up",
+    "haveAccount": "Already have an account?",
+    "signInLink": "Sign in",
+    "passwordHint": "At least 8 characters."
   },
   "demo": "Demo mode: data is saved on this device only, and the first teacher account becomes the admin.",
   "home": {
