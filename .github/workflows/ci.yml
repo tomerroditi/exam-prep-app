@@ -36,6 +36,7 @@ jobs:
       # The Supabase CLI is a dev dependency, so its version is pinned by package-lock.json.
       - run: npm ci
       - name: Start a local database and apply every migration
-        run: npx supabase start -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector
+        # Only Postgres and the auth service are needed; fewer containers, fewer port clashes on the runner.
+        run: npx supabase start -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,mailpit,kong,postgrest,postgres-meta,supavisor
       - name: Access-rule checks
         run: npm run check:rls
