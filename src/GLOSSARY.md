@@ -75,3 +75,4 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Entitlement** | The right to use a feature until a date. Everyone has everything today. | `hasAccess` |
 | **App shell** | The static files that make the app load; the only thing the service worker caches. | `vite.config.ts` |
 | **Drawing** | A decorative CSS figure that must not mirror in RTL (balloon, rabbit, box). | `theme.css` |
+| **Legal pages** | The privacy policy (`/privacy`) and terms of use (`/terms`), open to everyone signed in or not. Google sign-in links to them. Text in the `privacy` and `terms` locale keys; bump `LEGAL_UPDATED` with any change in substance. | `routes/Legal.tsx`, `VITE_CONTACT_EMAIL` |
