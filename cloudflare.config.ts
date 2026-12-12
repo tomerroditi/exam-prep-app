@@ -2,11 +2,15 @@ import { defineConfig } from "cf/config";
 import * as entrypoint from "./worker/index.ts" with { type: "cf-worker" };
 
 // One Worker per environment. scripts/deploy.mjs sets DEPLOY_ENV; anything else is production.
-const name = process.env.DEPLOY_ENV === "staging" ? "exam-prep-app-staging" : "exam-prep-app";
+const staging = process.env.DEPLOY_ENV === "staging";
+const name = staging ? "exam-prep-app-staging" : "exam-prep-app";
 
 export default defineConfig({
   worker: {
     name,
+    // Pull request previews are versions of the staging Worker under their own URL
+    // (scripts/deploy.mjs preview). Production has none: nothing unreviewed is served beside it.
+    previewUrls: staging,
     compatibilityDate: "2026-12-01",
     compatibilityFlags: ["nodejs_compat"],
     entrypoint,
