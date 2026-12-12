@@ -68,6 +68,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | --- | --- | --- |
 | **DataStore** | The single interface between screens and persistence. | `data/types.ts` |
 | **Local mode / demo mode** | The DataStore backed by device storage, used when Supabase is not configured. Starts with a demo school; the first teacher account is an approved admin. | `createLocalStore` |
+| **Captcha** | The Cloudflare Turnstile check on the sign-in forms. Its token is good for one sign-in attempt. On only when a site key is set. | `components/Captcha.tsx`, `captchaSiteKey`, `captchaToken` |
 | **Supabase mode** | The DataStore backed by Supabase, on when `VITE_SUPABASE_URL` and key are set. | `createSupabaseStore` |
 | **Shared data** | Same for every user, cacheable for a long time. | `staleTimes.shared` |
 | **Per-user data** | Belongs to one person; memory only, short-lived. | `staleTimes.perUser` |

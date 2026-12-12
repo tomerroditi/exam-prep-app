@@ -8,6 +8,10 @@ The users are minors. COPPA and GDPR-K are in scope, and schools may add data-re
 - No third-party requests from pages a child sees: fonts are self-hosted (`@fontsource`), no
   external analytics scripts, no tracking pixels. Cloudflare Web Analytics (cookieless) is the
   only analytics allowed.
+- The one third-party script allowed is Cloudflare Turnstile (`challenges.cloudflare.com`), the
+  captcha on the sign-in forms. Cloudflare already serves the site, so it adds no new party. It
+  loads only when `VITE_TURNSTILE_SITE_KEY` is set, only on `Welcome`, and is given no name, code
+  or id. hCaptcha, reCAPTCHA and any other bot check are not allowed.
 - Video embeds use `youtube-nocookie.com`, never `youtube.com`. Cloudflare Stream is the fallback
   where schools block YouTube. Raw video files in R2 are not a substitute.
 - Never put a child's name, code, scores or ids in a URL, a log line, an error report or an analytics

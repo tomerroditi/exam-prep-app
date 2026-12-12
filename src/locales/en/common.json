@@ -20,6 +20,7 @@
     "signOut": "Sign out",
     "loading": "Loading…",
     "error": "Something went wrong. Please try again.",
+    "captchaFailed": "We couldn't check that this sign-in is real. Try reloading the page.",
     "game": "Game"
   },
   "welcome": {

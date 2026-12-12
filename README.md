@@ -95,7 +95,7 @@ Database: both migrations are applied to **staging**; `supabase/tests/rls.sql` (
 in CI on every pull request, and `src/data/supabaseStore.ts` has been run end to end (teacher sign-up, admin
 approval, class, students, sign-in by code on two devices, attempts, roster, new code, rejection).
 **Production still has the first migration only** until this change is merged. Anonymous sign-ins
-are on; Google sign-in and "Confirm email" are off until they are configured (issue #5).
+and Google sign-in are on in both projects; "Confirm email" is off until custom SMTP is configured.
 
 Not built yet: parent accounts, R2 media, the nightly summary job, the iOS install hint, custom
 SMTP and backups.
