@@ -1,10 +1,9 @@
 import { isUnlocked, passedCount, recommend, starString, starsFor, strongTopics, weakTopics, type Progress } from "../../domain/progress";
-import { c } from "../../content/nouns/strings";
-import { SCORED } from "./config";
-import { RULES } from "./rules";
+import type { UnitKit } from "./types";
 
 /** Plain-text progress report in the content language, for copying or sharing with a parent. */
-export function reportText(p: Progress, who: { name: string; className: string; unlockAll: boolean }, levelNames: string[]): string {
+export function reportText(kit: UnitKit, p: Progress, who: { name: string; className: string; unlockAll: boolean }, levelNames: string[]): string {
+  const { c, rules: RULES } = kit;
   const d = new Date();
   const lines = [c("report.title"), c("report.name", { v: who.name || "-" }), c("report.cls", { v: who.className || "-" }), c("report.date", { v: `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}` })];
   levelNames.forEach((name, level) => {
@@ -17,7 +16,7 @@ export function reportText(p: Progress, who: { name: string; className: string; 
         stars: starString(starsFor(p, level, RULES)),
       }),
     );
-    const played = SCORED.filter((a) => p.plays[level][a.id]);
+    const played = kit.activities.filter((a) => a.scored && p.plays[level][a.id]);
     if (!played.length) lines.push(c("report.notPracticed"));
     for (const a of played)
       lines.push(c("report.line", { act: c(`acts.${a.id}.n`), plays: p.plays[level][a.id], unit: c(a.game ? "report.games" : "report.rounds"), best: p.best[level][a.id] }));
@@ -26,12 +25,13 @@ export function reportText(p: Progress, who: { name: string; className: string; 
   const strong = strongTopics(p);
   const weak = weakTopics(p);
   lines.push("", c("report.strong", { v: strong.length ? names(strong) : c("report.noData") }), c("report.weak", { v: weak.length ? names(weak) : c("report.none") }));
-  lines.push("", c("report.rec", { v: recommendationText(p, who.unlockAll, levelNames) }), "", c("unit.credit"));
+  lines.push("", c("report.rec", { v: recommendationText(kit, p, who.unlockAll, levelNames) }), "", c("unit.credit"));
   return lines.join("\n");
 }
 
-export function recommendationText(p: Progress, unlockAll: boolean, levelNames: string[]): string {
-  const rec = recommend(p, RULES, unlockAll);
+export function recommendationText(kit: UnitKit, p: Progress, unlockAll: boolean, levelNames: string[]): string {
+  const { c } = kit;
+  const rec = recommend(p, kit.rules, unlockAll);
   let text: string;
   if (rec.kind === "start") return c("report.recStart");
   if (rec.kind === "levelUp") text = c("report.recUp", { level: levelNames[rec.level] });

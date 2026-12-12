@@ -1,18 +1,12 @@
 import type { Topic } from "../../content/nouns";
+import type { KitActivity } from "../kit/types";
 
 export type ActivityId =
   | "learn" | "balloons" | "mole" | "sort" | "memory" | "boxes"
   | "isnoun" | "kind" | "gender" | "plural" | "fill" | "find";
 
-export interface ActivityDef {
+export interface ActivityDef extends KitActivity {
   id: ActivityId;
-  icon: string;
-  bg: string;
-  color: string;
-  /** Counts toward passing a level. */
-  scored: boolean;
-  wide?: boolean;
-  game?: boolean;
   topic?: Topic;
 }
 

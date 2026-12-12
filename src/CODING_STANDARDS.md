@@ -10,9 +10,10 @@ The decisions behind these are in `.claude/rules/`. This file is the day-to-day 
 | `data/` | `DataStore` interface and implementations | nothing in `src` but its own files |
 | `domain/` | Pure rules (progress, unlocking, recommendations) | `data/types` only |
 | `content/<unit>/` | Teaching content and content strings | `i18n` |
-| `units/<unit>/` | Activities, generators, unit config, and the unit's own pages in `pages/` | `content/<unit>`, `domain`, `components`; `pages/` also `app`, `data` types |
+| `units/<unit>/` | Activities, generators, unit config, the unit's `kit.tsx`, and the unit's own pages in `pages/` | `content/<unit>`, `units/kit`, `domain`, `components`, `rewards`; `pages/` also `app`, `data` types |
+| `units/kit/` | The screens most units share, written once: unit home, play frame and result, quiz, question card, report, class progress, bonus games. A unit hands it a `UnitKit` | `domain`, `components`, `rewards`, `games`, `app`, `data` types; never a unit and never `content/<unit>` |
 | `units/registry.ts` | The catalogue of subjects and units | each unit's definition |
-| `components/` | Shared UI pieces | `content` helpers |
+| `components/` | Shared UI pieces | nothing unit-specific: a caller passes the unit's locale and direction |
 | `games/` | Bonus games: shells that work in every unit, the page that runs one, and their catalogue | `domain`, `rewards`, `app/session`; never a unit. A unit mounts `BonusPlay` and `BonusCards` and hands them its own questions |
 | `rewards/` | The celebration layer every unit shares: sounds, the mascot, bursts and streaks, confetti, big moments, sticker badges | `domain`; units and routes may import it |
 | `routes/` | Screens shared by every unit, in `student/`, `teacher/` and `admin/` | anything above, but a unit only through the registry |

@@ -1,29 +1,17 @@
-import { useState, type ComponentType } from "react";
+import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useMyProgress, usePreview, useRecordAttempt } from "../../../app/session";
-import { Content, HelpModal, Html, useDialogs } from "../../../components/ui";
-import { UNIT_ID, type Topic } from "../../../content/nouns";
-import { c } from "../../../content/nouns/strings";
-import { allLevelsPassed, isBlocked, isUnlocked } from "../../../domain/progress";
-import { newStickers, withRound, type Sticker } from "../../../domain/stickers";
-import { BigMoment, CountUp, ResultCheer } from "../../../rewards/Celebration";
-import { PlayFxProvider } from "../../../rewards/PlayFx";
-import { StickerRow } from "../../../rewards/StickerBadge";
-import type { UnitPagesProps } from "../../types";
-import Balloons from "../activities/Balloons";
-import Boxes from "../activities/Boxes";
-import Find from "../activities/Find";
-import Memory from "../activities/Memory";
-import Mole from "../activities/Mole";
-import Quiz from "../activities/Quiz";
-import Sort from "../activities/Sort";
-import { LEVEL_COUNT, PASS, activityById, type ActivityDef } from "../config";
-import { isQuizId } from "../generators";
-import { RULES } from "../rules";
-import type { ActivityProps, ActivityResult } from "../types";
-
-const GAMES: Partial<Record<string, ComponentType<ActivityProps>>> = { balloons: Balloons, mole: Mole, sort: Sort, memory: Memory, boxes: Boxes, find: Find };
+import { useMyProgress, usePreview, useRecordAttempt } from "../../app/session";
+import { Content, Html, useDialogs } from "../../components/ui";
+import { allLevelsPassed, isBlocked, isUnlocked } from "../../domain/progress";
+import { newStickers, withRound, type Sticker } from "../../domain/stickers";
+import { BigMoment, CountUp, ResultCheer } from "../../rewards/Celebration";
+import { PlayFxProvider } from "../../rewards/PlayFx";
+import { StickerRow } from "../../rewards/StickerBadge";
+import type { UnitPagesProps } from "../types";
+import { useKit } from "./context";
+import { KitHelp } from "./Help";
+import type { ActivityProps, ActivityResult, KitActivity } from "./types";
 
 interface Finished {
   result: ActivityResult;
@@ -37,14 +25,17 @@ interface Finished {
   stickers: Sticker[];
 }
 
-function ResultScreen({ act, level, base, done, saveState, onAgain, onHelp }: { act: ActivityDef; level: number; base: string; done: Finished; saveState: "saving" | "saved" | "failed"; onAgain: () => void; onHelp: () => void }) {
+function ResultScreen({ act, level, base, done, saveState, onAgain, onHelp }: { act: KitActivity; level: number; base: string; done: Finished; saveState: "saving" | "saved" | "failed"; onAgain: () => void; onHelp: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const preview = usePreview();
+  const kit = useKit();
+  const { c } = kit;
+  const PASS = kit.rules.pass;
   const { score, result } = done;
   const passed = score >= PASS;
-  const unit = c(act.id === "memory" ? "finish.unitPairs" : act.id === "mole" ? "finish.unitRabbits" : "finish.unitCorrect");
-  const nextLevelName = t(`levels.${level + 1}`, { lng: "he" });
+  const unit = kit.resultUnit?.(act.id) ?? c("finish.unitCorrect");
+  const nextLevelName = t(`levels.${level + 1}`, { lng: kit.locale });
   // The big steps get the whole screen first; the result waits underneath.
   const [moment, setMoment] = useState<"unit" | "level" | null>(done.allDone ? "unit" : done.openedNext ? "level" : null);
   return (
@@ -57,10 +48,10 @@ function ResultScreen({ act, level, base, done, saveState, onAgain, onHelp }: { 
     <ResultCheer score={score} pass={PASS} newBest={done.newBest} quiet={moment !== null}>
       <StickerRow stickers={done.stickers} />
     </ResultCheer>
-    <Content className="card">
+    <Content className="card" locale={kit.locale} dir={kit.dir}>
       <div style={{ textAlign: "center" }}>
         <div className="sub">
-          {c(`acts.${act.id}.n`)} · {t("level", { name: t(`levels.${level}`, { lng: "he" }), lng: "he" })}
+          {c(`acts.${act.id}.n`)} · {t("level", { name: t(`levels.${level}`, { lng: kit.locale }), lng: kit.locale })}
         </div>
         <div className="result-big">
           <CountUp to={score} suffix="%" />
@@ -83,7 +74,7 @@ function ResultScreen({ act, level, base, done, saveState, onAgain, onHelp }: { 
             {c("finish.toLevel", { level: nextLevelName })}
           </button>
         )}
-        {!passed && (
+        {!passed && kit.helpHtml && (
           <button type="button" className="btn help" onClick={onHelp}>
             {c("finish.help")}
           </button>
@@ -102,17 +93,19 @@ export default function Play({ session, base, unlockAll }: UnitPagesProps) {
   const navigate = useNavigate();
   const params = useParams();
   const dialogs = useDialogs();
-  const { progress, isPending } = useMyProgress(session, UNIT_ID, RULES);
+  const kit = useKit();
+  const { c, rules: RULES } = kit;
+  const { progress, isPending } = useMyProgress(session, kit.id, RULES);
   const save = useRecordAttempt(session);
   const [round, setRound] = useState(0);
   const [done, setDone] = useState<Finished | null>(null);
-  const [helpTopic, setHelpTopic] = useState<Topic | null>(null);
+  const [helpTopic, setHelpTopic] = useState<string | null>(null);
 
-  const act = activityById(params.activityId ?? "");
+  const act = kit.activities.find((a) => a.id === params.activityId);
   const level = Number(params.level);
   if (isPending) return <p className="sub">{t("common.loading")}</p>;
   // The URL is user input: a locked level or a closed activity typed by hand goes back home.
-  const allowed = act?.scored && Number.isInteger(level) && level >= 0 && level < LEVEL_COUNT && isUnlocked(progress, level, RULES, unlockAll) && (done || !isBlocked(progress, act.id, level, RULES, unlockAll));
+  const allowed = act?.scored && Number.isInteger(level) && level >= 0 && level < RULES.levelCount && isUnlocked(progress, level, RULES, unlockAll) && (done || !isBlocked(progress, act.id, level, RULES, unlockAll));
   if (!act || !allowed) return <Navigate to={base} replace />;
 
   function finish(result: ActivityResult) {
@@ -130,12 +123,11 @@ export default function Play({ session, base, unlockAll }: UnitPagesProps) {
       newBest: oldBest !== undefined && score > oldBest,
       stickers: newStickers(progress, after, RULES),
     });
-    save.mutate({ unitId: UNIT_ID, activityId: act!.id, level, score, correct: result.correct, total: result.total, topics: result.topics });
+    save.mutate({ unitId: kit.id, activityId: act!.id, level, score, correct: result.correct, total: result.total, topics: result.topics });
     window.scrollTo(0, 0);
   }
 
   const props: ActivityProps = { level, onFinish: finish, onHelp: setHelpTopic };
-  const Game = GAMES[act.id];
   const leave = () => dialogs.confirm(t("play.leaveConfirm"), () => void navigate(`${base}?level=${level}`));
 
   return (
@@ -156,8 +148,8 @@ export default function Play({ session, base, unlockAll }: UnitPagesProps) {
       ) : (
         <>
           <div className="row">
-            <Content>
-              <span className="tag">{t("level", { name: t(`levels.${level}`, { lng: "he" }), lng: "he" })}</span>
+            <Content locale={kit.locale} dir={kit.dir}>
+              <span className="tag">{t("level", { name: t(`levels.${level}`, { lng: kit.locale }), lng: kit.locale })}</span>
               <h2>
                 {act.icon} {c(`acts.${act.id}.n`)}
               </h2>
@@ -167,7 +159,7 @@ export default function Play({ session, base, unlockAll }: UnitPagesProps) {
             </button>
           </div>
           <PlayFxProvider key={round}>
-            <Content>{Game ? <Game {...props} /> : isQuizId(act.id) ? <Quiz quizId={act.id} {...props} /> : null}</Content>
+            <Content locale={kit.locale} dir={kit.dir}>{kit.renderActivity(act, props)}</Content>
           </PlayFxProvider>
           <div className="footer play-end">
             <button type="button" className="btn home" onClick={leave}>
@@ -176,7 +168,7 @@ export default function Play({ session, base, unlockAll }: UnitPagesProps) {
           </div>
         </>
       )}
-      {helpTopic && <HelpModal topic={helpTopic} onClose={() => setHelpTopic(null)} />}
+      {helpTopic && <KitHelp topic={helpTopic} onClose={() => setHelpTopic(null)} />}
       {dialogs.node}
     </>
   );

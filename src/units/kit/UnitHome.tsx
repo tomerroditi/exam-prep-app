@@ -1,14 +1,11 @@
 import { useNavigate, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useMyProgress } from "../../../app/session";
-import { Content, useDialogs } from "../../../components/ui";
-import { UNIT_ID } from "../../../content/nouns";
-import { c } from "../../../content/nouns/strings";
-import { BonusCards } from "../../../games/BonusCards";
-import { freeActivities, isBlocked, isUnlocked, passedCount, starString, starsFor, usedBefore } from "../../../domain/progress";
-import type { UnitPagesProps } from "../../types";
-import { ACTIVITIES, LEVEL_COUNT, NEED, PASS } from "../config";
-import { RULES } from "../rules";
+import { useMyProgress } from "../../app/session";
+import { Content, useDialogs } from "../../components/ui";
+import { BonusCards } from "../../games/BonusCards";
+import { freeActivities, isBlocked, isUnlocked, passedCount, starString, starsFor, usedBefore } from "../../domain/progress";
+import type { UnitPagesProps } from "../types";
+import { useKit } from "./context";
 
 /** The unit's first page: choose a level, then a task. */
 export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitPagesProps) {
@@ -16,7 +13,10 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
   const navigate = useNavigate();
   const dialogs = useDialogs();
   const [params, setParams] = useSearchParams();
-  const { progress: p, isPending } = useMyProgress(session, UNIT_ID, RULES);
+  const kit = useKit();
+  const { c, rules: RULES, activities: ACTIVITIES } = kit;
+  const { levelCount: LEVEL_COUNT, need: NEED, pass: PASS } = RULES;
+  const { progress: p, isPending } = useMyProgress(session, kit.id, RULES);
 
   const wanted = Number(params.get("level") ?? 0);
   const L = wanted >= 0 && wanted < LEVEL_COUNT && isUnlocked(p, wanted, RULES, unlockAll) ? wanted : 0;
@@ -28,9 +28,11 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
   return (
     <>
       <div className="top">
-        <Content>
+        <Content locale={kit.locale} dir={kit.dir}>
           <span className="tag">{c("unit.tag")}</span>
-          <h1>🎈 {c("unit.title")}</h1>
+          <h1>
+            {kit.icon} {c("unit.title")}
+          </h1>
           <div className="sub">{c("unit.subtitle")}</div>
         </Content>
       </div>
@@ -51,7 +53,13 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
                 {open ? "" : "🔒 "}
                 {levelName(level)}
               </b>
-              <small>{t(`levelDesc.${level}`)}</small>
+              {kit.levelDesc ? (
+                <small lang={kit.locale} dir={kit.dir}>
+                  {kit.levelDesc(level)}
+                </small>
+              ) : (
+                <small>{t(`levelDesc.${level}`)}</small>
+              )}
               <div className="stars" aria-hidden="true">
                 {starString(starsFor(p, level, RULES))}
               </div>
@@ -64,12 +72,12 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
         })}
       </div>
       <p className="sub" style={{ margin: "0 0 16px" }}>
-        {unlockAll ? t("home.unlockedByTeacher") : t("home.unlockRule", { need: NEED, pass: PASS })}
+        {unlockAll ? t("home.unlockedByTeacher") : t(kit.helpHtml ? "home.unlockRule" : "home.unlockRulePlain", { need: NEED, pass: PASS })}
       </p>
       {L > 0 && !unlockAll && freeActivities(p, L, RULES).length >= NEED && <div className="tip blue">{t("home.otherTasks")}</div>}
 
       <h2>{t("home.chooseTask", { level: levelName(L) })}</h2>
-      <Content className="acts">
+      <Content className="acts" locale={kit.locale} dir={kit.dir}>
         {ACTIVITIES.map((a) => {
           const best = p.best[L][a.id];
           const blocked = isBlocked(p, a.id, L, RULES, unlockAll);
@@ -84,7 +92,7 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
               style={{ ["--c" as string]: a.color, ["--bg" as string]: a.bg }}
               onClick={() => {
                 if (blocked) return dialogs.notify(t("home.usedToast", { used: levelName(used), level: levelName(L), free: freeActivities(p, L, RULES).length }));
-                void navigate(a.id === "learn" ? `${base}/learn` : `${base}/play/${a.id}/${L}`);
+                void navigate(a.id === "learn" ? `${base}/learn?level=${L}` : `${base}/play/${a.id}/${L}`);
               }}
             >
               <span className="ic" aria-hidden="true">

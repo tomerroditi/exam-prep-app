@@ -8,10 +8,12 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | Term | Meaning | In code |
 | --- | --- | --- |
 | **Subject** | A school subject (Hebrew). Groups units; a student sees a subject when at least one of its units is on for their class. Its name is UI chrome. | `SubjectDef`, `SUBJECTS` |
-| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. First unit: Hebrew nouns, grade 4. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
+| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far: Hebrew nouns and Hebrew connectives, both grade 4. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
 | **Unit registry** | The catalogue of subjects and units. Lives in code, because a unit is code. | `src/units/registry.ts` |
 | **Class unit** | A unit switched on for a class by its teacher. A new class starts with every unit of its grade on. | `ClassUnit`, `useClassUnits` |
-| **Activity** | One playable task inside a unit: a quiz type or a game. | `ActivityDef`, `ACTIVITIES` |
+| **Activity** | One playable task inside a unit: a quiz type or a game. | `ActivityDef`, `ACTIVITIES`, `KitActivity` |
+| **Unit kit** | The screens most units share, written once: unit home, play frame and result, quiz, report, class progress, bonus games. A unit hands the kit its content, activities and rules. | `UnitKit`, `KitPages`, `src/units/kit/` |
+| **Mixed round** | A round that takes the same number of questions from each of a unit's question kinds, never the same word or sentence twice. Used by bonus games and the surprise boxes. | `mixRound`, `UnitKit.mixedQuestions` |
 | **Game** | An activity with arcade mechanics (balloons, rabbits, baskets, memory, boxes). | `game: true` |
 | **Quiz** | An activity made of multiple-choice questions from a generator. | `Quiz`, `GENERATORS` |
 | **Level** | Difficulty within a unit: 0 easy, 1 medium, 2 hard. | `level` |
@@ -87,9 +89,12 @@ A child is compared only with themself, and nothing is stored to reward them (`d
 | **Content locale** | The language a unit's teaching content is written in. | `CONTENT_LOCALE` |
 | **Pool** | A list of words an activity draws from at a level. | `NounPool` |
 | **Distractor** | A wrong option or a non-noun word placed to test the child. | `NonNoun` |
-| **Passage** | A short text in which the child marks the nouns. | `PASSAGES` |
-| **Help** | The explanation for a topic, opened from any question. | `HelpModal`, `helpHtml` |
-| **Lesson** | The page that shows every explanation in the unit. | `units/nouns/pages/Learn.tsx` |
+| **Passage** | A short text the child works on: marking the nouns in it (nouns), or choosing the connective for each slot and answering questions about it (connectives). | `PASSAGES`, `Passage`, `READ` |
+| **Connective** | A word that links sentences or ideas (מילת קישור). Some are written attached to the next word and shown with "...". | `Word`, `joins`, `shown` |
+| **Group** | The kind of link a connective makes: time, cause, result, contrast, addition, explanation, example (קבוצה). It is the connectives unit's topic. | `Category`, `CATS`, `MAIN` |
+| **Dictionary** | The connectives unit's lesson: every group with its question, its words and an example. | `units/connectives/pages/Learn.tsx` |
+| **Help** | The explanation for a topic, opened from any question. A unit without explanations has no help buttons. | `KitHelp`, `UnitKit.helpHtml` |
+| **Lesson** | The page that teaches the unit before practice: every explanation (nouns), the dictionary (connectives). | `UnitKit.Learn`, `units/<unit>/pages/Learn.tsx` |
 | **Unit pages** | A unit's own screens (unit home, lesson, play, report), mounted under `/unit/<unit id>` and loaded on demand. | `UnitDef.Pages`, `units/<unit>/pages/` |
 
 ## Technical

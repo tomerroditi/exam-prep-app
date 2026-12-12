@@ -2,6 +2,7 @@ import { CTX, FILL, GEN_L, ISN, KIND, KIND_HEAD, KIND_OPTS, PL, PL_NOTE, WHY, ty
 import { c } from "../../content/nouns/strings";
 import { ROUND } from "./config";
 import type { Question } from "./types";
+import { mixRound } from "../kit/util";
 import { shuffle } from "./util";
 
 const genderName = (g: Gender) => c(g === "ז" ? "q.male" : "q.female");
@@ -140,10 +141,8 @@ export const GENERATORS = {
 
 export type QuizId = keyof typeof GENERATORS;
 
-/** A round that mixes the multiple-choice topics, without asking about the same word twice. */
-export function mixedQuestions(level: number, perTopic: number): Question[] {
-  const seen = new Set<string>();
-  const take = (list: Question[]) => list.filter((q) => !seen.has(q.key) && seen.add(q.key)).slice(0, perTopic);
-  return shuffle([...take(GENERATORS.isnoun(level)), ...take(GENERATORS.gender(level)), ...take(GENERATORS.plural(level)), ...take(GENERATORS.kind(level))]);
+/** A round of `count` questions that mixes the multiple-choice topics, without asking about the same word twice. */
+export function mixedQuestions(level: number, count: number): Question[] {
+  return mixRound([GENERATORS.isnoun(level), GENERATORS.gender(level), GENERATORS.plural(level), GENERATORS.kind(level)], count);
 }
 export const isQuizId = (id: string): id is QuizId => id in GENERATORS;

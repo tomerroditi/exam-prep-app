@@ -2,7 +2,6 @@ import { Link, Navigate, Route, Routes } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { useSession } from "./app/session";
-import { c } from "./content/nouns/strings";
 import { store, type Session } from "./data";
 import { locales, type Locale } from "./i18n";
 import AdminClass from "./routes/admin/AdminClass";
@@ -121,7 +120,7 @@ export default function App() {
         </Routes>
       )}
       <footer>
-        <p className="demo-note">{c("unit.credit")}</p>
+        <p className="demo-note">{t("credit")}</p>
         {store.mode === "local" && <p className="demo-note">{t("demo")}</p>}
         <LocaleSwitch />
         <nav className="footer">
