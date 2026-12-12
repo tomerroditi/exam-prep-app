@@ -16,8 +16,10 @@ Postgres + Auth with Row Level Security (`supabase/`). No server rendering. Medi
 - `npm run build` — typecheck, then build client assets and the Worker
 - `npm test` — unit tests (Vitest)
 - `npm run deploy:staging` / `npm run deploy:production` — check, test, build and deploy one environment
+  (CI does this on merges into `staging` and `main`; branches go into `staging`, see README "Deploying")
 - `npm run check:env` — fail if a credential could reach the repo
 - `npm run check:rls` — access-rule checks against the local database (`npx supabase start` first)
+- `npm run check:deprecations` — drops follow a released deprecation; nothing deprecated over 30 days
 
 ## Where things are
 

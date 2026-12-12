@@ -63,5 +63,6 @@ There is no Google sign-in and no rate limit in demo mode.
 - Anonymous sign-ins: on (students cannot sign in without it).
 - Google provider: on, with the OAuth client id and secret from Google Cloud. The app shows the
   Google button only when the provider is enabled.
-- Redirect URLs: every origin the app runs on (production, staging, `http://localhost:5173`).
+- Redirect URLs: every origin the app runs on (production, staging, `http://localhost:5173`, and on
+  staging the pull request previews, `https://*-exam-prep-app-staging.<subdomain>.workers.dev/**`).
 - Confirm email: on once a real mail sender (custom SMTP) is configured.

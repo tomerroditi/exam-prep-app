@@ -150,11 +150,17 @@ legal review.
 *Changed since the design doc:* the doc planned no separate staging project. There are now two
 Supabase projects, production and staging, both in Frankfurt, and one Worker for each.
 
-- A pull request is checked in CI: build, tests, and a throwaway database that gets every
-  migration from scratch and then the access-rule checks. `main` requires both to pass.
-- A merge to `main` applies new migrations to staging and deploys the staging site. Staging's
-  schema therefore always equals `main`. This is running: nobody deploys staging by hand.
-- Production is migrated and deployed by hand for now (issue #1).
+- Feature branches go into `staging`, the default branch. A pull request is checked in CI:
+  build, tests, and a throwaway database that gets every migration from scratch and then the
+  access-rule checks. It also gets a preview URL: the staging database, or demo mode when the
+  branch adds a migration, so branch migrations never run on the shared database. That is how
+  UI changes are tried on a phone before they merge.
+- A merge into `staging` applies new migrations to staging and deploys the staging site.
+- A release is a pull request from `staging` into `main`. Merging it deploys production after
+  one approval, and only with migrations the staging deploy already ran. The schema is saved
+  as a workflow artifact first; data backups are Supabase's, which is one more reason for the
+  Pro plan before real users.
+- Removals take three releases (add, stop using and mark deprecated, drop), enforced by CI.
 - Staging never holds real children's data and is never filled from production.
 
 ## Payments, later

@@ -120,32 +120,78 @@ Worker secrets and GitHub Actions secrets, never in a file.
 
 ## Deploying
 
-A change goes: branch → pull request → CI → merge to `main` → staging → production.
+A change goes: feature branch → pull request into `staging` → preview → staging → release pull
+request into `main` → production. `staging` is the default branch.
 
-- **Pull request.** CI builds and tests the client, and starts a throwaway database: every
-  migration from scratch, then `supabase/tests/rls.sql`. It also fails if a migration that is
-  already on the base branch was edited. `main` is protected: both checks must pass.
-- **Merge to `main`.** The `Staging` workflow applies new migrations to the staging database and
-  deploys the staging Worker. This is the only way anything reaches staging, so staging's schema
-  always equals `main`. Do not apply a migration to staging by hand, and do not point a branch's
-  schema change at it: other branches' previews share that database.
-- **Production** is still by hand: apply the migration, then `npm run deploy:production`
-  (issue #1).
-- **Migrations must not break the code that is already running.** Add first; remove in a later
-  change, once nothing deployed reads the old thing.
+| Branch | Deploys | Database | When |
+| --- | --- | --- | --- |
+| feature branch | a preview URL, posted on its pull request | staging, or none (demo mode) | every push |
+| `staging` | the staging site | staging | every merge |
+| `main` | the production site | production | every merge, after approval |
 
-The `Staging` workflow needs the `staging` GitHub environment (Settings → Environments):
+- **Pull request into `staging`.** CI builds and tests the client, and starts a throwaway
+  database: every migration from scratch, then `supabase/tests/rls.sql`. It fails if a
+  migration already on `staging` was changed, if a new migration does not sort after the newest
+  one there, and on the deprecation rules below. `staging` is protected: the checks must pass
+  and the branch must be up to date with `staging` before it merges.
+- **Preview.** The `Preview` workflow builds the pull request merged into `staging` and uploads
+  it as a version of the staging Worker at `https://pr-<number>-exam-prep-app-staging.<subdomain>.workers.dev`,
+  then posts the link on the pull request. It uses the staging database, unless the branch adds
+  a migration: then the preview is in demo mode (no database), because a branch's migrations
+  never run on the shared staging database.
+- **Merge into `staging`.** The `Staging` workflow applies new migrations to the staging
+  database and deploys the staging site. This is the only way anything reaches staging. Do not
+  apply a migration to staging by hand.
+- **Release: a pull request from `staging` into `main`**, merged with a merge commit, never
+  squashed (squashing gives `main` commits `staging` does not have). CI fails any other pull
+  request into `main`. Hotfixes go through `staging` too.
+- **Merge into `main`.** The `Production` workflow waits for a required reviewer of the
+  `production` environment to approve, checks that the last successful `Staging` run already had
+  every migration, saves the production schema as a workflow artifact, applies the migrations
+  and deploys production. Data backups are Supabase's (daily on the Pro plan), never a GitHub
+  artifact: children's data does not leave the EU.
+- **Migrations must not break the code that is already running.** The code that is live while a
+  migration runs is the previous release, so migrations only add. Removing goes in three
+  releases, below.
+
+### Removing a table, column or function
+
+1. **Expand**: add the new thing. The code keeps using the old one, or writes both.
+2. **Stop using**: the code no longer reads or writes the old thing, and a migration marks it:
+   `comment on column students.nickname is 'deprecated 2026-12-12: replaced by display_name';`
+3. **Contract**, in a later release: a migration drops it.
+
+`scripts/check-deprecations.mjs` enforces it on every pull request: a migration may drop
+something only if a migration already on `main` (that is, in production) marked it deprecated,
+and nothing stays deprecated longer than 30 days without a drop. It cannot find a column the code
+stopped using without marking it: marking it is part of the change that stops using it. Dropping
+data still needs the owner's yes (`.claude/rules/architecture.md`).
+
+### GitHub settings this depends on
+
+- Branches: `staging` is the default branch. `staging` and `main` are protected: pull request
+  required, the CI checks required, "Require branches to be up to date before merging" on.
+- Environments (Settings → Environments): `staging` and `production`, each with the values
+  below from its own projects. `production` has you as a **required reviewer**.
 
 | Kind | Name | Where it comes from |
 | --- | --- | --- |
-| Variable | `SUPABASE_PROJECT_REF`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | public values of the staging project |
+| Variable | `SUPABASE_PROJECT_REF`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | public values of the environment's project |
+| Variable | `VITE_TURNSTILE_SITE_KEY` (optional) | the Turnstile widget's site key |
+| Variable | `VITE_CONTACT_EMAIL` (optional, production) | the address shown on /privacy and /terms |
+| Variable | `WORKERS_DEV_SUBDOMAIN` (optional, staging) | Cloudflare → Workers → workers.dev subdomain; only if a preview cannot find its URL |
 | Secret | `SUPABASE_ACCESS_TOKEN` | Supabase → Account → Access Tokens |
-| Secret | `SUPABASE_DB_PASSWORD` | Supabase → staging project → Database settings |
+| Secret | `SUPABASE_DB_PASSWORD` | Supabase → the environment's project → Database settings |
 | Secret | `CLOUDFLARE_API_TOKEN` | Cloudflare → API Tokens, "Edit Cloudflare Workers" template |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → Workers → Account ID |
 
+For previews, the staging Supabase project's Redirect URLs also list
+`https://*-exam-prep-app-staging.<subdomain>.workers.dev/**`, and if staging uses Turnstile, the
+widget's hostnames include `<subdomain>.workers.dev`.
+
 To run the database checks yourself (needs Docker and `psql`): `npx supabase start`, then
-`npm run check:rls`.
+`npm run check:rls` and `npm run check:deprecations`. A preview by hand:
+`node scripts/deploy.mjs preview <alias> [--demo]`.
 
 ## Connecting Supabase
 
