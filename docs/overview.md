@@ -51,6 +51,7 @@ for data and identity.
 | Live updates | Supabase Realtime | Teacher dashboards during a live session |
 | Caching | TanStack Query, plus the Cloudflare Cache API | Perceived speed and keeping load off the database |
 | Interface languages | i18next, Hebrew and English | Right-to-left and left-to-right from the start |
+| Bot protection | Cloudflare Turnstile on the sign-in forms | Slowing automated sign-ups and code guessing |
 
 Not built yet: R2 media, Realtime, the nightly summary job, server-side API routes.
 
@@ -133,8 +134,10 @@ connection stalls.
 ## Children's data
 
 The users are minors, so COPPA and GDPR-K are in scope. The app collects the minimum: a display
-name, a class and a personal code. No third-party requests from pages a child sees, no child's
-name or score in a URL or a log, and nothing per-user left on a shared device after sign-out.
+name, a class and a personal code. No child's name or score in a URL or a log, and nothing
+per-user left on a shared device after sign-out. Pages a child sees make no third-party requests,
+with one exception: the Cloudflare Turnstile captcha on the sign-in screen. Cloudflare already
+serves the site, so it adds no new party, and it is given no name, code or id.
 Details: `.claude/rules/children-and-privacy.md`.
 
 ## Environments and delivery
@@ -145,7 +148,8 @@ Supabase projects, production and staging, both in Frankfurt, and one Worker for
 - A pull request is checked in CI: build, tests, and a throwaway database that gets every
   migration from scratch and then the access-rule checks. `main` requires both to pass.
 - A merge to `main` applies new migrations to staging and deploys the staging site. Staging's
-  schema therefore always equals `main`.
+  schema therefore always equals `main`. This step runs only once its four secrets are in the
+  `staging` GitHub environment (see the README, "Deploying"); until then staging is deployed by hand.
 - Production is migrated and deployed by hand for now (issue #1).
 - Staging never holds real children's data and is never filled from production.
 
@@ -168,6 +172,7 @@ matters when selling from Israel into Europe. Stripe costs less if tax is handle
 | Error tracking | Sentry, or GlitchTip self-hosted | Free tier | Not set up |
 | Analytics | Cloudflare Web Analytics (cookieless) | Free | Not set up |
 | CI | GitHub Actions | Free at this scale | Running |
+| Captcha | Cloudflare Turnstile | Free | Built; on only where a site key is set and captcha is enabled in Supabase |
 
 - **Email is the one that gets forgotten.** Supabase's built-in auth email is rate-limited and
   carries Supabase branding. A real mail sender is needed before the first real user; until then
@@ -201,7 +206,10 @@ matters when selling from Israel into Europe. Stripe costs less if tax is handle
   (issue #9).
 - [ ] **Israeli Ministry of Education requirements.** If local hosting or specific data handling
   is mandated, it overrides the region decision.
-- [ ] **Google sign-in for teachers** is built but not switched on or tested (issue #5).
+- [ ] **Google sign-in for teachers** is switched on in both Supabase projects. A full
+  sign-in on the production site is still to be confirmed (issue #5).
+- [ ] **Captcha order of operations.** Captcha enabled in Supabase without the site key in the
+  deployed site makes every code and email sign-in fail. Deploy the key first, then enable it.
 
 ## Costs
 
