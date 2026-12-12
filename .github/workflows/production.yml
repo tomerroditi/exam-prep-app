@@ -83,7 +83,10 @@ jobs:
       # is outside the EU; data backups come from Supabase itself (daily on the Pro plan, which
       # docs/overview.md requires before the first real users).
       - name: Back up the schema before migrating
-        run: npx supabase db dump --remote --yes -f backup/schema.sql
+        # The dump does not create the folder for its output file.
+        run: |
+          mkdir -p backup
+          npx supabase db dump --remote --yes -f backup/schema.sql
       - uses: actions/upload-artifact@v4
         with:
           name: production-schema-before-${{ github.sha }}
