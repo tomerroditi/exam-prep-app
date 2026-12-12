@@ -19,6 +19,8 @@ with Omer), T3 (pending); anonymous sessions S1..S4; parent P1 linked to Dana.
 - [x] The teacher switches a unit on for their own class and sets that unit's `unlock_all`.
 - [x] The teacher switches sound off for their own class, and the student reads that setting.
 - [x] The student reads the units of their own class.
+- [x] The teacher switches a bonus game on for their own class, and the student reads the bonus
+      games of their own class.
 - [x] A linked parent reads the child's row and attempts.
 - [x] An admin adds schools, sees every adult profile and class, approves, rejects, grants admin.
 - [x] An admin lists every class with its student count, and the names of the students in a class.
@@ -47,6 +49,10 @@ with Omer), T3 (pending); anonymous sessions S1..S4; parent P1 linked to Dana.
 - [x] A teacher reads, adds, changes or removes a class unit of another teacher's class.
 - [x] A pending or rejected teacher, a session without a code, or a signed-out visitor reads class
       units. A student sees only their own class's units and cannot add, change or remove one.
+- [x] A teacher switches the same bonus game on twice, uses a malformed game id, or changes a row.
+- [x] A teacher reads, adds or removes a bonus game of another teacher's class. A pending or
+      rejected teacher, an admin, a session without a code, or a signed-out visitor reads bonus
+      games. A student sees only their own class's bonus games and cannot add or remove one.
 - [x] A parent links themself to a child, creates a class or requests a school.
 - [x] Anyone signed in writes `units` or `entitlements`.
 - [x] Any table in `public` has RLS off.

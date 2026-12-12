@@ -35,7 +35,7 @@ The app has two surfaces, and each is a set of pages with its own navigation.
 | Surface | Pages |
 | --- | --- |
 | Student | Student home (my subjects and units) → a unit's own pages under `/unit/<unit id>`: unit home (levels and activities), lesson, play, report |
-| Teacher | My classes → a class page with three tabs: Students (names, codes, slips), Progress (one unit at a time), Units (what the class sees) |
+| Teacher | My classes → a class page with four tabs: Students (names, codes, slips), Progress (one unit at a time), Units (what the class sees, with a preview of each) and Bonus games (which extra games the class gets) |
 | Admin | The control panel, for teachers who are admins: Teachers (a teacher → their classes → student names) and Schools |
 
 A page address carries a unit, activity, class or teacher id. It never carries anything about a
@@ -72,11 +72,12 @@ Decided on 12 December 2026, in this order. Each step is one pull request.
    the logo, named כוכבי: student pages only, five moods (idle, happy, cheering, thinking,
    encouraging), short speech bubbles. All of it is CSS animation that still works with reduced
    motion and on old Android phones.
-3. **Bonus games and teacher preview.** Three game shells that work in every unit by asking the
-   unit's own questions: rocket, tower and treasure. Off by default, switched on per class and
-   game on the class's Units page; saved and tallied like any activity, but they do not open
-   levels (`docs/adr/0004`). A "Try it" button lets a teacher play any activity in preview, where
-   nothing is saved.
+3. **Bonus games and teacher preview.** Built. Three game shells that work in every unit by
+   asking the unit's own questions: rocket, tower and treasure. Off by default, switched on per
+   class and game on the class's Bonus games tab; saved and tallied like any activity, but they
+   do not open levels (`docs/adr/0004`). A teacher can open any unit in preview, from the Units
+   tab or from a game's "Try it" button: every level and every bonus game is open, and nothing
+   is saved.
 4. **Connectives** (מילות קישור). Three levels, five scored activities.
 5. **Persons, tenses and the imperative** (גופים, זמנים וציווי). Three levels, six scored activities.
 6. **Referents** (מאזכרים). No levels; three scored parts, eight games, and free-writing tasks

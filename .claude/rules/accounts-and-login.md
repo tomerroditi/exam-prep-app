@@ -15,7 +15,8 @@ Three kinds of people, three ways in. Do not blur them.
 3. An admin **approves** (or rejects) the teacher on the admin screen.
 4. The approved teacher adds a **class**: a grade (1–12) and a class number, unique in the school.
    The class starts with every **unit** of its grade switched on; the teacher switches units on
-   and off on the class's Units page, and a student sees only the units that are on.
+   and off on the class's Units page, and a student sees only the units that are on. **Bonus
+   games** start off; the teacher switches each one on for the class on the Bonus games page.
 5. The teacher adds **students** by name. Each gets a 6-character **personal code**. The teacher
    prints the slips and hands them out.
 6. A student opens the site, picks school, grade and class, and types the code. It works on any
@@ -55,7 +56,7 @@ Three kinds of people, three ways in. Do not blur them.
   the class's teacher, and the `students` policy gives an admin no rows (`docs/adr/0002`).
 - Screens route on the session: no session → `Welcome`; teacher not approved or without a school
   → `TeacherOnboarding`; approved teacher → `/teacher` (classes, then a class page with Students,
-  Progress and Units); `isAdmin` adds the control panel at `/admin`; student → the student home,
+  Progress, Units and Bonus games, and a preview of any unit where nothing is saved); `isAdmin` adds the control panel at `/admin`; student → the student home,
   then `/unit/<unit id>` for a unit that is on for their class.
 
 ## Demo mode differences

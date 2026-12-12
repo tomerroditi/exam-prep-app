@@ -193,6 +193,20 @@ export function createSupabaseStore(sb: SupabaseClient, config: { url: string; a
       if (error) fail(error);
     },
 
+    async listClassBonusGames(classId) {
+      const { data, error } = await sb.from("class_bonus_games").select("game_id").eq("class_id", classId);
+      if (error) fail(error);
+      return (data ?? []).map((r) => r.game_id as string);
+    },
+
+    async setClassBonusGame(classId, gameId, on) {
+      const { error } = on
+        ? await sb.from("class_bonus_games").insert({ class_id: classId, game_id: gameId })
+        : await sb.from("class_bonus_games").delete().eq("class_id", classId).eq("game_id", gameId);
+      // 23505: the game is already on, which is what was asked for.
+      if (error && error.code !== "23505") fail(error);
+    },
+
     async setClassSound(classId, soundOn) {
       const { error } = await sb.from("classes").update({ sound_on: soundOn }).eq("id", classId);
       if (error) fail(error);

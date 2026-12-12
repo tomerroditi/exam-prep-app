@@ -4,30 +4,8 @@ import { classLabel } from "../../app/labels";
 import { useSignOut } from "../../app/session";
 import { useDialogs } from "../../components/ui";
 import type { Session } from "../../data";
-import { RewardsProvider, useRewards } from "../../rewards/RewardsProvider";
-
-/** The child's own mute button. It is not shown when the teacher has switched sound off for the class. */
-function MuteButton() {
-  const { t } = useTranslation();
-  const { allowed, muted, toggleMute, cue } = useRewards();
-  if (!allowed) return null;
-  return (
-    <button
-      type="button"
-      className="btn small icon"
-      aria-pressed={!muted}
-      aria-label={t(muted ? "nav.soundOff" : "nav.soundOn")}
-      title={t(muted ? "nav.soundOff" : "nav.soundOn")}
-      onClick={() => {
-        toggleMute();
-        // Turning sound on answers with a sound, so the child hears that it worked.
-        if (muted) cue("tap");
-      }}
-    >
-      <span aria-hidden="true">{muted ? "🔇" : "🔊"}</span>
-    </button>
-  );
-}
+import { MuteButton } from "../../rewards/MuteButton";
+import { RewardsProvider } from "../../rewards/RewardsProvider";
 
 /** The frame around every student page: the way home, the album, sound, who is signed in, and the way out. */
 export default function StudentLayout({ session }: { session: Session }) {

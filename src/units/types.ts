@@ -18,6 +18,8 @@ export interface UnitPagesProps {
   base: string;
   /** Teacher override for this class and unit: every level is open. */
   unlockAll: boolean;
+  /** The ids of the bonus games that are on for the class (`src/games/registry.ts`). */
+  bonusGames: string[];
 }
 
 export interface UnitClassProgressProps {

@@ -246,7 +246,78 @@
     "unitOn": "On for this class",
     "forGrade": "Grade {{grade}}",
     "sound": "🔊 Sound for students",
-    "soundHint": "When off: students in this class hear no sounds, get no vibration, and have no button to turn them on."
+    "soundHint": "When off: students in this class hear no sounds, get no vibration, and have no button to turn them on.",
+    "games": "Bonus games",
+    "gamesIntro": "Bonus games work in every unit, with the unit's own questions. They are off until you switch them on for the class. A bonus game is saved in the students' progress and earns stickers, but it does not count toward opening the next level.",
+    "gameOn": "On for this class",
+    "tryIt": "▶ Try the game",
+    "tryWith": "Try with the questions of",
+    "previewUnit": "👁 Preview"
+  },
+  "bonus": {
+    "title": "🎁 Bonus games",
+    "intro": "Extra games with this unit's questions. For fun and extra practice: they do not count toward opening the next level.",
+    "badge": "Bonus game",
+    "games": {
+      "rocket": {
+        "name": "Fly to the moon",
+        "desc": "Every right answer sends the rocket higher",
+        "teacher": "Students answer the unit's questions, and every right answer brings the rocket closer to the moon.",
+        "won": "You landed on the moon! 🌕",
+        "almost": "The rocket almost made it. Another flight?"
+      },
+      "tower": {
+        "name": "Build a tower",
+        "desc": "Every right answer adds a floor",
+        "teacher": "Every right answer adds a floor. When the tower reaches the goal line, a flag goes up.",
+        "won": "The tower reached the flag! 🚩",
+        "almost": "The tower is almost at the flag. Build again?"
+      },
+      "treasure": {
+        "name": "Treasure island",
+        "desc": "Choose where to dig and find treasure",
+        "teacher": "Students choose where to dig on the map. A right answer finds treasure, a wrong one finds a shell.",
+        "won": "What a treasure you found! 💎",
+        "almost": "There is more treasure on the island. Dig again?"
+      }
+    },
+    "rocket": {
+      "toGo_one": "One more right answer to the moon 🌕",
+      "toGo_other": "{{count}} more right answers to the moon 🌕",
+      "landed": "We landed on the moon! 🌕 Every extra right answer is a star",
+      "stars_one": "We landed on the moon! 🌕 And collected one star ⭐",
+      "stars_other": "We landed on the moon! 🌕 And collected {{count}} stars ⭐"
+    },
+    "tower": {
+      "toGo_one": "One more floor to the flag 🚩",
+      "toGo_other": "{{count}} more floors to the flag 🚩",
+      "flagged_one": "The flag is up! 🚩 The tower has one floor",
+      "flagged_other": "The flag is up! 🚩 The tower has {{count}} floors"
+    },
+    "treasure": {
+      "spot": "Spot {{n}}: dig here",
+      "digging": "Digging at spot {{n}}",
+      "spotFound": "Spot {{n}}: treasure found",
+      "spotEmpty": "Spot {{n}}: only a shell",
+      "found_one": "One treasure found",
+      "found_other": "{{count}} treasures found",
+      "pickFirst": "Where to dig? Choose an ✕ on the map",
+      "pickNext": "Where to dig now? Choose an ✕ on the map",
+      "left_one": "One spot left to dig",
+      "left_other": "{{count}} spots left to dig"
+    },
+    "result": {
+      "outOf": "{{correct}} right answers out of {{total}}",
+      "saved": "✓ The result is saved, and your teacher can see it",
+      "saveFailed": "The result was not saved. Check the internet connection.",
+      "again": "🔁 Play again"
+    }
+  },
+  "preview": {
+    "title": "👁 Preview",
+    "body": "This is how class {{cls}} sees the unit. Every level and every bonus game is open, and nothing is saved.",
+    "back": "↩ Back to the class",
+    "notSaved": "Preview: the result is not saved."
   },
   "pwa": {
     "updateAvailable": "A new version is available.",

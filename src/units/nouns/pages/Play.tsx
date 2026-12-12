@@ -1,7 +1,7 @@
 import { useState, type ComponentType } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useMyProgress, useRecordAttempt } from "../../../app/session";
+import { useMyProgress, usePreview, useRecordAttempt } from "../../../app/session";
 import { Content, HelpModal, Html, useDialogs } from "../../../components/ui";
 import { UNIT_ID, type Topic } from "../../../content/nouns";
 import { c } from "../../../content/nouns/strings";
@@ -40,6 +40,7 @@ interface Finished {
 function ResultScreen({ act, level, base, done, saveState, onAgain, onHelp }: { act: ActivityDef; level: number; base: string; done: Finished; saveState: "saving" | "saved" | "failed"; onAgain: () => void; onHelp: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const preview = usePreview();
   const { score, result } = done;
   const passed = score >= PASS;
   const unit = c(act.id === "memory" ? "finish.unitPairs" : act.id === "mole" ? "finish.unitRabbits" : "finish.unitCorrect");
@@ -71,7 +72,7 @@ function ResultScreen({ act, level, base, done, saveState, onAgain, onHelp }: { 
       {done.allDone && <Html className="tip green" html={c("finish.allDone")} />}
       {done.openedNext && <Html className="tip" html={c("finish.opened", { level: nextLevelName })} />}
       <div className="sub" style={{ textAlign: "center", marginBlockStart: 6 }} role="status">
-        {saveState === "saved" ? c("finish.saved") : saveState === "failed" ? c("finish.saveFailed") : ""}
+        {preview ? t("preview.notSaved") : saveState === "saved" ? c("finish.saved") : saveState === "failed" ? c("finish.saveFailed") : ""}
       </div>
       <div className="footer" style={{ marginBlockStart: 14 }}>
         <button type="button" className="btn primary" onClick={onAgain}>
