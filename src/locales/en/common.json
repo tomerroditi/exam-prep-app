@@ -92,8 +92,7 @@
     "retryNote": "Try again to reach {{pass}}%",
     "usedNote": "✓ Done at {{level}} level – pick another task",
     "lockedToast": "This level is still locked. Pass {{need}} tasks at the previous level first.",
-    "usedToast": "You already passed this task at {{used}} level. At {{level}} level pick another one – {{free}} more tasks are waiting! 🙂",
-    "report": "📊 My report"
+    "usedToast": "You already passed this task at {{used}} level. At {{level}} level pick another one – {{free}} more tasks are waiting! 🙂"
   },
   "studentHome": {
     "subjects": "My subjects",
@@ -195,13 +194,6 @@
   "play": {
     "leaveConfirm": "Go back to the tasks? Your progress in this round will not be saved.",
     "notFound": "Task not found."
-  },
-  "report": {
-    "title": "My progress report",
-    "teacherSees": "Your progress is saved and reaches your teacher automatically. You can also share this report with your parents.",
-    "share": "💬 Share report",
-    "copy": "📋 Copy report",
-    "copied": "Report copied."
   },
   "teacher": {
     "title": "My classes",

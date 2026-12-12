@@ -147,11 +147,6 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
       </section>
       ))}
       <BonusCards bonusGames={bonusGames} base={base} level={L} progress={p} />
-      <div className="footer" style={{ marginBlockStart: 20 }}>
-        <button type="button" className="btn primary" onClick={() => void navigate(`${base}/report`)}>
-          {t("home.report")}
-        </button>
-      </div>
       {dialogs.node}
     </>
   );

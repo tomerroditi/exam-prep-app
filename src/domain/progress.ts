@@ -1,5 +1,5 @@
 // Pure progress rules. Everything is derived from the append-only attempts list, so the same
-// functions serve the student's home screen, their report and the teacher dashboard.
+// functions serve the student's home screen and the teacher dashboard.
 import type { Attempt, TopicTally } from "../data/types";
 
 export interface ProgressRules {

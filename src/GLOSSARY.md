@@ -12,7 +12,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Unit registry** | The catalogue of subjects and units. Lives in code, because a unit is code. | `src/units/registry.ts` |
 | **Class unit** | A unit switched on for a class by its teacher. A new class starts with every unit of its grade on. | `ClassUnit`, `useClassUnits` |
 | **Activity** | One playable task inside a unit: a quiz type or a game. | `ActivityDef`, `ACTIVITIES`, `KitActivity` |
-| **Unit kit** | The screens most units share, written once: unit home, play frame and result, quiz, report, class progress, bonus games. A unit hands the kit its content, activities and rules. | `UnitKit`, `KitPages`, `src/units/kit/` |
+| **Unit kit** | The screens most units share, written once: unit home, play frame and result, quiz, class progress, bonus games. A unit hands the kit its content, activities and rules. | `UnitKit`, `KitPages`, `src/units/kit/` |
 | **Mixed round** | A round that takes the same number of questions from each of a unit's question kinds, never the same word or sentence twice. Used by bonus games and the surprise boxes. | `mixRound`, `UnitKit.mixedQuestions` |
 | **Game** | An activity with arcade mechanics (balloons, rabbits, baskets, memory, boxes). | `game: true` |
 | **Quiz** | An activity made of multiple-choice questions from a generator. | `Quiz`, `GENERATORS` |
@@ -29,7 +29,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Stars** | 1, 2 or 3 for 3, 6 or 9 activities passed on a level. | `starsFor` |
 | **Weak / strong topic** | Under 60% / at least 80% correct, with at least 3 answers. | `weakTopics`, `strongTopics` |
 | **Progress** | Everything derived from a student's attempts. Never stored. | `Progress`, `buildProgress` |
-| **Report** | Plain-text progress summary for sharing with a parent. | `reportText` |
+| **Report** | One student's progress in a unit as plain text: what the teacher reads under Details on the Progress tab. A student has no report page: the teacher sees progress directly. | `reportText` |
 | **Recommendation** | The suggested next step computed from progress. | `recommend` |
 
 ## People and classes
@@ -105,7 +105,7 @@ A child is compared only with themself, and nothing is stored to reward them (`d
 | **Dictionary** | The connectives unit's lesson: every group with its question, its words and an example. | `units/connectives/pages/Learn.tsx` |
 | **Help** | The explanation for a topic, opened from any question. A unit without explanations has no help buttons. | `KitHelp`, `UnitKit.helpHtml` |
 | **Lesson** | The page that teaches the unit before practice: every explanation (nouns, persons), the dictionary (connectives). | `UnitKit.Learn`, `units/<unit>/pages/Learn.tsx` |
-| **Unit pages** | A unit's own screens (unit home, lesson, play, report), mounted under `/unit/<unit id>` and loaded on demand. | `UnitDef.Pages`, `units/<unit>/pages/` |
+| **Unit pages** | A unit's own screens (unit home, lesson, play), mounted under `/unit/<unit id>` and loaded on demand. | `UnitDef.Pages`, `units/<unit>/pages/` |
 
 ## Technical
 

@@ -8,7 +8,7 @@ description: Add a new practice activity or game to a unit. Use when asked to ad
 An activity is one playable task inside a unit (a quiz round, a game). All paths below are for the
 nouns unit; substitute the unit folder.
 
-The screens around an activity (unit home, play frame, result, report, class progress, bonus
+The screens around an activity (unit home, play frame, result, class progress, bonus
 games) are the unit kit in `src/units/kit/`, shared by every unit. A unit describes itself to the
 kit in `src/units/<unit>/kit.tsx` (`UnitKit`). Change the kit only for something every unit
 should get; what is special about one unit stays in that unit.

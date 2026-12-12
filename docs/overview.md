@@ -34,7 +34,7 @@ The app has two surfaces, and each is a set of pages with its own navigation.
 
 | Surface | Pages |
 | --- | --- |
-| Student | Student home (my subjects and units) → a unit's own pages under `/unit/<unit id>`: unit home (levels and activities), lesson, play, report |
+| Student | Student home (my subjects and units) → a unit's own pages under `/unit/<unit id>`: unit home (levels and activities), lesson, play |
 | Teacher | My classes → a class page with four tabs: Students (names, codes, slips), Progress (one unit at a time), Units (what the class sees, with a preview of each) and Bonus games (which extra games the class gets) |
 | Admin | The control panel, for teachers who are admins: Teachers (a teacher → their classes → student names) and Schools |
 
@@ -59,7 +59,7 @@ child.
   activities are passed, and finishing it means passing the activities its rules count. Scored
   activities the rules do not count are extra games: saved and shown to the teacher, under
   their own heading.
-- The screens most units share (unit home, play and result, report, class progress, bonus games)
+- The screens most units share (unit home, play and result, class progress, bonus games)
   are written once, in the unit kit (`src/units/kit/`). A unit brings its content, its
   activities and its rules: the pass mark, how many activities open a level, and the star steps.
 

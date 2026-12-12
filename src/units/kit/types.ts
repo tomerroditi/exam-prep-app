@@ -1,4 +1,4 @@
-// The unit kit: the screens most units share (level picker, play frame, result, report, class
+// The unit kit: the screens most units share (level picker, play frame, result, class
 // progress, bonus games), written once. A unit hands the kit its content, its activities and
 // its rules as a `UnitKit`; whatever is special about the unit stays in the unit.
 import type { ComponentType, ReactNode } from "react";

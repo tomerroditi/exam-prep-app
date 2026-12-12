@@ -15,7 +15,8 @@ The users are minors. COPPA and GDPR-K are in scope, and schools may add data-re
 - Video embeds use `youtube-nocookie.com`, never `youtube.com`. Cloudflare Stream is the fallback
   where schools block YouTube. Raw video files in R2 are not a substitute.
 - Never put a child's name, code, scores or ids in a URL, a log line, an error report or an analytics
-  event. Share reports through the Web Share API or the clipboard, not through a link.
+  event. A child's progress is not shared from the child's device: the teacher sees it on the
+  class page.
 - A shared classroom device is the normal case: nothing per-user survives sign-out on the device,
   and signing out removes the link between the device's session and the student.
 - `<Html>` renders trusted repo content only. Never pass it user input or database text without
