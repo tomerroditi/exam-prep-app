@@ -15,17 +15,21 @@ Schema, Row Level Security policies and their tests. These come before any UI th
 ## Working with it
 
 Screens and text can be developed against the staging project without Docker. A schema change
-is developed on a local database, because staging's schema must always equal `main`:
+is developed on a local database, because staging's schema must always equal the `staging` branch:
 
 ```
 npx supabase migration new <name>
 npx supabase start              # local database in Docker, applies every migration
 npx supabase db reset           # re-apply after editing your new migration
 npm run check:rls               # the access-rule checks (needs psql)
+npm run check:deprecations      # removals follow a released deprecation (needs psql)
 ```
 
-CI does the same on every pull request. When the pull request merges, the `Staging` workflow
-runs `supabase db push` against the staging project. Nobody runs it by hand.
+CI does the same on every pull request; the branch's preview runs in demo mode, because its
+migrations never run on staging before it merges. When the pull request merges into `staging`,
+the `Staging` workflow runs `supabase db push` against the staging project, and the release into
+`main` does the same for production. Nobody runs it by hand. Removing something takes three
+releases: see "Removing a table, column or function" in the top-level README.
 
 ## Decided early, expensive to reverse
 
@@ -59,7 +63,8 @@ Authentication → Attack Protection (bot and abuse protection):
 Authentication → URL Configuration:
 
 - **Site URL** and **Redirect URLs**: every origin the app runs on for this project
-  (the deployed site, and `http://localhost:5173` on staging).
+  (the deployed site, and on staging also `http://localhost:5173` and the preview URLs,
+  `https://*-exam-prep-app-staging.<subdomain>.workers.dev/**`).
 
 Before real users: custom SMTP, the Turnstile captcha above, and point-in-time recovery.
 

@@ -5,6 +5,23 @@ on:
   workflow_call:
 
 jobs:
+  # Changes reach production only through staging: feature branches go into `staging`, and the
+  # only pull request into `main` is the release one, from `staging`.
+  branch:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: The pull request targets the right branch
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          if [ "$BASE" = "main" ] && [ "$HEAD" != "staging" ]; then
+            echo "::error::Pull requests go into 'staging'. Only the release pull request (staging → main) goes into 'main'. Change the base branch of this pull request to 'staging'."
+            exit 1
+          fi
+          echo "Base '$BASE', head '$HEAD': fine."
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -19,14 +36,14 @@ jobs:
       - run: npm run build
 
   # A throwaway database per run: every migration from scratch, then the access-rule checks.
-  # This is where a schema change is proven. Staging only ever gets what is merged to main.
+  # This is where a schema change is proven. Staging only ever gets what is merged to `staging`.
   database:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Applied migrations are not edited
+      - name: Migrations already on the base branch are unchanged, and new ones sort last
         if: github.event_name == 'pull_request'
         run: node scripts/check-migrations.mjs "origin/${{ github.base_ref }}"
       - uses: actions/setup-node@v4
@@ -40,3 +57,7 @@ jobs:
         run: npx supabase start -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,mailpit,kong,postgrest,postgres-meta,supavisor
       - name: Access-rule checks
         run: npm run check:rls
+      # On pull requests only: a deploy is never blocked by a deadline that passed after its review.
+      - name: Drops follow a released deprecation, and nothing stays deprecated too long
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-deprecations.mjs "origin/${{ github.base_ref }}"
