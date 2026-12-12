@@ -140,6 +140,11 @@ with one exception: the Cloudflare Turnstile captcha on the sign-in screen. Clou
 serves the site, so it adds no new party, and it is given no name, code or id.
 Details: `.claude/rules/children-and-privacy.md`.
 
+A privacy policy (`/privacy`) and terms of use (`/terms`) exist in Hebrew and English, open to
+everyone and linked from the footer of every screen. Google's sign-in consent screen links to
+them. The text describes what the app actually stores, and it is a draft: it has not had a
+legal review.
+
 ## Environments and delivery
 
 *Changed since the design doc:* the doc planned no separate staging project. There are now two
@@ -148,8 +153,7 @@ Supabase projects, production and staging, both in Frankfurt, and one Worker for
 - A pull request is checked in CI: build, tests, and a throwaway database that gets every
   migration from scratch and then the access-rule checks. `main` requires both to pass.
 - A merge to `main` applies new migrations to staging and deploys the staging site. Staging's
-  schema therefore always equals `main`. This step runs only once its four secrets are in the
-  `staging` GitHub environment (see the README, "Deploying"); until then staging is deployed by hand.
+  schema therefore always equals `main`. This is running: nobody deploys staging by hand.
 - Production is migrated and deployed by hand for now (issue #1).
 - Staging never holds real children's data and is never filled from production.
 
@@ -208,6 +212,10 @@ matters when selling from Israel into Europe. Stripe costs less if tax is handle
   is mandated, it overrides the region decision.
 - [ ] **Google sign-in for teachers** is switched on in both Supabase projects. A full
   sign-in on the production site is still to be confirmed (issue #5).
+- [ ] **Legal review of the privacy policy and terms.** They are drafts. Review them before real
+  users, and keep them true whenever what the app stores changes.
+- [ ] **Google's verification of the sign-in consent screen** (logo, privacy and terms links).
+  Until Google verifies it, teachers may see an "unverified app" warning.
 - [ ] **Captcha order of operations.** Captcha enabled in Supabase without the site key in the
   deployed site makes every code and email sign-in fail. Deploy the key first, then enable it.
 
