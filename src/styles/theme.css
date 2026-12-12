@@ -478,4 +478,6 @@ body:has(.welcome){background:#f6f7fb;background-image:none}
 .authSwitch .link:hover{text-decoration:underline}
 body:has(.welcome) footer .link{text-decoration:none;font-size:14px}
 body:has(.welcome) footer .link:hover{text-decoration:underline}
+/* The captcha widget is a fixed 300px: keep room for it on 360px phones. */
+@media (max-width:400px){.welcome .card{padding:24px 16px}}
 @media (prefers-reduced-motion:reduce){.seg button,.welcome input.text,.welcome select.text,.welcome .btn.primary.big{transition:none}}
