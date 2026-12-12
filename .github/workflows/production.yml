@@ -1,12 +1,12 @@
 name: Production
 
 # The only way a migration or a build reaches production: the release pull request
-# (staging → main) is merged, and a required reviewer of the `production` environment approves the run.
+# (staging → main) is merged. That merge is the decision to ship; there is no second approval.
 on:
   push:
     branches: [main]
 
-# One run at a time, in merge order. A run waiting for approval is never cancelled by a newer one.
+# One run at a time, in merge order. A running deploy is never cancelled by a newer one.
 concurrency:
   group: production
   cancel-in-progress: false
@@ -22,8 +22,7 @@ jobs:
   migrate-and-deploy:
     needs: checks
     runs-on: ubuntu-latest
-    # Required reviewers are set on this environment (Settings → Environments → production):
-    # the job waits here until one of them approves.
+    # This environment accepts deployments from `main` only (Settings → Environments → production).
     environment: production
     permissions:
       contents: read
