@@ -2,6 +2,7 @@ import { Mascot } from "../rewards/Mascot";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuthOptions, useSchoolClasses, useSchools, useSetSession } from "../app/session";
+import { AppLogo } from "../components/AppLogo";
 import Captcha from "../components/Captcha";
 import { GoogleButton } from "../components/GoogleButton";
 import { DataError, store } from "../data";
@@ -255,13 +256,7 @@ export default function Welcome() {
         {tab === "student" ? (
           <Mascot className="stack" mood="encouraging" size={88} say={t("mascot.welcome", { mascot: t("mascot.name") })} />
         ) : (
-          <div className="authLogo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5Z" />
-              <path d="M6 11.3v4.2c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.2" />
-              <path d="M22 9.5v5" />
-            </svg>
-          </div>
+          <AppLogo />
         )}
         <h1>{t("appName")}</h1>
         <p className="sub">{t(tab === "student" ? "welcome.tagline" : "welcome.teacherTagline")}</p>
