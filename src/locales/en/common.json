@@ -28,7 +28,10 @@
     "home": "Home",
     "classes": "My classes",
     "controlPanel": "Control panel",
-    "notMe": "👋 Not me?"
+    "notMe": "👋 Not me?",
+    "stickers": "My stickers",
+    "soundOn": "Sound is on. Tap to mute",
+    "soundOff": "Sound is muted. Tap to turn it on"
   },
   "subjects": {
     "hebrew-language": "Hebrew"
@@ -89,14 +92,101 @@
     "report": "📊 My report"
   },
   "studentHome": {
-    "prompt": "What are we learning today?",
     "subjects": "My subjects",
     "allSubjects": "← All subjects",
     "noUnits": "Your teacher has not opened anything to practise for your class yet. Ask them 🙂",
     "unitProgress": "{{n}} of {{total}} tasks passed",
     "unitDone": "🏆 You finished this unit! Keep playing to improve",
     "unitCount_one": "{{count}} unit",
-    "unitCount_other": "{{count}} units"
+    "unitCount_other": "{{count}} units",
+    "finish": "Finish"
+  },
+  "mascot": {
+    "name": "Kochavi",
+    "welcome": "Hi, I'm {{mascot}}! Pick your class, type your code, and off we go",
+    "hello": "I'm {{mascot}}. What are we learning today?",
+    "start": "Good luck! I'm with you",
+    "right": [
+      "Yes!",
+      "Great!",
+      "Spot on!",
+      "Well done!",
+      "That's right!"
+    ],
+    "wrong": [
+      "Never mind, keep going!",
+      "Almost! Read the explanation",
+      "Mistakes help us learn 💪"
+    ],
+    "streak": [
+      "What a streak! 🔥",
+      "On fire! 🔥",
+      "Nothing can stop you!"
+    ],
+    "streakPill_one": "{{count}} in a row ✨",
+    "streakPill_other": "{{count}} in a row ✨",
+    "result": {
+      "great": "Wow! An amazing result!",
+      "pass": "You passed! Well done!",
+      "close": "Almost there! One more round?",
+      "low": "Never mind. Read the explanation and try again"
+    },
+    "newBest": "🎉 A new personal best!"
+  },
+  "moments": {
+    "continue": "Let's go! 🚀",
+    "levelOpen": {
+      "title": "A new level is open!",
+      "body": "The \"{{level}}\" level is waiting for you"
+    },
+    "unitDone": {
+      "title": "You finished the whole unit! 🏆",
+      "body": "You passed every level. Keep playing to collect stickers"
+    }
+  },
+  "stickers": {
+    "title": "My sticker album",
+    "intro": "Every task brings you closer to a new sticker!",
+    "count": "{{n}} of {{total}}",
+    "earned": "Got it! ✓",
+    "new_one": "A new sticker!",
+    "new_other": "{{count}} new stickers!",
+    "first": {
+      "name": "First step",
+      "hint": "Play one round"
+    },
+    "pass": {
+      "name": "First success",
+      "hint": "Pass one task"
+    },
+    "tryAgain": {
+      "name": "Never give up",
+      "hint": "Come back to the same task 3 times"
+    },
+    "explorer": {
+      "name": "Explorer",
+      "hint": "Try 5 different tasks"
+    },
+    "perfect": {
+      "name": "A round hundred",
+      "hint": "Score 100% in a task"
+    },
+    "rounds": {
+      "name": "Ten rounds",
+      "hint": "Play 10 rounds"
+    },
+    "level": {
+      "name": "Level: {{level}}",
+      "hint": "Finish the \"{{level}}\" level"
+    },
+    "allTasks": {
+      "name": "Every task",
+      "hint": "Pass every task of one level"
+    },
+    "unit": {
+      "name": "Unit trophy",
+      "hint": "Finish every level"
+    }
   },
   "play": {
     "leaveConfirm": "Go back to the tasks? Your progress in this round will not be saved.",
@@ -154,7 +244,9 @@
     "toUnits": "Choose units →",
     "unitsIntro": "Students see only the units that are on for their class. A new class starts with every unit of its grade.",
     "unitOn": "On for this class",
-    "forGrade": "Grade {{grade}}"
+    "forGrade": "Grade {{grade}}",
+    "sound": "🔊 Sound for students",
+    "soundHint": "When off: students in this class hear no sounds, get no vibration, and have no button to turn them on."
   },
   "pwa": {
     "updateAvailable": "A new version is available.",

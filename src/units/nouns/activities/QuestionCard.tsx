@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { c, cList } from "../../../content/nouns/strings";
 import { Html } from "../../../components/ui";
+import { usePlayFx } from "../../../rewards/PlayFx";
 import type { Question } from "../types";
 import { pick } from "../util";
 
@@ -18,6 +19,7 @@ export function QuestionCard({
   nextLabel: string;
   onHelp: () => void;
 }) {
+  const cheer = usePlayFx();
   const [chosen, setChosen] = useState<string | null>(null);
   const [praise] = useState(() => pick(cList("q.praise")));
   const answered = chosen !== null;
@@ -34,8 +36,10 @@ export function QuestionCard({
             type="button"
             className={`opt ${answered && o === q.ans ? "right" : ""} ${answered && o === chosen && !ok ? "wrong" : ""}`}
             disabled={answered}
-            onClick={() => {
+            onClick={(e) => {
               setChosen(o);
+              if (o === q.ans) cheer.right(e.currentTarget);
+              else cheer.wrong();
               onAnswer(o === q.ans);
             }}
           >

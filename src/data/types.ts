@@ -35,6 +35,8 @@ export interface ClassOption {
 export interface ClassRoom extends ClassOption {
   teacherId: string;
   schoolId: string;
+  /** The teacher's switch for reward sounds and vibration. Off: students cannot turn them on. */
+  soundOn: boolean;
   createdAt: string;
 }
 
@@ -157,6 +159,8 @@ export interface DataStore {
   listClassUnits(classId: string): Promise<ClassUnit[]>;
   setClassUnit(classId: string, unitId: string, on: boolean): Promise<void>;
   setClassUnitUnlockAll(classId: string, unitId: string, unlockAll: boolean): Promise<void>;
+  /** Reward sounds and vibration for a whole class. Only its teacher. */
+  setClassSound(classId: string, soundOn: boolean): Promise<void>;
   listRoster(classId: string): Promise<RosterEntry[]>;
   addStudents(classId: string, displayNames: string[]): Promise<Student[]>;
   removeStudent(studentId: string): Promise<void>;

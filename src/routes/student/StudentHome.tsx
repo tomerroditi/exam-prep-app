@@ -2,6 +2,7 @@ import { Link, Navigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useClassUnits } from "../../app/session";
 import type { Session } from "../../data";
+import { Mascot } from "../../rewards/Mascot";
 import { subjectsWithUnits } from "../../units/registry";
 import UnitCard from "./UnitCard";
 
@@ -25,6 +26,7 @@ export default function StudentHome({ session }: { session: Session }) {
     );
 
   const groups = subjectsWithUnits(classUnits.data.map((cu) => cu.unitId));
+  const unlockAll = (unitId: string) => classUnits.data.find((cu) => cu.unitId === unitId)?.unlockAll ?? false;
   // The address is user input: a subject that does not exist, or has nothing on for this class, goes home.
   if (subjectId && !groups.some((g) => g.subject.id === subjectId)) return <Navigate to="/" replace />;
   const shown = subjectId ? groups.filter((g) => g.subject.id === subjectId) : groups;
@@ -33,15 +35,13 @@ export default function StudentHome({ session }: { session: Session }) {
   return (
     <>
       <div className="card hello">
-        <div className="avatar" aria-hidden="true">
-          {name.charAt(0)}
-        </div>
+        <Mascot mood="happy" size={84} />
         <div style={{ flex: 1 }}>
           {/* The name is user text: isolate it so a Latin name does not reorder the Hebrew sentence. */}
           <b style={{ fontSize: 20 }} dir="auto">
             {t("home.hello", { name })}
           </b>
-          <div className="sub">{t("studentHome.prompt")}</div>
+          <div className="sub">{t("mascot.hello", { mascot: t("mascot.name") })}</div>
         </div>
       </div>
 
@@ -75,7 +75,7 @@ export default function StudentHome({ session }: { session: Session }) {
             </h2>
             <div className="acts">
               {units.map((unit) => (
-                <UnitCard key={unit.id} session={session} unit={unit} />
+                <UnitCard key={unit.id} session={session} unit={unit} unlockAll={unlockAll(unit.id)} />
               ))}
             </div>
           </section>

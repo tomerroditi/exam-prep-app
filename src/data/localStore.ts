@@ -43,6 +43,8 @@ function load(): Db {
       // and unlock-all was a switch on the class.
       if (!saved.classUnits)
         db.classUnits = db.classes.map((cl) => ({ classId: cl.id, unitId: "he-nouns-grade4", unlockAll: (cl as { unlockAll?: boolean }).unlockAll ?? false }));
+      // A demo saved before the class Sound switch: sound was always on.
+      for (const cl of db.classes) cl.soundOn ??= true;
       return db;
     }
   } catch {
@@ -212,7 +214,7 @@ export function createLocalStore(): DataStore {
       const me = requireApproved(db);
       if (!me.schoolId) throw new DataError("not_allowed");
       if (db.classes.some((cl) => cl.schoolId === me.schoolId && cl.grade === grade && cl.classNumber === classNumber)) throw new DataError("class_taken");
-      const classRoom: ClassRoom = { id: id(), teacherId: me.id, schoolId: me.schoolId, grade, classNumber, createdAt: now() };
+      const classRoom: ClassRoom = { id: id(), teacherId: me.id, schoolId: me.schoolId, grade, classNumber, soundOn: true, createdAt: now() };
       db.classes.push(classRoom);
       for (const unitId of new Set(unitIds)) db.classUnits.push({ classId: classRoom.id, unitId, unlockAll: false });
       save(db);
@@ -242,6 +244,12 @@ export function createLocalStore(): DataStore {
       const row = db.classUnits.find((cu) => cu.classId === classId && cu.unitId === unitId);
       if (!row) throw new DataError("not_allowed");
       row.unlockAll = unlockAll;
+      save(db);
+    },
+
+    async setClassSound(classId, soundOn) {
+      const db = load();
+      requireOwnClass(db, classId).soundOn = soundOn;
       save(db);
     },
 

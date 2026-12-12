@@ -1,3 +1,4 @@
+import { Mascot } from "../rewards/Mascot";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuthOptions, useSchoolClasses, useSchools, useSetSession } from "../app/session";
@@ -234,7 +235,7 @@ export default function Welcome() {
   const [tab, setTab] = useState<"student" | "teacher">("student");
   return (
     <div className="welcome">
-      <div className="emo">🎈</div>
+      {tab === "student" ? <Mascot className="stack" mood="encouraging" size={104} say={t("mascot.welcome", { mascot: t("mascot.name") })} /> : <div className="emo">🎈</div>}
       <span className="tag">{c("unit.tag")}</span>
       <h1>{c("unit.title")}</h1>
       <p className="sub">{c("unit.tagline")}</p>

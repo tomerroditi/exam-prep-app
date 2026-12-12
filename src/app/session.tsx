@@ -94,6 +94,15 @@ export function useCreateClass(session: Session) {
   });
 }
 
+/** The teacher's switch for reward sounds and vibration in one class. */
+export function useSetClassSound(session: Session) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { classId: string; soundOn: boolean }) => store.setClassSound(v.classId, v.soundOn),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.classes(session.profile.id) }),
+  });
+}
+
 /** The units that are on for a class: for its teacher, and for a student of that class. */
 export function useClassUnits(classId: string) {
   return useQuery({ queryKey: keys.classUnits(classId), queryFn: () => store.listClassUnits(classId), enabled: !!classId });

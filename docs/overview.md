@@ -61,7 +61,7 @@ child.
 Decided on 12 December 2026, in this order. Each step is one pull request.
 
 1. **App shell, units per class, control panel.** Built.
-2. **Celebration, sound and the mascot.** A right answer gets a burst of stars, a short sound and
+2. **Celebration, sound and the mascot.** Built. A right answer gets a burst of stars, a short sound and
    a streak counter with bigger bursts at 3, 5 and 8 in a row; a wrong answer gets a gentle
    wobble, a soft sound and the explanation, with no lives and no penalties. The result screen
    counts the score up, drops confetti on a pass and marks a new personal best; opening a level or

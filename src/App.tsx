@@ -13,6 +13,7 @@ import AdminTeachers from "./routes/admin/AdminTeachers";
 import Legal from "./routes/Legal";
 import StudentHome from "./routes/student/StudentHome";
 import StudentLayout from "./routes/student/StudentLayout";
+import Stickers from "./routes/student/Stickers";
 import UnitRoute from "./routes/student/UnitRoute";
 import ClassLayout from "./routes/teacher/ClassLayout";
 import ClassProgress from "./routes/teacher/ClassProgress";
@@ -81,6 +82,7 @@ function routesFor(session: Session | null) {
       <Route path="/" element={<StudentHome session={session} />} />
       <Route path="/subject/:subjectId" element={<StudentHome session={session} />} />
       <Route path="/unit/:unitId/*" element={<UnitRoute session={session} />} />
+      <Route path="/stickers" element={<Stickers session={session} />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Route>
   );
