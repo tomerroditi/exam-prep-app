@@ -8,7 +8,8 @@ import type { UnitDef } from "../../units/registry";
 
 /**
  * One unit on the student home: its name and the child's path through its levels. A stop is a
- * star once its level is done, a flag where the child is now, and a lock until it opens.
+ * star once its level is done, a flag where the child is now, and a lock until it opens. A unit
+ * with one level has a stop for each activity it takes to finish it.
  */
 export default function UnitCard({ session, unit, unlockAll }: { session: Session; unit: UnitDef; unlockAll: boolean }) {
   const { t } = useTranslation();
@@ -19,6 +20,13 @@ export default function UnitCard({ session, unit, unlockAll }: { session: Sessio
   const perLevel = Array.from({ length: levelCount }, (_, level) => Math.min(need, passedCount(progress, level, unit.rules)));
   const done = perLevel.reduce((a, b) => a + b, 0);
   const current = perLevel.findIndex((n) => n < need);
+  const stops: { state: string; label: string }[] =
+    levelCount === 1
+      ? Array.from({ length: need }, (_, i) => ({ state: i < done ? "done" : i === done ? "here" : "open", label: "" }))
+      : perLevel.map((n, level) => {
+          const open = isUnlocked(progress, level, unit.rules, unlockAll);
+          return { state: n >= need ? "done" : level === current && open ? "here" : open ? "open" : "locked", label: t(`levels.${level}`) };
+        });
   return (
     <Link to={`/unit/${unit.id}`} className="act wide unit" style={{ ["--c" as string]: unit.color, ["--bg" as string]: unit.bg }}>
       <span className="ic" aria-hidden="true">
@@ -30,15 +38,12 @@ export default function UnitCard({ session, unit, unlockAll }: { session: Sessio
       </Content>
       {/* The sentence below says the same thing in words, so the drawing is hidden from screen readers. */}
       <div className="path" aria-hidden="true">
-        {perLevel.map((n, level) => {
-          const state = n >= need ? "done" : level === current && isUnlocked(progress, level, unit.rules, unlockAll) ? "here" : isUnlocked(progress, level, unit.rules, unlockAll) ? "open" : "locked";
-          return (
-            <span key={level} className={`stop ${state}`}>
-              <i>{state === "done" ? "⭐" : state === "locked" ? "🔒" : state === "here" ? "🚩" : "·"}</i>
-              <small>{t(`levels.${level}`)}</small>
-            </span>
-          );
-        })}
+        {stops.map(({ state, label }, i) => (
+          <span key={i} className={`stop ${state}`}>
+            <i>{state === "done" ? "⭐" : state === "locked" ? "🔒" : state === "here" ? "🚩" : "·"}</i>
+            <small>{label}</small>
+          </span>
+        ))}
         <span className={`stop ${done >= total ? "done" : "locked"}`}>
           <i>🏆</i>
           <small>{t("studentHome.finish")}</small>

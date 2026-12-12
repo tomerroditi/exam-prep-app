@@ -82,7 +82,7 @@ function BonusPage({
     window.scrollTo(0, 0);
   }
 
-  const levelTag = <span className="tag">{t("level", { name: t(`levels.${level}`) })}</span>;
+  const levelTag = rules.levelCount > 1 && <span className="tag">{t("level", { name: t(`levels.${level}`) })}</span>;
   const title = (
     <h2>
       <span aria-hidden="true">{game.icon}</span> {t(`bonus.games.${game.id}.name`)} <span className="pill">{t("bonus.badge")}</span>

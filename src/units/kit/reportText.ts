@@ -1,7 +1,7 @@
 import { isUnlocked, passedCount, recommend, starString, starsFor, strongTopics, weakTopics, type Progress } from "../../domain/progress";
 import type { UnitKit } from "./types";
 
-/** Plain-text progress report in the content language, for copying or sharing with a parent. */
+/** One student's progress in a unit as plain text in the content language: the teacher's Details view. */
 export function reportText(kit: UnitKit, p: Progress, who: { name: string; className: string; unlockAll: boolean }, levelNames: string[]): string {
   const { c, rules: RULES } = kit;
   const d = new Date();

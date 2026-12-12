@@ -20,7 +20,6 @@ button{font:inherit;cursor:pointer;color:var(--ink)}
 .btn{background:#fff;border:none;border-radius:16px;padding:10px 18px;box-shadow:0 4px 0 #e2d3f5;font-weight:700;transition:transform .08s}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #e2d3f5}
 .btn.primary{background:#7b61ff;color:#fff;box-shadow:0 4px 0 #5338d9}
-.btn.wa{background:#25d366;color:#fff;box-shadow:0 4px 0 #179c4a;text-decoration:none;display:inline-block}
 .btn.big{font-size:20px;padding:14px 26px;width:100%}
 .btn.small{padding:4px 10px;font-size:14px}
 .btn.help{background:#fff4c7;box-shadow:0 4px 0 #f2c94c;font-size:15px;padding:6px 14px}
@@ -100,6 +99,26 @@ button.chip.pick{font:inherit;font-size:16px;color:var(--ink);min-block-size:44p
 .ok{color:var(--result);font-weight:700}.no{color:var(--contrast);font-weight:700}
 .passage{font-size:21px;line-height:2.3}
 .hint{color:var(--muted);font-size:17px}
+.prompt{font-weight:700;margin-block-start:4px}
+.card.unit-meter{padding:14px 18px}.unit-meter .meter{background:#f0e4cf}
+.inrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input.text.right{border-color:#2fb35a;background:#e4fbe9;opacity:1}input.text.wrong{border-color:#ef4b5f;background:#fff0f1;opacity:1}
+/* referents unit: marking words, the passage with marked words, the lesson */
+.ref-mark .tok.miss{outline-color:#2fb35a}
+.passage.marked{background:#fffbe6;border-radius:16px;padding:14px 16px;line-height:1.95;font-size:18px}
+.passage.marked b{background:#fff1a1;border-radius:4px;padding:0 3px}
+.passage.marked b.now{background:#ffe14d;outline:2px solid #e8b400}
+.passage.marked .ref{background:#bfe9ff;border-radius:4px;padding:0 3px}
+.ref-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kd{background:#faf6ff;border-radius:16px;padding:12px}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ba>div{border-radius:14px;padding:10px 12px}.ba .bad{background:#ffe9e0}.ba .good{background:#e4fbe9}
+.scroll{overflow-x:auto}
+table.mt{border-collapse:collapse;inline-size:100%;min-inline-size:420px;text-align:center;font-size:16px}
+table.mt th,table.mt td{padding:7px 6px;border-block-end:1px solid #f0e4cf}
+table.mt thead th{background:#f3efff;font-size:14px}
+table.mt tbody th{text-align:start;color:#6b6f93;font-weight:500;white-space:nowrap}
+table.mt tbody tr:last-child td{color:#6b6f93;font-size:14px}
+@media (max-width:520px){.ref-kinds,.ba{grid-template-columns:1fr}}
 .small-note{font-size:13px;color:var(--muted)}
 /* persons unit: pronoun table, the future's first letters, the time line, the conjugation table */
 table.gt{inline-size:100%;border-collapse:separate;border-spacing:5px;font-size:19px;table-layout:fixed}

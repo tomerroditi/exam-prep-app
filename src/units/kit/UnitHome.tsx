@@ -6,6 +6,7 @@ import { BonusCards } from "../../games/BonusCards";
 import { freeActivities, isBlocked, isUnlocked, passedCount, starString, starsFor, usedBefore } from "../../domain/progress";
 import type { UnitPagesProps } from "../types";
 import { useKit } from "./context";
+import type { KitActivity } from "./types";
 
 /** The unit's first page: choose a level, then a task. */
 export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitPagesProps) {
@@ -22,6 +23,10 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
   const L = wanted >= 0 && wanted < LEVEL_COUNT && isUnlocked(p, wanted, RULES, unlockAll) ? wanted : 0;
   const levelName = (level: number) => t(`levels.${level}`);
   const levels = Array.from({ length: LEVEL_COUNT }, (_, i) => i);
+  // A unit with one level has nothing to choose or open: it shows how far the child is instead.
+  const single = LEVEL_COUNT === 1;
+  // A scored activity the rules do not count is an extra game, listed under its own heading.
+  const isExtra = (a: KitActivity) => a.scored && !RULES.scoredIds.includes(a.id);
 
   if (isPending) return <p className="sub">{t("common.loading")}</p>;
 
@@ -36,6 +41,15 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
           <div className="sub">{c("unit.subtitle")}</div>
         </Content>
       </div>
+      {single ? (
+        <div className="card unit-meter">
+          <b>{t("home.passedOf", { n: passedCount(p, 0, RULES), need: NEED })}</b>
+          <div className="meter">
+            <i style={{ width: `${Math.min(100, (passedCount(p, 0, RULES) / NEED) * 100)}%` }} />
+          </div>
+        </div>
+      ) : (
+      <>
       <h2>{t("home.chooseLevel")}</h2>
       <div className="path" style={{ marginBlockEnd: 8 }}>
         {levels.map((level) => {
@@ -75,10 +89,22 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
         {unlockAll ? t("home.unlockedByTeacher") : t(kit.helpHtml ? "home.unlockRule" : "home.unlockRulePlain", { need: NEED, pass: PASS })}
       </p>
       {L > 0 && !unlockAll && freeActivities(p, L, RULES).length >= NEED && <div className="tip blue">{t("home.otherTasks")}</div>}
+      </>
+      )}
 
-      <h2>{t("home.chooseTask", { level: levelName(L) })}</h2>
+      <h2>{single ? t("home.chooseTaskPlain") : t("home.chooseTask", { level: levelName(L) })}</h2>
+      {[ACTIVITIES.filter((a) => !isExtra(a)), ACTIVITIES.filter(isExtra)].map((group, extras) => group.length > 0 && (
+      <section key={extras}>
+      {extras === 1 && (
+        <Content locale={kit.locale} dir={kit.dir}>
+          <h2 style={{ marginBlockStart: 22 }}>{c("unit.extrasTitle")}</h2>
+          <p className="sub" style={{ margin: "0 0 10px" }}>
+            {c("unit.extrasIntro")}
+          </p>
+        </Content>
+      )}
       <Content className="acts" locale={kit.locale} dir={kit.dir}>
-        {ACTIVITIES.map((a) => {
+        {group.map((a) => {
           const best = p.best[L][a.id];
           const blocked = isBlocked(p, a.id, L, RULES, unlockAll);
           const used = usedBefore(p, a.id, L, RULES);
@@ -118,12 +144,9 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
           );
         })}
       </Content>
+      </section>
+      ))}
       <BonusCards bonusGames={bonusGames} base={base} level={L} progress={p} />
-      <div className="footer" style={{ marginBlockStart: 20 }}>
-        <button type="button" className="btn primary" onClick={() => void navigate(`${base}/report`)}>
-          {t("home.report")}
-        </button>
-      </div>
       {dialogs.node}
     </>
   );

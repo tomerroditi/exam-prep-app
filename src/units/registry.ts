@@ -5,6 +5,7 @@ import { groupBySubject, unitIdsForGrade as idsForGrade } from "../domain/catalo
 import { connectivesUnit } from "./connectives/unit";
 import { nounsUnit } from "./nouns/unit";
 import { personsUnit } from "./persons/unit";
+import { referentsUnit } from "./referents/unit";
 import type { SubjectDef, UnitDef } from "./types";
 
 export type { SubjectDef, UnitDef } from "./types";
@@ -12,7 +13,7 @@ export type { SubjectDef, UnitDef } from "./types";
 export const SUBJECTS: SubjectDef[] = [{ id: "hebrew-language", icon: "📚", bg: "#eadfff", color: "#a78bfa" }];
 
 /** Every unit that can be played. A unit also needs its `units` row in a migration. */
-export const UNITS: UnitDef[] = [nounsUnit, connectivesUnit, personsUnit];
+export const UNITS: UnitDef[] = [nounsUnit, connectivesUnit, personsUnit, referentsUnit];
 
 export const unitById = (id: string): UnitDef | undefined => UNITS.find((u) => u.id === id);
 export const subjectById = (id: string): SubjectDef | undefined => SUBJECTS.find((s) => s.id === id);

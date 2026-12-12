@@ -1,4 +1,4 @@
-// The unit kit: the screens most units share (level picker, play frame, result, report, class
+// The unit kit: the screens most units share (level picker, play frame, result, class
 // progress, bonus games), written once. A unit hands the kit its content, its activities and
 // its rules as a `UnitKit`; whatever is special about the unit stays in the unit.
 import type { ComponentType, ReactNode } from "react";
@@ -11,7 +11,10 @@ export interface KitActivity {
   icon: string;
   bg: string;
   color: string;
-  /** Counts toward passing a level. */
+  /**
+   * Played for a score and saved as an attempt. It counts toward finishing a level when the
+   * unit's rules list it in `scoredIds`; a scored activity that is not listed is an extra game.
+   */
   scored: boolean;
   wide?: boolean;
   game?: boolean;
@@ -53,7 +56,7 @@ export interface Question {
   optLabel?: (opt: string) => ReactNode;
 }
 
-/** A text with `[[answer|distractor|distractor]]` where a word is chosen, and questions about it. */
+/** A text with `[[answer|distractor|distractor]]` where a word is chosen, and questions about it (there may be none). */
 export interface Passage {
   t: string;
   p: string;
@@ -70,8 +73,9 @@ export interface UnitKit {
   activities: KitActivity[];
   /**
    * The unit's content strings. The kit reads `unit.*`, `acts.<id>.n|p`, `q.*`, `finish.*`,
-   * `report.*` and `topics.<topic>` (and `read.*` when the unit uses `PassageRound`): a new
-   * unit's strings file starts as a copy of those keys.
+   * `report.*` and `topics.<topic>` (and `read.*` when the unit uses `PassageRound`, `memory.*`
+   * with `MemoryGame`, `unit.extrasTitle|extrasIntro` when it has extra games): a new unit's
+   * strings file starts as a copy of those keys.
    */
   c: (key: string, vars?: Record<string, unknown>) => string;
   cList: (key: string) => string[];

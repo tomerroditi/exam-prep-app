@@ -87,12 +87,12 @@
     "unlockedByTeacher": "🔓 Every level and task is open for your class.",
     "otherTasks": "🔄 Tasks you already passed at an earlier level are greyed out. Pick different tasks at this level to meet new games!",
     "chooseTask": "Choose a task · {{level}} level",
+    "chooseTaskPlain": "Choose a task",
     "doneNote": "✓ Done · play again to improve",
     "retryNote": "Try again to reach {{pass}}%",
     "usedNote": "✓ Done at {{level}} level – pick another task",
     "lockedToast": "This level is still locked. Pass {{need}} tasks at the previous level first.",
-    "usedToast": "You already passed this task at {{used}} level. At {{level}} level pick another one – {{free}} more tasks are waiting! 🙂",
-    "report": "📊 My report"
+    "usedToast": "You already passed this task at {{used}} level. At {{level}} level pick another one – {{free}} more tasks are waiting! 🙂"
   },
   "studentHome": {
     "subjects": "My subjects",
@@ -144,7 +144,7 @@
     },
     "unitDone": {
       "title": "You finished the whole unit! 🏆",
-      "body": "You passed every level. Keep playing to collect stickers"
+      "body": "Keep playing to improve and collect stickers"
     }
   },
   "stickers": {
@@ -188,19 +188,12 @@
     },
     "unit": {
       "name": "Unit trophy",
-      "hint": "Finish every level"
+      "hint": "Finish the unit"
     }
   },
   "play": {
     "leaveConfirm": "Go back to the tasks? Your progress in this round will not be saved.",
     "notFound": "Task not found."
-  },
-  "report": {
-    "title": "My progress report",
-    "teacherSees": "Your progress is saved and reaches your teacher automatically. You can also share this report with your parents.",
-    "share": "💬 Share report",
-    "copy": "📋 Copy report",
-    "copied": "Report copied."
   },
   "teacher": {
     "title": "My classes",
@@ -235,7 +228,8 @@
     "printCodes": "🖨️ Print codes",
     "slipHint": "Choose the school and class, then type this code",
     "students_one": "{{count}} student",
-    "students_other": "{{count}} students"
+    "students_other": "{{count}} students",
+    "passedOf": "{{n}} of {{need}}"
   },
   "classPage": {
     "tabs": "Class pages",

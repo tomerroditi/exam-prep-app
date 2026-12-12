@@ -15,12 +15,15 @@ The users are minors. COPPA and GDPR-K are in scope, and schools may add data-re
 - Video embeds use `youtube-nocookie.com`, never `youtube.com`. Cloudflare Stream is the fallback
   where schools block YouTube. Raw video files in R2 are not a substitute.
 - Never put a child's name, code, scores or ids in a URL, a log line, an error report or an analytics
-  event. Share reports through the Web Share API or the clipboard, not through a link.
+  event. A child's progress is not shared from the child's device: the teacher sees it on the
+  class page.
 - A shared classroom device is the normal case: nothing per-user survives sign-out on the device,
   and signing out removes the link between the device's session and the student.
 - `<Html>` renders trusted repo content only. Never pass it user input or database text without
   sanitizing first.
 - Error tracking (Sentry) must scrub names and free text before it is switched on.
+- Text a child types is never saved. A typed answer is checked in the browser; the attempt keeps
+  the score, the counts and the topic tallies, nothing else.
 - Rewards compare a child only with themself: no leaderboard, no class ranking, no daily streak.
   Stickers and stars are derived from the child's own attempts; nothing new is stored about a
   child to reward them (`docs/adr/0003`).

@@ -39,6 +39,13 @@ describe("albumFor", () => {
     expect(albumFor(rules).filter((s) => s.kind === "level").map((s) => s.level)).toEqual([0, 1]);
   });
 
+  it("has no level sticker and no all-tasks sticker in a unit with one level", () => {
+    const oneLevel: ProgressRules = { levelCount: 1, pass: 70, need: 2, scoredIds: ["a", "b"] };
+    expect(albumFor(oneLevel).map((s) => s.kind)).toEqual(["first", "pass", "tryAgain", "explorer", "perfect", "rounds", "unit"]);
+    const done = buildProgress([attempt("a", 0, 80), attempt("b", 0, 80)], oneLevel);
+    expect([...earnedStickers(done, oneLevel)].sort()).toEqual(["first", "pass", "unit"]);
+  });
+
   it("gives every sticker its own id", () => {
     const ids = albumFor(rules).map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
