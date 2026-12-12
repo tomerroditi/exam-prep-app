@@ -31,6 +31,8 @@ Postgres + Auth with Row Level Security (`supabase/`). No server rendering. Medi
 
 ## Read before changing code
 
+- `docs/overview.md` — the plan: what the app is, why this stack, costs, open risks. Update it
+  in the same change when a decision in it changes.
 - `.claude/rules/` — the non-negotiable decisions (architecture, accounts and login, RTL, data
   access, caching, content, privacy). Start with `accounts-and-login.md` for who can do what.
 - `src/CODING_STANDARDS.md`, `src/GLOSSARY.md` — frontend

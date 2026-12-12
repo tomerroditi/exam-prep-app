@@ -22,7 +22,7 @@ The policies are the entire authorization model. A mistake here is a data leak, 
   or in the repo.
 - Client-side filters (`.eq("student_id", …)`) narrow results; they are never the security boundary.
 
-## Shapes agreed in the design doc
+## Shapes agreed in the design (`docs/overview.md`)
 
 - `attempts` is append-only. Progress is derived from it; nothing stores mutable "current progress"
   on the client. Teacher dashboards read `progress_summaries`, filled nightly by a Cron Trigger.
