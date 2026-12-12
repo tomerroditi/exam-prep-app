@@ -41,3 +41,40 @@ Postgres + Auth with Row Level Security (`supabase/`). No server rendering. Medi
 - `worker/CODING_STANDARDS.md`, `worker/GLOSSARY.md` — backend
 
 When you add a term to the code, add it to the matching glossary in the same change.
+
+## Development flow
+
+We follow Matt Pocock's skills (the `mattpocock-skills` plugin, enabled in `.claude/settings.json`).
+Not sure which step fits? Run `/ask-matt`.
+
+1. **Align**: `/grill-with-docs` on the idea. It records new terms in the matching glossary and
+   hard-to-reverse decisions as ADRs in `docs/adr/`. Detour through `/prototype` when a question
+   needs running code to answer.
+2. **Plan** (work bigger than one session): `/to-spec`, then `/to-tickets`. Both publish to GitHub
+   Issues. Keep steps 1–2 in one context window.
+3. **Build**: `/implement` per ticket (clear context between tickets), or `/implement-spec` for a
+   whole spec. Code is written test-first with `/tdd`, and checked with `/code-review` against
+   `src/CODING_STANDARDS.md`, `worker/CODING_STANDARDS.md` and the issue.
+4. **Ship**: PRs into `staging` (README "Deploying"); `/pr` shapes the body.
+5. **Look back**: `/retro` after a build, especially one that went sideways.
+
+On-ramps: `/triage` for incoming bug reports and requests, `/diagnosing-bugs` for hard bugs,
+`/wayfinder` for an effort too foggy for one session. `/improve-codebase-architecture` when there
+is time for upkeep.
+
+The project skills in `.claude/skills/` (`add-activity`, `add-api-route`, `add-ui-text`,
+`change-schema`) still apply inside the Build step, and `.claude/rules/` outranks any skill.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues on `tomerroditi/exam-prep-app`, via `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Multi-context: `GLOSSARY-MAP.md` points at `src/GLOSSARY.md` and `worker/GLOSSARY.md`; ADRs in `docs/adr/`. See `docs/agents/domain.md`.
