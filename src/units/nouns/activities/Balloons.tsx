@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { BAL } from "../../../content/nouns";
 import { c, cList } from "../../../content/nouns/strings";
 import { Html } from "../../../components/ui";
+import { usePlayFx } from "../../../rewards/PlayFx";
 import type { ActivityProps } from "../types";
 import { pick, record, useTimers, type Tally } from "../util";
 import { ArcadeReview, arcadeScore, buildSequence, type ArcadeItem } from "./arcade";
@@ -45,6 +46,7 @@ export default function Balloons({ level, onFinish, onHelp }: ActivityProps) {
   const tally = useRef<Tally>({});
   const arena = useRef<HTMLDivElement>(null);
   const after = useTimers();
+  const cheer = usePlayFx();
   const g = game.current;
 
   function end() {
@@ -84,6 +86,8 @@ export default function Balloons({ level, onFinish, onHelp }: ActivityProps) {
       fx.text = c("balloons.notNoun");
       fx.color = "#b91c1c";
     }
+    if (b.item.noun) cheer.right(el);
+    else cheer.wrong();
     record(tally.current, "noun", b.item.noun);
     setBalloons((list) => list.map((x) => (x.id === b.id ? { ...x, state: b.item.noun ? "pop" : "no" } : x)));
     setEffects((list) => [...list, fx]);

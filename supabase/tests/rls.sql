@@ -75,6 +75,7 @@ select pg_temp.try('approved T1 cannot move school by self', $q$ with x as (sele
 select pg_temp.try('T1 adds two students, codes generated', $q$ with i as (insert into public.students(class_id,display_name) select id, n from public.classes, (values ('Dana'),('Noam')) v(n) returning code) select string_agg(length(code)::text,',') from i $q$, '6,6');
 select pg_temp.try('T1 cannot choose a student code', $q$ with i as (insert into public.students(class_id,display_name,code) select id,'Z','AAAAAA' from public.classes returning 1) select count(*)::text from i $q$, 'ERROR');
 select pg_temp.try('T1 sets unlock_all on own class', $q$ with u as (update public.classes set unlock_all=true returning 1) select count(*)::text from u $q$, '1');
+select pg_temp.try('T1 switches sound off for own class', $q$ with u as (update public.classes set sound_on=false returning 1) select count(*)::text from u $q$, '1');
 select pg_temp.try('T1 cannot change the grade of a class', $q$ with u as (update public.classes set grade=5 returning 1) select count(*)::text from u $q$, 'ERROR');
 select pg_temp.try('T1 cannot add a school', $q$ with i as (insert into public.schools(name) values ('X') returning 1) select count(*)::text from i $q$, 'ERROR');
 select pg_temp.try('T1 switches a unit on for own class', $q$ with i as (insert into public.class_units(class_id,unit_id) select id,'he-nouns-grade4' from public.classes returning 1) select count(*)::text from i $q$, '1');
@@ -94,6 +95,7 @@ select pg_temp.try('T2 sees only own students', $q$ select string_agg(display_na
 select pg_temp.try('T2 cannot add a student to T1 class', $q$ with i as (insert into public.students(class_id,display_name) select id,'Z' from public.list_school_classes((select id from public.schools where name='A')) returning 1) select count(*)::text from i $q$, 'ERROR');
 select pg_temp.try('T2 sees no class units of T1', $q$ select count(*)::text from public.class_units $q$, '0');
 select pg_temp.try('T2 cannot switch a unit on for T1 class', $q$ with i as (insert into public.class_units(class_id,unit_id) select id,'he-nouns-grade4' from public.list_school_classes((select id from public.schools where name='A')) returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('T2 cannot switch sound for a class of T1', $q$ with u as (update public.classes set sound_on=true where teacher_id='00000000-0000-0000-0000-0000000000a1' returning 1) select count(*)::text from u $q$, '0');
 select pg_temp.try('T2 cannot change a class unit of T1', $q$ with u as (update public.class_units set unlock_all=false returning 1) select count(*)::text from u $q$, '0');
 select pg_temp.try('T2 cannot switch a unit off for T1 class', $q$ with d as (delete from public.class_units returning 1) select count(*)::text from d $q$, '0');
 
@@ -138,6 +140,8 @@ select pg_temp.try('S1 cannot insert an attempt for Noam', $q$ with i as (insert
 select pg_temp.try('S1 cannot update an attempt', $q$ with u as (update public.attempts set score=100 returning 1) select count(*)::text from u $q$, '0');
 select pg_temp.try('S1 cannot delete an attempt', $q$ with u as (delete from public.attempts returning 1) select count(*)::text from u $q$, '0');
 select pg_temp.try('S1 cannot flip unlock_all', $q$ with u as (update public.classes set unlock_all=false returning 1) select count(*)::text from u $q$, '0');
+select pg_temp.try('S1 reads the sound setting of own class', $q$ select string_agg(sound_on::text, ',') from public.classes $q$, 'false');
+select pg_temp.try('S1 cannot switch sound on', $q$ with u as (update public.classes set sound_on=true returning 1) select count(*)::text from u $q$, '0');
 select pg_temp.try('S1 sees the units of own class', $q$ select string_agg(unit_id||':'||unlock_all, ',') from public.class_units $q$, 'he-nouns-grade4:true');
 select pg_temp.try('S1 cannot flip a unit''s unlock_all', $q$ with u as (update public.class_units set unlock_all=false returning 1) select count(*)::text from u $q$, '0');
 select pg_temp.try('S1 cannot switch a unit off', $q$ with d as (delete from public.class_units returning 1) select count(*)::text from d $q$, '0');

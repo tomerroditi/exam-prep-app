@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { SORT, SORT_WHY, type Topic } from "../../../content/nouns";
 import { c, cList } from "../../../content/nouns/strings";
 import { Html } from "../../../components/ui";
+import { usePlayFx } from "../../../rewards/PlayFx";
 import type { ActivityProps } from "../types";
 import { pick, record, shuffle, useTimers, type Tally } from "../util";
 
@@ -16,13 +17,16 @@ export default function Sort({ level, onFinish, onHelp }: ActivityProps) {
   const locked = useRef(false);
   const tally = useRef<Tally>({});
   const after = useTimers();
+  const cheer = usePlayFx();
   const placed = (k: number) => items.slice(0, results.length).filter(([, basket]) => basket === k);
 
-  function choose(k: number) {
+  function choose(k: number, el: Element) {
     if (locked.current || i >= items.length) return;
     locked.current = true;
     const [w, basket] = items[i];
     const ok = k === basket;
+    if (ok) cheer.right(el);
+    else cheer.wrong();
     const next = [...results, ok];
     record(tally.current, topic, ok);
     setResults(next);
@@ -74,7 +78,7 @@ export default function Sort({ level, onFinish, onHelp }: ActivityProps) {
         </div>
         <div className="baskets" style={{ ["--n" as string]: data.b.length }}>
           {data.b.map(([name, emoji, bg, color], k) => (
-            <button key={k} type="button" className={`basket ${flash === k ? "yes" : ""}`} style={{ ["--bg" as string]: bg, ["--c" as string]: color }} onClick={() => choose(k)}>
+            <button key={k} type="button" className={`basket ${flash === k ? "yes" : ""}`} style={{ ["--bg" as string]: bg, ["--c" as string]: color }} onClick={(e) => choose(k, e.currentTarget)}>
               <span className="e">{emoji}</span>
               {name}
               <div className="in">

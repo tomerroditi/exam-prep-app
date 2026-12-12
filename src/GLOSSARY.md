@@ -52,8 +52,27 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Roster** | A class's students with their attempts, as the teacher sees them. | `RosterEntry` |
 | **Unlock-all** | A teacher's switch that opens every level of one unit for a class. | `ClassUnit.unlockAll` |
 | **Class page** | A teacher's view of one class, in three tabs: Students (names, codes, slips), Progress (one unit at a time) and Units (what the class sees). | `routes/teacher/ClassLayout.tsx` |
+| **Class sound** | The teacher's switch for reward sounds and vibration in one class. Off: its students hear nothing and get no mute button. | `ClassRoom.soundOn`, `routes/teacher/ClassLayout.tsx` |
 | **Student home** | The first page a student sees: their subjects and the units that are on for their class. | `routes/student/StudentHome.tsx` |
 | **Session** | Who is signed in on this device, plus the student's class and the school. | `Session` |
+
+## Rewards
+
+A child is compared only with themself, and nothing is stored to reward them (`docs/adr/0003`).
+
+| Term | Meaning | In code |
+| --- | --- | --- |
+| **Mascot** | The gold star from the logo, with a face, arms and purple shoes. Student pages only. Its name is one UI string (`mascot.name`); code says "mascot". | `rewards/Mascot.tsx` |
+| **Mood** | How the mascot looks: idle, happy, cheering, thinking or encouraging. | `Mood` |
+| **Burst** | The stars that fly from a right answer. | `PlayFxProvider`, `usePlayFx().right` |
+| **Streak** | Right answers in a row inside one round. It grows the burst at 3, 5 and 8, and a wrong answer resets it quietly. Never a daily streak. | `PlayFxProvider` |
+| **Cue** | A reward sound, with a short vibration on phones. Made in the browser, played only when the class sound is on and the device is not muted. | `useRewards().cue`, `rewards/sound.ts` |
+| **Mute** | The child's own sound button. A device preference, kept on the device like the UI language. | `RewardsProvider` |
+| **Big moment** | The full-screen celebration when a level opens or a unit is finished. | `BigMoment` |
+| **Personal best** | A round that beats the child's own earlier best score in the same task and level. | `Finished.newBest` |
+| **Sticker** | A badge earned by what a child did in a unit, worked out from their attempts each time. | `domain/stickers.ts` |
+| **Sticker album** | The page that shows every sticker of every unit that is on, earned or still to earn. | `routes/student/Stickers.tsx` |
+| **Progress path** | The row of level stops on a unit's card on the student home: star, flag, lock, trophy. | `routes/student/UnitCard.tsx` |
 
 ## Content and language
 

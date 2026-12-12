@@ -20,6 +20,9 @@ nouns unit; substitute the unit folder.
    - Build the round once: `useState(() => …)`, never in render.
    - Use `useTimers()` for every timeout so nothing fires after the child leaves.
    - A multiple-choice activity only needs a generator in `generators.tsx`; `Quiz` renders it.
+   - Tell the celebration layer about each answer: `const cheer = usePlayFx()` from
+     `src/rewards/PlayFx.tsx`, then `cheer.right(tappedElement)` or `cheer.wrong()`. Do not add
+     sounds, confetti or praise animations of your own.
 4. **Mount it** in `src/units/nouns/pages/Play.tsx` (`GAMES` map, or automatically if it is a generator).
 5. **Three levels.** Every activity defines what easy, medium and hard mean.
 6. **Check** against `.claude/rules/`: logical CSS properties, 44px touch targets, no hover, works

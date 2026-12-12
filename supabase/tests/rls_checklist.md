@@ -17,6 +17,7 @@ with Omer), T3 (pending); anonymous sessions S1..S4; parent P1 linked to Dana.
 - [x] A second device with the same code sees the same attempts.
 - [x] The teacher reads their students' attempts.
 - [x] The teacher switches a unit on for their own class and sets that unit's `unlock_all`.
+- [x] The teacher switches sound off for their own class, and the student reads that setting.
 - [x] The student reads the units of their own class.
 - [x] A linked parent reads the child's row and attempts.
 - [x] An admin adds schools, sees every adult profile and class, approves, rejects, grants admin.
@@ -35,7 +36,7 @@ with Omer), T3 (pending); anonymous sessions S1..S4; parent P1 linked to Dana.
 - [x] A wrong code, or a right code for a different class, signs nobody in.
 - [x] After five wrong codes even the right one is refused for a while.
 - [x] A student inserts an attempt for someone else, updates or deletes any attempt, renames
-      themself, flips `unlock_all`, links a session directly, or reads profiles or the wrong-code log.
+      themself, flips `unlock_all`, switches class sound, links a session directly, or reads profiles or the wrong-code log.
 - [x] After a new code, devices on the old code see nothing and the old code fails.
 - [x] An admin removes their own admin flag; an admin reads the `students` table, attempts or
       class units. The admin student list returns an id and a name, never a code.

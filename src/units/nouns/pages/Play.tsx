@@ -6,6 +6,10 @@ import { Content, HelpModal, Html, useDialogs } from "../../../components/ui";
 import { UNIT_ID, type Topic } from "../../../content/nouns";
 import { c } from "../../../content/nouns/strings";
 import { allLevelsPassed, isBlocked, isUnlocked } from "../../../domain/progress";
+import { newStickers, withRound, type Sticker } from "../../../domain/stickers";
+import { BigMoment, CountUp, ResultCheer } from "../../../rewards/Celebration";
+import { PlayFxProvider } from "../../../rewards/PlayFx";
+import { StickerRow } from "../../../rewards/StickerBadge";
 import type { UnitPagesProps } from "../../types";
 import Balloons from "../activities/Balloons";
 import Boxes from "../activities/Boxes";
@@ -27,6 +31,10 @@ interface Finished {
   /** The next level opened because of this round. */
   openedNext: boolean;
   allDone: boolean;
+  /** This round beat the child's own earlier best in this task. */
+  newBest: boolean;
+  /** Stickers this round earned. */
+  stickers: Sticker[];
 }
 
 function ResultScreen({ act, level, base, done, saveState, onAgain, onHelp }: { act: ActivityDef; level: number; base: string; done: Finished; saveState: "saving" | "saved" | "failed"; onAgain: () => void; onHelp: () => void }) {
@@ -36,14 +44,26 @@ function ResultScreen({ act, level, base, done, saveState, onAgain, onHelp }: { 
   const passed = score >= PASS;
   const unit = c(act.id === "memory" ? "finish.unitPairs" : act.id === "mole" ? "finish.unitRabbits" : "finish.unitCorrect");
   const nextLevelName = t(`levels.${level + 1}`, { lng: "he" });
+  // The big steps get the whole screen first; the result waits underneath.
+  const [moment, setMoment] = useState<"unit" | "level" | null>(done.allDone ? "unit" : done.openedNext ? "level" : null);
   return (
+    <>
+    {moment && (
+      <BigMoment title={t(moment === "unit" ? "moments.unitDone.title" : "moments.levelOpen.title")} onClose={() => setMoment(null)}>
+        {moment === "unit" ? t("moments.unitDone.body") : t("moments.levelOpen.body", { level: t(`levels.${level + 1}`) })}
+      </BigMoment>
+    )}
+    <ResultCheer score={score} pass={PASS} newBest={done.newBest} quiet={moment !== null}>
+      <StickerRow stickers={done.stickers} />
+    </ResultCheer>
     <Content className="card">
       <div style={{ textAlign: "center" }}>
         <div className="sub">
           {c(`acts.${act.id}.n`)} · {t("level", { name: t(`levels.${level}`, { lng: "he" }), lng: "he" })}
         </div>
-        <div style={{ fontSize: 54 }}>{score >= 90 ? "🏆" : passed ? "🌟" : score >= 50 ? "💪" : "🌱"}</div>
-        <div className="result-big">{score}%</div>
+        <div className="result-big">
+          <CountUp to={score} suffix="%" />
+        </div>
         <div>{c("finish.outOf", { good: result.correct, unit, total: result.total })}</div>
         <h2 style={{ marginBlockStart: 8 }}>{c(score >= 90 ? "finish.msg90" : passed ? "finish.msgPass" : score >= 50 ? "finish.msg50" : "finish.msgLow")}</h2>
       </div>
@@ -72,6 +92,7 @@ function ResultScreen({ act, level, base, done, saveState, onAgain, onHelp }: { 
         </button>
       </div>
     </Content>
+    </>
   );
 }
 
@@ -97,9 +118,17 @@ export default function Play({ session, base, unlockAll }: UnitPagesProps) {
     const score = result.score ?? Math.round((result.correct / result.total) * 100);
     const wasOpen = isUnlocked(progress, level + 1, RULES, unlockAll);
     const wasAllDone = allLevelsPassed(progress, RULES);
-    const best = progress.best.map((b, i) => (i === level ? { ...b, [act!.id]: Math.max(b[act!.id] ?? 0, score) } : b));
-    const after = { ...progress, best };
-    setDone({ result, score, openedNext: !wasOpen && isUnlocked(after, level + 1, RULES, unlockAll), allDone: !wasAllDone && allLevelsPassed(after, RULES) });
+    const after = withRound(progress, { activityId: act!.id, level, score });
+    const oldBest = progress.best[level][act!.id];
+    setDone({
+      result,
+      score,
+      openedNext: !wasOpen && isUnlocked(after, level + 1, RULES, unlockAll),
+      allDone: !wasAllDone && allLevelsPassed(after, RULES),
+      // A first round has nothing to beat, so it is not called a record.
+      newBest: oldBest !== undefined && score > oldBest,
+      stickers: newStickers(progress, after, RULES),
+    });
     save.mutate({ unitId: UNIT_ID, activityId: act!.id, level, score, correct: result.correct, total: result.total, topics: result.topics });
     window.scrollTo(0, 0);
   }
@@ -136,8 +165,10 @@ export default function Play({ session, base, unlockAll }: UnitPagesProps) {
               {t("common.toTasks")}
             </button>
           </div>
-          <Content>{Game ? <Game key={round} {...props} /> : isQuizId(act.id) ? <Quiz key={round} quizId={act.id} {...props} /> : null}</Content>
-          <div className="footer">
+          <PlayFxProvider key={round}>
+            <Content>{Game ? <Game {...props} /> : isQuizId(act.id) ? <Quiz quizId={act.id} {...props} /> : null}</Content>
+          </PlayFxProvider>
+          <div className="footer play-end">
             <button type="button" className="btn home" onClick={leave}>
               {t("common.backToTasks")}
             </button>

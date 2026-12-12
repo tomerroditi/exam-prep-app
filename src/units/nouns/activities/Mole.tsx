@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { MCFG, MOLE } from "../../../content/nouns";
 import { c } from "../../../content/nouns/strings";
 import { Html } from "../../../components/ui";
+import { usePlayFx } from "../../../rewards/PlayFx";
 import type { ActivityProps } from "../types";
 import { pick, record, useTimers, type Tally } from "../util";
 import { ArcadeReview, arcadeScore, buildSequence, type ArcadeItem } from "./arcade";
@@ -26,6 +27,7 @@ export default function Mole({ level, onFinish, onHelp }: ActivityProps) {
   const game = useRef({ hits: 0, wrong: [] as ArcadeItem[], missed: [] as string[], shown: 0, live: 0, over: false, busy: new Set<number>(), done: new Set<number>(), nextId: 0 });
   const tally = useRef<Tally>({});
   const after = useTimers();
+  const cheer = usePlayFx();
   const g = game.current;
 
   const patch = (hole: number, id: number, change: Partial<Rabbit> | null) =>
@@ -83,9 +85,11 @@ export default function Mole({ level, onFinish, onHelp }: ActivityProps) {
     after(pop, cfg.gap * (0.8 + Math.random() * 0.5));
   }
 
-  function tap(hole: number, rabbit: Rabbit) {
+  function tap(hole: number, rabbit: Rabbit, el: Element) {
     if (g.done.has(rabbit.id) || g.over) return;
     g.done.add(rabbit.id);
+    if (rabbit.item.noun) cheer.right(el);
+    else cheer.wrong();
     if (rabbit.item.noun) g.hits++;
     else g.wrong.push(rabbit.item);
     record(tally.current, "noun", rabbit.item.noun);
@@ -114,7 +118,7 @@ export default function Mole({ level, onFinish, onHelp }: ActivityProps) {
           {holes.map((rabbit, hole) => (
             <div key={hole} className="hole">
               {rabbit && (
-                <button type="button" key={rabbit.id} className={`mole ${rabbit.up ? "up" : ""} ${rabbit.state === "idle" ? "" : rabbit.state}`} onClick={() => tap(hole, rabbit)}>
+                <button type="button" key={rabbit.id} className={`mole ${rabbit.up ? "up" : ""} ${rabbit.state === "idle" ? "" : rabbit.state}`} onClick={(e) => tap(hole, rabbit, e.currentTarget)}>
                   <span className="ear l" />
                   <span className="ear r" />
                   <span className="sign">{rabbit.state === "hit" ? `🥕 ${rabbit.item.w}` : rabbit.item.w}</span>

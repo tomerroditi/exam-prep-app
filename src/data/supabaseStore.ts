@@ -20,6 +20,7 @@ const toClass = (r: any): ClassRoom => ({
   schoolId: r.school_id,
   grade: r.grade,
   classNumber: r.class_number,
+  soundOn: r.sound_on ?? true,
   createdAt: r.created_at,
 });
 const toClassUnit = (r: any): ClassUnit => ({ classId: r.class_id, unitId: r.unit_id, unlockAll: r.unlock_all });
@@ -189,6 +190,11 @@ export function createSupabaseStore(sb: SupabaseClient, config: { url: string; a
 
     async setClassUnitUnlockAll(classId, unitId, unlockAll) {
       const { error } = await sb.from("class_units").update({ unlock_all: unlockAll }).eq("class_id", classId).eq("unit_id", unitId);
+      if (error) fail(error);
+    },
+
+    async setClassSound(classId, soundOn) {
+      const { error } = await sb.from("classes").update({ sound_on: soundOn }).eq("id", classId);
       if (error) fail(error);
     },
 
