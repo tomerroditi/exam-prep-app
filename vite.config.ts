@@ -18,8 +18,10 @@ export default defineConfig({
         runtimeCaching: [],
       },
       manifest: {
-        name: "Exam Prep",
-        short_name: "Exam Prep",
+        name: "כאן לומדים בכיף",
+        short_name: "לומדים בכיף",
+        lang: "he",
+        dir: "rtl",
         start_url: "/",
         display: "standalone",
         theme_color: "#1d4ed8",
