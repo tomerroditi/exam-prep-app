@@ -3,7 +3,6 @@ import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuthOptions, useSchoolClasses, useSchools, useSetSession } from "../app/session";
 import Captcha from "../components/Captcha";
-import { c } from "../content/nouns/strings";
 import { DataError, store } from "../data";
 
 /** A captcha token for one sign-in attempt, when the backend asks for one. */
@@ -236,9 +235,8 @@ export default function Welcome() {
   return (
     <div className="welcome">
       {tab === "student" ? <Mascot className="stack" mood="encouraging" size={104} say={t("mascot.welcome", { mascot: t("mascot.name") })} /> : <div className="emo">🎈</div>}
-      <span className="tag">{c("unit.tag")}</span>
-      <h1>{c("unit.title")}</h1>
-      <p className="sub">{c("unit.tagline")}</p>
+      <h1>{t("appName")}</h1>
+      <p className="sub">{t("welcome.tagline")}</p>
       <div className="tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === "student"} className={`btn ${tab === "student" ? "sel" : ""}`} onClick={() => setTab("student")}>
           {t("welcome.studentTab")}

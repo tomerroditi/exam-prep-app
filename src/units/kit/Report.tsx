@@ -1,24 +1,23 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { classLabel } from "../../../app/labels";
-import { useMyProgress } from "../../../app/session";
-import { Content } from "../../../components/ui";
-import { UNIT_ID } from "../../../content/nouns";
-import type { UnitPagesProps } from "../../types";
-import { LEVEL_COUNT } from "../config";
-import { reportText } from "../report";
-import { RULES } from "../rules";
+import { classLabel } from "../../app/labels";
+import { useMyProgress } from "../../app/session";
+import { Content } from "../../components/ui";
+import type { UnitPagesProps } from "../types";
+import { useKit } from "./context";
+import { reportText } from "./reportText";
 
 export default function Report({ session, base, unlockAll }: UnitPagesProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { progress, isPending } = useMyProgress(session, UNIT_ID, RULES);
+  const kit = useKit();
+  const { progress, isPending } = useMyProgress(session, kit.id, kit.rules);
   const [copied, setCopied] = useState(false);
   if (isPending) return <p className="sub">{t("common.loading")}</p>;
 
-  const levelNames = Array.from({ length: LEVEL_COUNT }, (_, i) => t(`levels.${i}`, { lng: "he" }));
-  const text = reportText(progress, { name: session.profile.displayName, className: session.classRoom ? classLabel(t, session.classRoom, "he") : "", unlockAll }, levelNames);
+  const levelNames = Array.from({ length: kit.rules.levelCount }, (_, i) => t(`levels.${i}`, { lng: kit.locale }));
+  const text = reportText(kit, progress, { name: session.profile.displayName, className: session.classRoom ? classLabel(t, session.classRoom, kit.locale) : "", unlockAll }, levelNames);
 
   return (
     <>
@@ -32,7 +31,7 @@ export default function Report({ session, base, unlockAll }: UnitPagesProps) {
         <p className="sub" style={{ marginBlockStart: 0 }}>
           {t("report.teacherSees")}
         </p>
-        <Content>
+        <Content locale={kit.locale} dir={kit.dir}>
           <pre className="report">{text}</pre>
         </Content>
         <div className="footer" style={{ marginBlockStart: 14 }}>

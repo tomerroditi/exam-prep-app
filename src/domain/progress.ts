@@ -8,6 +8,13 @@ export interface ProgressRules {
   need: number;
   /** Ids of activities that count toward passing a level. */
   scoredIds: string[];
+  /** Passed activities in a level for two stars and for three. One star is `need`. Default: 6 and 9. */
+  stars?: [two: number, three: number];
+  /**
+   * Close an activity at a level when it was already passed at an easier one, as long as enough
+   * other activities are left to pass the level. Default: on.
+   */
+  blockRepeats?: boolean;
 }
 
 export interface Progress {
@@ -48,7 +55,8 @@ export function isUnlocked(p: Progress, level: number, rules: ProgressRules, unl
 
 export function starsFor(p: Progress, level: number, rules: ProgressRules): number {
   const n = passedCount(p, level, rules);
-  return n >= 9 ? 3 : n >= 6 ? 2 : n >= rules.need ? 1 : 0;
+  const [two, three] = rules.stars ?? [6, 9];
+  return n >= three ? 3 : n >= two ? 2 : n >= rules.need ? 1 : 0;
 }
 export const starString = (n: number) => "★".repeat(n) + "☆".repeat(3 - n);
 
@@ -62,7 +70,7 @@ export function freeActivities(p: Progress, level: number, rules: ProgressRules)
 }
 /** An activity already passed at an easier level is closed here, to push children to new ones. */
 export function isBlocked(p: Progress, id: string, level: number, rules: ProgressRules, unlockAll = false): boolean {
-  if (unlockAll || !rules.scoredIds.includes(id)) return false;
+  if (unlockAll || rules.blockRepeats === false || !rules.scoredIds.includes(id)) return false;
   return usedBefore(p, id, level, rules) >= 0 && freeActivities(p, level, rules).length >= rules.need;
 }
 

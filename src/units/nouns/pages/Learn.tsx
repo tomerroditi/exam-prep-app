@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Content, Html } from "../../../components/ui";
-import { lessonHtml, type Topic } from "../../../content/nouns";
+import { CONTENT_DIR, CONTENT_LOCALE, lessonHtml, type Topic } from "../../../content/nouns";
 import { c } from "../../../content/nouns/strings";
 
 const SECTIONS: { topic: Topic; color: string }[] = [
@@ -27,7 +27,7 @@ export default function Learn({ base }: { base: string }) {
           {t("common.toTasks")}
         </button>
       </div>
-      <Content>
+      <Content locale={CONTENT_LOCALE} dir={CONTENT_DIR}>
         <nav className="jump">
           {SECTIONS.map(({ topic }) => (
             <a

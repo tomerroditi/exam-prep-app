@@ -1,7 +1,5 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { CONTENT_DIR, CONTENT_LOCALE, helpHtml, type Topic } from "../content/nouns";
-import { c } from "../content/nouns/strings";
 
 /**
  * Renders trusted HTML that ships in the repo (unit explanations and feedback).
@@ -13,9 +11,9 @@ export function Html({ html, as: Tag = "div", className }: { html: string; as?: 
 
 /**
  * Wraps teaching content so it keeps its own language and direction under any UI locale.
- * Shared screens pass the unit's `locale` and `dir`; inside a unit the defaults are its own.
+ * The caller passes the unit's own `locale` and `dir`.
  */
-export function Content({ children, className, locale = CONTENT_LOCALE, dir = CONTENT_DIR }: { children: ReactNode; className?: string; locale?: string; dir?: "rtl" | "ltr" }) {
+export function Content({ children, className, locale, dir }: { children: ReactNode; className?: string; locale: string; dir: "rtl" | "ltr" }) {
   return (
     <div lang={locale} dir={dir} className={className}>
       {children}
@@ -28,21 +26,6 @@ export function Modal({ children, wide, onClose }: { children: ReactNode; wide?:
     <div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.target === e.currentTarget && onClose?.()}>
       <div className={`card ${wide ? "wideM" : ""}`}>{children}</div>
     </div>
-  );
-}
-
-export function HelpModal({ topic, onClose }: { topic: Topic; onClose: () => void }) {
-  return (
-    <Modal wide onClose={onClose}>
-      <Content>
-        <Html html={helpHtml(topic)} />
-        <div className="footer" style={{ marginBlockStart: 10 }}>
-          <button type="button" className="btn primary" onClick={onClose}>
-            {c("q.gotIt")}
-          </button>
-        </div>
-      </Content>
-    </Modal>
   );
 }
 

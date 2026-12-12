@@ -1,16 +1,18 @@
 import { useRef, useState } from "react";
 import { c } from "../../../content/nouns/strings";
 import { Content, Modal } from "../../../components/ui";
+import { CONTENT_DIR, CONTENT_LOCALE } from "../../../content/nouns";
 import { mixedQuestions } from "../generators";
 import type { ActivityProps } from "../types";
 import { record, type Tally } from "../util";
-import { QuestionCard } from "./QuestionCard";
+import { QuestionCard } from "../../kit/QuestionCard";
 
 const COLORS = ["#ff5c8a", "#7b61ff", "#ff9f1c", "#2ec4b6", "#3a86ff", "#e63946", "#8ac926", "#f15bb5"];
-const PER_TOPIC = 3;
+// Three boxes for each of the four multiple-choice topics.
+const BOXES = 12;
 
 export default function Boxes({ level, onFinish, onHelp }: ActivityProps) {
-  const [questions] = useState(() => mixedQuestions(level, PER_TOPIC));
+  const [questions] = useState(() => mixedQuestions(level, BOXES));
   const [results, setResults] = useState<(boolean | null)[]>(() => questions.map(() => null));
   const [openBox, setOpenBox] = useState<number | null>(null);
   const tally = useRef<Tally>({});
@@ -45,7 +47,7 @@ export default function Boxes({ level, onFinish, onHelp }: ActivityProps) {
       </div>
       {openBox !== null && (
         <Modal wide>
-          <Content>
+          <Content locale={CONTENT_LOCALE} dir={CONTENT_DIR}>
             <div className="row">
               <span className="tag">{c("boxes.box", { k: openBox + 1 })}</span>
               <button type="button" className="btn help" onClick={() => onHelp(questions[openBox].topic)}>

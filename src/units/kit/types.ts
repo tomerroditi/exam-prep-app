@@ -1,0 +1,83 @@
+// The unit kit: the screens most units share (level picker, play frame, result, report, class
+// progress, bonus games), written once. A unit hands the kit its content, its activities and
+// its rules as a `UnitKit`; whatever is special about the unit stays in the unit.
+import type { ComponentType, ReactNode } from "react";
+import type { TopicTally } from "../../data/types";
+import type { ProgressRules } from "../../domain/progress";
+
+export interface KitActivity {
+  /** Saved in `attempts.activity_id`. The activity called "learn" is the unit's lesson page. */
+  id: string;
+  icon: string;
+  bg: string;
+  color: string;
+  /** Counts toward passing a level. */
+  scored: boolean;
+  wide?: boolean;
+  game?: boolean;
+  /** The topic whose explanation helps most with this activity. */
+  topic?: string;
+}
+
+export interface ActivityResult {
+  correct: number;
+  total: number;
+  /** Overrides correct/total when the game scores differently (penalties, move counts). */
+  score?: number;
+  topics: Record<string, TopicTally>;
+  /** Extra review block shown on the result screen. */
+  extra?: ReactNode;
+}
+
+export interface ActivityProps {
+  level: number;
+  onFinish: (result: ActivityResult) => void;
+  /** Opens the unit's explanation of a topic. Does nothing in a unit without explanations. */
+  onHelp: (topic: string) => void;
+}
+
+/** One multiple-choice question, as the unit's author wrote it. */
+export interface Question {
+  topic: string;
+  /** The word or sentence being asked about; used to avoid repeats in mixed rounds. */
+  key: string;
+  head: string;
+  body: ReactNode;
+  opts: string[];
+  ans: string;
+  /** Explanation HTML (trusted unit content). */
+  after: string;
+  optsClass?: "one" | "three";
+  /** How an option is shown, when that is more than its text. */
+  optLabel?: (opt: string) => ReactNode;
+}
+
+export interface UnitKit {
+  /** Equals `units.id` in the database. */
+  id: string;
+  icon: string;
+  locale: string;
+  dir: "rtl" | "ltr";
+  rules: ProgressRules;
+  activities: KitActivity[];
+  /**
+   * The unit's content strings. The kit reads `unit.*`, `acts.<id>.n|p`, `q.*`, `finish.*`,
+   * `report.*` and `topics.<topic>`: a new unit's strings file starts as a copy of those keys.
+   */
+  c: (key: string, vars?: Record<string, unknown>) => string;
+  cList: (key: string) => string[];
+  /** The unit's lesson page. It reads the level from `?level=` if it needs one. */
+  Learn: ComponentType<{ base: string }>;
+  /** The game or quiz for a scored activity. */
+  renderActivity: (activity: KitActivity, props: ActivityProps) => ReactNode;
+  /** A mixed round of the unit's own multiple-choice questions, for bonus games. */
+  mixedQuestions: (level: number, count: number) => Question[];
+  /** Explanation HTML for a topic (trusted unit content). Without it the unit has no help buttons. */
+  helpHtml?: (topic: string) => string;
+  /** A level's one-line description, when the unit words its own. */
+  levelDesc?: (level: number) => string;
+  /** What a round counts, for "8 <thing> out of 10". Default: right answers. */
+  resultUnit?: (activityId: string) => string;
+  /** A review of the questions a quiz round got wrong, for the result screen. */
+  reviewMissed?: (missed: Question[]) => ReactNode;
+}

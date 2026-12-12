@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { c, cList } from "../../../content/nouns/strings";
-import { Html } from "../../../components/ui";
-import { usePlayFx } from "../../../rewards/PlayFx";
-import type { Question } from "../types";
-import { pick } from "../util";
+import { Html } from "../../components/ui";
+import { usePlayFx } from "../../rewards/PlayFx";
+import { useKit } from "./context";
+import type { Question } from "./types";
+import { pick } from "./util";
 
-/** One multiple-choice question with its feedback. Shared by the quiz rounds and the surprise boxes. */
+/** One multiple-choice question with its feedback. Shared by quiz rounds, bonus games and a unit's own games. */
 export function QuestionCard({
   q,
   onAnswer,
@@ -19,6 +19,7 @@ export function QuestionCard({
   nextLabel: string;
   onHelp: () => void;
 }) {
+  const { c, cList, helpHtml } = useKit();
   const cheer = usePlayFx();
   const [chosen, setChosen] = useState<string | null>(null);
   const [praise] = useState(() => pick(cList("q.praise")));
@@ -43,7 +44,7 @@ export function QuestionCard({
               onAnswer(o === q.ans);
             }}
           >
-            {o}
+            {q.optLabel ? q.optLabel(o) : o}
           </button>
         ))}
       </div>
@@ -52,7 +53,7 @@ export function QuestionCard({
           <b>{ok ? praise : c("q.notQuite")}</b>
           <Html html={q.after} />
           <div className="row" style={{ marginBlockStart: 10 }}>
-            {ok ? (
+            {ok || !helpHtml ? (
               <span />
             ) : (
               <button type="button" className="btn help" onClick={onHelp}>
