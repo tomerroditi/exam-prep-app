@@ -50,7 +50,7 @@ jobs:
             echo "::error::Missing in the 'production' GitHub environment:$missing. See the README, 'Deploying'."
             exit 1
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # A migration reaches production only after the Staging workflow ran it successfully.
