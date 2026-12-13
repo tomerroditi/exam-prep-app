@@ -10,6 +10,10 @@ with Omer), T3 (pending); anonymous sessions S1..S4; parent P1 linked to Dana.
 
 - [x] A signed-out visitor lists schools and, for one school, the grade and number of its classes.
 - [x] A teacher picks a school while pending; an admin approves them.
+- [x] A teacher whose school is not listed requests it (name and city); asking again replaces the
+      request, and choosing a listed school withdraws it. A rejected teacher who asks is pending again.
+- [x] An admin reads every school request, adds the school (with a corrected name) or points the
+      request at a listed school, or declines it; the teacher sees the outcome and stays pending.
 - [x] An approved teacher creates a class in their own school and adds students; codes are generated.
 - [x] The teacher renames and removes a student, sets `unlock_all`, and issues a new code.
 - [x] A session with the right class and code becomes that student (case and spaces ignored).
@@ -56,6 +60,10 @@ with Omer), T3 (pending); anonymous sessions S1..S4; parent P1 linked to Dana.
       rejected teacher, an admin, a session without a code, or a signed-out visitor reads bonus
       games. A student sees only their own class's bonus games and cannot add or remove one.
 - [x] A parent links themself to a child, creates a class or requests a school.
+- [x] A school request for a listed school or with no name; an approved teacher with a school
+      requesting one; a teacher writing or changing a request directly, reading another teacher's,
+      or approving or declining one; an admin changing a request directly; approving one twice.
+- [x] A parent, a student or a signed-out visitor requests a school or reads school requests.
 - [x] Anyone signed in writes `units` or `entitlements`.
 - [x] Any table in `public` has RLS off.
 - [x] A teacher, a student or a signed-out visitor reads the audit log.

@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useAllClasses, useSchools, useTeachers } from "../../app/session";
+import { schoolLabel } from "../../app/labels";
+import { useAllClasses, useSchoolRequests, useSchools, useTeachers } from "../../app/session";
 import type { Profile, Session } from "../../data";
 import TeacherActions from "./TeacherActions";
 
@@ -10,8 +11,14 @@ export default function AdminTeachers({ session }: { session: Session }) {
   const teachers = useTeachers();
   const schools = useSchools();
   const classes = useAllClasses();
+  const requests = useSchoolRequests();
 
-  const schoolName = (id?: string | null) => schools.data?.find((s) => s.id === id)?.name ?? t("admin.noSchool");
+  const schoolName = (p: Profile) => {
+    const school = schools.data?.find((s) => s.id === p.schoolId);
+    if (school) return school.name;
+    const request = requests.data?.find((r) => r.teacherId === p.id && r.status === "pending");
+    return request ? t("admin.asksForSchool", { school: schoolLabel(request) }) : t("admin.noSchool");
+  };
   const classCount = (teacherId: string) => (classes.data ?? []).filter((cl) => cl.teacherId === teacherId).length;
   const pending = (teachers.data ?? []).filter((p) => p.status === "pending");
   const others = (teachers.data ?? []).filter((p) => p.status !== "pending");
@@ -27,7 +34,7 @@ export default function AdminTeachers({ session }: { session: Session }) {
           <bdi dir="ltr">{p.email}</bdi>
         </div>
         <div className="sub" dir="auto">
-          {schoolName(p.schoolId)} · {t("admin.classCount", { count: classCount(p.id) })}
+          {schoolName(p)} · {t("admin.classCount", { count: classCount(p.id) })}
         </div>
       </div>
       <TeacherActions session={session} teacher={p} />

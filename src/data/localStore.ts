@@ -2,7 +2,7 @@
 // It follows the same access rules the RLS policies enforce, so screens behave the same in both
 // modes. One difference, so a demo is usable alone: the first teacher account on the device
 // becomes an approved admin.
-import { DataError, type Attempt, type ClassRoom, type ClassUnit, type DataStore, type Profile, type School, type Session, type Student } from "./types";
+import { DataError, type Attempt, type ClassRoom, type ClassUnit, type DataStore, type Profile, type School, type SchoolRequest, type Session, type Student } from "./types";
 
 const KEY = "exam-prep:local-db:v2";
 
@@ -10,6 +10,7 @@ interface Db {
   profiles: Profile[];
   credentials: { email: string; profileId: string; salt: string; hash: string }[];
   schools: School[];
+  schoolRequests: SchoolRequest[];
   classes: ClassRoom[];
   classUnits: ClassUnit[];
   classBonusGames: { classId: string; gameId: string }[];
@@ -27,6 +28,7 @@ const empty = (): Db => ({
   profiles: [],
   credentials: [],
   schools: [{ id: id(), name: "בית ספר לדוגמה · Demo school", city: "" }],
+  schoolRequests: [],
   classes: [],
   classUnits: [],
   classBonusGames: [],
@@ -90,7 +92,9 @@ function currentSession(db: Db): Session | null {
     };
   }
   const profile = db.profiles.find((p) => p.id === db.session?.id);
-  return profile ? { profile, school: db.schools.find((s) => s.id === profile.schoolId) } : null;
+  if (!profile) return null;
+  const schoolRequest = db.schoolRequests.find((r) => r.teacherId === profile.id);
+  return { profile, school: db.schools.find((s) => s.id === profile.schoolId), ...(schoolRequest && { schoolRequest }) };
 }
 
 function requireTeacher(db: Db): Profile {
@@ -201,6 +205,22 @@ export function createLocalStore(): DataStore {
       if (me.status === "approved" && me.schoolId) throw new DataError("not_allowed");
       me.schoolId = schoolId;
       if (me.status === "rejected") me.status = "pending";
+      db.schoolRequests = db.schoolRequests.filter((r) => r.teacherId !== me.id);
+      save(db);
+      return currentSession(db) as Session;
+    },
+
+    async requestNewSchool(name, city) {
+      const db = load();
+      const me = requireTeacher(db);
+      const wanted = { name: normName(name), city: normName(city) };
+      if (!wanted.name) throw new DataError("not_allowed");
+      if (db.schools.some((s) => s.name === wanted.name && s.city === wanted.city)) throw new DataError("school_exists");
+      if (me.status === "approved" && me.schoolId) throw new DataError("not_allowed");
+      me.schoolId = null;
+      if (me.status === "rejected") me.status = "pending";
+      db.schoolRequests = db.schoolRequests.filter((r) => r.teacherId !== me.id);
+      db.schoolRequests.push({ teacherId: me.id, ...wanted, status: "pending", createdAt: now() });
       save(db);
       return currentSession(db) as Session;
     },
@@ -349,6 +369,45 @@ export function createLocalStore(): DataStore {
       db.schools.push(school);
       save(db);
       return school;
+    },
+
+    async listSchoolRequests() {
+      const db = load();
+      requireAdmin(db);
+      return [...db.schoolRequests].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    },
+
+    async approveSchoolRequest(teacherId, choice) {
+      const db = load();
+      requireAdmin(db);
+      if (!db.schoolRequests.some((r) => r.teacherId === teacherId)) throw new DataError("not_allowed");
+      let school: School | undefined;
+      if ("schoolId" in choice) {
+        school = db.schools.find((s) => s.id === choice.schoolId);
+        if (!school) throw new DataError("not_allowed");
+      } else {
+        const wanted = { name: normName(choice.name), city: normName(choice.city) };
+        if (!wanted.name) throw new DataError("not_allowed");
+        school = db.schools.find((s) => s.name === wanted.name && s.city === wanted.city);
+        if (!school) {
+          school = { id: id(), ...wanted };
+          db.schools.push(school);
+        }
+      }
+      const teacher = db.profiles.find((p) => p.id === teacherId && p.role === "teacher");
+      if (teacher) teacher.schoolId = school.id;
+      db.schoolRequests = db.schoolRequests.filter((r) => r.teacherId !== teacherId);
+      save(db);
+      return school.id;
+    },
+
+    async rejectSchoolRequest(teacherId) {
+      const db = load();
+      requireAdmin(db);
+      const request = db.schoolRequests.find((r) => r.teacherId === teacherId);
+      if (!request) throw new DataError("not_allowed");
+      request.status = "rejected";
+      save(db);
     },
 
     async listAllClasses() {
