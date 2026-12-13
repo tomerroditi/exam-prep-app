@@ -71,7 +71,7 @@ jobs:
             exit 1
           fi
           echo "Every migration ran on staging first (last successful Staging run: $sha)."
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
