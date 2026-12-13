@@ -25,7 +25,13 @@ What gets cached is decided by who owns the data.
 
 ## PWA
 
-- `registerType: "autoUpdate"` with a visible "new version available" prompt.
+- `registerType: "prompt"`: a new build downloads in the background and waits until the user taps
+  Reload on the "new version available" banner (`components/UpdateBanner.tsx`). Never
+  `"autoUpdate"`: it reloads the page by itself, and a child mid-round loses the round.
+- An open tab checks for a new build every hour and when it comes back into view: the app changes
+  screens without loading pages, so the browser's own check is not enough.
+- The footer shows the build label (short commit and build date, `__APP_BUILD__`), so a bug report
+  can say which build it came from. It carries nothing about the user.
 - Installable is not offline. Offline means the shell loads and says so; offline answering is a
   sync problem that is out of scope.
 - iOS never prompts to install: the app needs its own one-time hint on iOS Safari, and a real

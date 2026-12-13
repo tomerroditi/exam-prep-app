@@ -335,7 +335,8 @@
   "pwa": {
     "updateAvailable": "A new version is available.",
     "reload": "Reload",
-    "offline": "You are offline."
+    "offline": "You are offline.",
+    "build": "Version {{build}}"
   },
   "notFound": "Page not found",
   "grades": {

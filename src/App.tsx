@@ -1,7 +1,7 @@
 import { Link, Navigate, Route, Routes, ScrollRestoration } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useRegisterSW } from "virtual:pwa-register/react";
 import { useSession } from "./app/session";
+import UpdateBanner from "./components/UpdateBanner";
 import { store, type Session } from "./data";
 import { locales, type Locale } from "./i18n";
 import AdminClass from "./routes/admin/AdminClass";
@@ -94,23 +94,12 @@ function routesFor(session: Session | null) {
 export default function App() {
   const { t } = useTranslation();
   const session = useSession();
-  const {
-    needRefresh: [needRefresh],
-    updateServiceWorker,
-  } = useRegisterSW();
   // Teachers work with tables; children get the narrow column the activities were drawn for.
   const wide = session.data?.profile.role === "teacher";
 
   return (
     <div className={`app ${wide ? "wide" : ""}`}>
-      {needRefresh && (
-        <div className="banner" role="status">
-          {t("pwa.updateAvailable")}
-          <button type="button" className="btn small" onClick={() => void updateServiceWorker(true)}>
-            {t("pwa.reload")}
-          </button>
-        </div>
-      )}
+      <UpdateBanner />
       {session.isPending ? <p className="sub">{t("common.loading")}</p> : (
         <Routes>
           {/* Open to everyone, before any session routing: Google sign-in links to both. */}
@@ -133,6 +122,8 @@ export default function App() {
             {t("legal.termsLink")}
           </Link>
         </nav>
+        {/* Which build this device runs: what to read out when reporting a problem. */}
+        <p className="demo-note" dir="ltr">{t("pwa.build", { build: __APP_BUILD__ })}</p>
       </footer>
     </div>
   );
