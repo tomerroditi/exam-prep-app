@@ -64,11 +64,12 @@ export default function StudentLayout({ session }: { session: Session }) {
             <BottomTab to="/stickers" icon="🎖️">
               {t("nav.stickersShort")}
             </BottomTab>
+            <MuteButton look="tab" />
           </>
         }
-        quick={<MuteButton />}
         foot={
           <>
+            <MuteButton look="side" />
             <div className="side-who">
               <span className="avatar small" aria-hidden="true">
                 {name.charAt(0)}

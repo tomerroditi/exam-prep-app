@@ -35,7 +35,9 @@
     "controlPanel": "Control panel",
     "stickers": "My stickers",
     "soundOn": "Sound is on. Tap to mute",
-    "soundOff": "Sound is muted. Tap to turn it on"
+    "soundOff": "Sound is muted. Tap to turn it on",
+    "soundShortOn": "Sound on",
+    "soundShortOff": "Muted"
   },
   "subjects": {
     "hebrew-language": "Hebrew"

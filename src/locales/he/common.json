@@ -35,7 +35,9 @@
     "controlPanel": "לוח בקרה",
     "stickers": "המדבקות שלי",
     "soundOn": "הצלילים פועלים. לחיצה משתיקה",
-    "soundOff": "הצלילים מושתקים. לחיצה מפעילה"
+    "soundOff": "הצלילים מושתקים. לחיצה מפעילה",
+    "soundShortOn": "צלילים",
+    "soundShortOff": "מושתק"
   },
   "subjects": {
     "hebrew-language": "עברית"

@@ -314,15 +314,14 @@ textarea.text{min-block-size:120px;resize:vertical}
 .side-label{min-inline-size:0;overflow:hidden;text-overflow:ellipsis}
 .side-head{font-size:13px;font-weight:700;color:var(--muted);padding:12px 10px 4px}
 .side-foot{display:flex;flex-direction:column;gap:8px;border-block-start:2px solid var(--line);padding-block-start:10px}
-.side-quick{display:flex;gap:8px}
+.side-sound{border:0;background:none;font:inherit;cursor:pointer;inline-size:100%;text-align:start}
 .side-who{display:flex;align-items:center;gap:10px}
 .side-who .whoname{min-inline-size:0}
 .side-who .whoname b,.side-who small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side-backdrop,.bottombar{display:none}
 @media(max-width:880px){
   .shell{display:block}
-  .side-quick{display:none}
-  .bottom-quick{flex:1;display:flex;align-items:center;justify-content:center}
+  .side-sound{display:none}
   .sidenav{position:fixed;z-index:46;inset-block:0;inset-inline-start:calc(-1 * min(300px,86vw) - 24px);inline-size:min(300px,86vw);max-block-size:none;border-radius:0;visibility:hidden;transition:inset-inline-start .2s ease,visibility .2s}
   .shell.nav-open .sidenav{inset-inline-start:0;visibility:visible;box-shadow:0 0 40px rgba(43,45,92,.3)}
   .side-backdrop{display:block;position:fixed;inset:0;z-index:45;border:0;padding:0;background:rgba(43,45,92,.35);cursor:pointer}

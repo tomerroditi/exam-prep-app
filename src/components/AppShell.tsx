@@ -7,12 +7,11 @@ import { useTranslation } from "react-i18next";
  * narrow one a bar at the bottom whose Menu button opens the same sidebar as a drawer.
  *
  * - `nav`: the sidebar's links (`SideLink`, `SideHeading`).
- * - `quick`: what must stay one tap away on a phone too (sound); shown in the sidebar's foot, and on a phone in the bottom bar.
  * - `foot`: who is signed in and the way out, at the bottom of the sidebar.
  * - `tabs`: on a phone, the few main places (`BottomTab`) in a bar at the bottom, in thumb's reach,
  *   beside the Menu button that opens the whole sidebar.
  */
-export function AppShell({ nav, quick, foot, tabs, children }: { nav: ReactNode; quick?: ReactNode; foot: ReactNode; tabs: ReactNode; children: ReactNode }) {
+export function AppShell({ nav, foot, tabs, children }: { nav: ReactNode; foot: ReactNode; tabs: ReactNode; children: ReactNode }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   // The drawer is open for the page it was opened on: following any link closes it.
@@ -35,14 +34,12 @@ export function AppShell({ nav, quick, foot, tabs, children }: { nav: ReactNode;
           {nav}
         </nav>
         <div className="side-foot">
-          {quick && <div className="side-quick">{quick}</div>}
           {foot}
         </div>
       </aside>
       <main className="shell-main">{children}</main>
       <nav className="bottombar" aria-label={t("nav.main")}>
         {tabs}
-        {quick && <div className="bottom-quick">{quick}</div>}
         <button type="button" className={`bottom-tab ${open ? "active" : ""}`} aria-expanded={open} aria-controls="sidenav" onClick={() => setOpenOn(open ? null : pathname)}>
           <span className="bottom-ic" aria-hidden="true">
             {open ? "✕" : "☰"}
