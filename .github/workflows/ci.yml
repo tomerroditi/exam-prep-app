@@ -26,6 +26,27 @@ jobs:
           fi
           echo "Base '$BASE', head '$HEAD': fine."
 
+  # A squash merge turns the pull request title into the commit on `staging`, so the title must
+  # be a Conventional Commit (README "Commit messages and pull request titles").
+  pr-title:
+    if: github.event_name == 'pull_request' && github.head_ref != 'staging'
+    runs-on: ubuntu-latest
+    steps:
+      - name: The pull request title is a Conventional Commit
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|perf|refactor|test|docs|style|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: .+'
+          if ! printf '%s' "$TITLE" | grep -Eq "$pattern"; then
+            echo "::error::Title '$TITLE' is not a Conventional Commit. Use '<type>(<scope>): <what it does>', e.g. 'feat(connectives): add the matching game'. See README 'Commit messages and pull request titles'."
+            exit 1
+          fi
+          if [ "${#TITLE}" -gt 72 ]; then
+            echo "::error::Title is ${#TITLE} characters; keep it to 72."
+            exit 1
+          fi
+          echo "Title '$TITLE': fine."
+
   build:
     runs-on: ubuntu-latest
     steps:

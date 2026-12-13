@@ -6,6 +6,11 @@ Schema, Row Level Security policies and their tests. These come before any UI th
   1. `initial_schema`: identity, classes, content, attempts, entitlements and every policy.
   2. `login_redesign`: schools, students with personal codes, teacher approval, admins
      (see `.claude/rules/accounts-and-login.md`).
+  3. `class_units_and_admin_lists`: units switched on per class; what an admin may see about a class.
+  4. `class_sound`: a teacher can silence the rewards for a class.
+  5. `class_bonus_games`: bonus games switched on per class.
+  6. `unit_connectives`, `unit_persons`, `unit_referents`: one `units` row per new unit.
+  7. `audit_log`: append-only record of who changed accounts, schools, classes and students.
 - `tests/rls.sql` — the access-rule checks as one script. It acts as each role, rolls itself
   back, and its error text is `ALL <n> CHECKS PASSED` or the list of failures. CI runs it on
   every pull request; `npm run check:rls` runs it against the local database.

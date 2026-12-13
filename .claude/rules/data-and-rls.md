@@ -35,6 +35,10 @@ The policies are the entire authorization model. A mistake here is a data leak, 
   `request_school`, `admin_set_teacher_status` and `admin_set_admin`.
 - Student data (`attempts`, `progress_summaries`, `parent_links`) is keyed by `students.id` and
   policies compare it with `current_student_id()`, never with `auth.uid()`.
+- `audit_log` records every change to who can reach children's data (accounts, approval, admin,
+  schools, classes, students, codes). Triggers write it, so a new table of that kind gets a
+  trigger and a branch in `write_audit_log()`, not a call from a screen. It is append-only for
+  everyone and holds ids only: never a child's name, a code or free text.
 - A function that must record something and report a failure returns the failure; it does not
   raise (a raise rolls the record back). `claim_student` is the example.
 

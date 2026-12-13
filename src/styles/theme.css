@@ -17,13 +17,21 @@ h1{font-size:30px;line-height:1.2}h2{font-size:24px;margin-bottom:6px}
 .card{background:#fff;border:none;border-radius:22px;padding:18px;box-shadow:0 6px 0 #f1d9b5,0 10px 24px rgba(43,45,92,.08);margin-bottom:16px}
 input.text,select.text,textarea.text{font:inherit;font-size:19px;border:3px solid #ffd27a;border-radius:14px;padding:10px 14px;min-width:0;width:100%;background:#fffdf5;outline:none}input.text:focus,select.text:focus,textarea.text:focus{border-color:#ff7aa2}
 button{font:inherit;cursor:pointer;color:var(--ink)}
-.btn{background:#fff;border:none;border-radius:16px;padding:10px 18px;box-shadow:0 4px 0 #e2d3f5;font-weight:700;transition:transform .08s}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #e2d3f5}
-.btn.primary{background:#7b61ff;color:#fff;box-shadow:0 4px 0 #5338d9}
+.btn{background:#f3f0ff;color:#4c35c9;border:2px solid #d6ccff;border-radius:16px;padding:10px 18px;box-shadow:0 3px 0 #c4b5fd;font-weight:700;transition:transform .08s,background-color .15s,border-color .15s}
+.btn:hover:not(:disabled){background:#e9e3ff;border-color:#b9a8ff}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #c4b5fd}
+.btn:focus-visible{outline:3px solid #7b61ff;outline-offset:2px}
+.btn.primary{background:#7b61ff;color:#fff;border-color:#6a4ff5;box-shadow:0 3px 0 #5338d9}
+.btn.primary:hover:not(:disabled){background:#6d52f7;border-color:#5f44ec}
+.btn.primary:active:not(:disabled){box-shadow:0 1px 0 #5338d9}
 .btn.big{font-size:20px;padding:14px 26px;width:100%}
-.btn.small{padding:4px 10px;font-size:14px}
-.btn.help{background:#fff4c7;box-shadow:0 4px 0 #f2c94c;font-size:15px;padding:6px 14px}
-.btn.home{background:#ffe0ec;box-shadow:0 4px 0 #ff8fae;font-size:16px;padding:8px 14px;white-space:nowrap}
+.btn.small{padding:6px 14px;font-size:14px;border-radius:12px}
+.btn.help{background:#fff4c7;color:#7a5a00;border-color:#f6d77a;box-shadow:0 3px 0 #e8bf3c;font-size:15px;padding:6px 14px}
+.btn.help:hover:not(:disabled){background:#ffecaa;border-color:#f0c955}
+.btn.help:active:not(:disabled){box-shadow:0 1px 0 #e8bf3c}
+.btn.home{background:#ffe8f0;color:#b3244f;border-color:#ffbcd0;box-shadow:0 3px 0 #ff8fae;font-size:16px;padding:8px 14px;white-space:nowrap}
+.btn.home:hover:not(:disabled){background:#ffdbe7;border-color:#ffa3bf}
+.btn.home:active:not(:disabled){box-shadow:0 1px 0 #ff8fae}
 .link{background:none;border:none;text-decoration:underline;color:var(--muted);padding:4px}
 .path{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .lvl{position:relative;border:none;border-radius:20px;padding:12px 8px;text-align:center;background:var(--bg);box-shadow:0 5px 0 var(--sh)}
@@ -301,15 +309,47 @@ textarea.text{min-block-size:120px;resize:vertical}
 .legal{text-align:start;line-height:1.6}.legal h2{font-size:20px;margin-block:18px 4px}.legal p{margin-block:6px}.legal .link{display:inline-block;min-block-size:44px;margin-block-start:12px}
 /* ===== app shell: pages inside a frame (student, teacher, control panel) ===== */
 .app.wide{max-width:1040px}
-.shellbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:18px;padding:8px 12px;margin-block-end:16px;box-shadow:0 4px 0 #f1d9b5}
-.shellbar .brand{font-family:'Suez One',serif;font-size:18px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-block-size:44px;padding-inline:6px}
-.shellbar .who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.shellbar .who small{display:block}
-.shellbar .whoname{min-inline-size:0}
-.shellbar .whoname b{display:block;max-inline-size:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:520px){.shellbar{flex-wrap:nowrap}.shellbar .who{flex-wrap:nowrap;min-inline-size:0}.shellbar .wide-only{display:none}.shellbar .brand{font-size:24px}.shellbar .whoname b{max-inline-size:7em}}
-.navlinks{display:flex;gap:8px;flex-wrap:wrap}
-a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+/* The sidebar frame (AppShell): a sidebar beside the page on a wide screen, a drawer on a narrow one. */
+.app:has(.shell){max-width:1020px}
+.app.wide:has(.shell){max-width:1320px}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+.shell-main{min-inline-size:0}
+.sidenav{position:sticky;inset-block-start:18px;max-block-size:calc(100vh - 36px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 4px 0 #f1d9b5}
+.brand{font-family:'Suez One',serif;font-size:18px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-block-size:44px;padding-inline:6px}
+.brand .authLogo{margin:0}
+.brand .authLogo svg{inline-size:60%;block-size:60%}
+.side-nav{display:flex;flex-direction:column;gap:2px;flex:1}
+.side-link{display:flex;align-items:center;gap:10px;min-block-size:44px;padding:6px 10px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:500}
+.side-link:hover{background:#fff4e0}
+.side-link:focus-visible{outline:3px solid #7b61ff;outline-offset:1px}
+.side-link.active{background:#efeaff;color:#4c35c9;font-weight:700}
+.side-group>.side-link.active:has(+.side-subs .side-link.active){background:none}
+.side-link.sub{font-size:15px;padding-inline-start:22px}
+.side-subs .side-link.sub{padding-inline-start:34px}
+.side-ic{inline-size:1.4em;text-align:center;flex:none}
+.side-label{min-inline-size:0;overflow:hidden;text-overflow:ellipsis}
+.side-head{font-size:13px;font-weight:700;color:var(--muted);padding:12px 10px 4px}
+.side-foot{display:flex;flex-direction:column;gap:8px;border-block-start:2px solid var(--line);padding-block-start:10px}
+.side-sound{border:0;background:none;font:inherit;cursor:pointer;inline-size:100%;text-align:start}
+.side-who{display:flex;align-items:center;gap:10px}
+.side-who .whoname{min-inline-size:0}
+.side-who .whoname b,.side-who small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-backdrop,.more-sheet,.bottombar{display:none}
+@media(max-width:880px){
+  .shell{display:block}
+  .side-sound{display:none}
+  .sidenav{display:none}
+  .side-backdrop{display:block;position:fixed;inset:0;z-index:45;border:0;padding:0;background:rgba(43,45,92,.35);cursor:pointer}
+  .more-sheet{display:flex;flex-direction:column;gap:12px;position:fixed;z-index:46;inset-inline:12px;inset-block-end:calc(80px + env(safe-area-inset-bottom));background:#fff;border-radius:18px;padding:16px;box-shadow:0 8px 32px rgba(43,45,92,.25)}
+  .app:has(.shell){padding-block-end:calc(96px + env(safe-area-inset-bottom))}
+  .bottombar{display:flex;position:fixed;z-index:47;inset-inline:0;inset-block-end:0;background:#fff;box-shadow:0 -4px 16px rgba(43,45,92,.12);border-start-start-radius:18px;border-start-end-radius:18px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .bottom-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-block-size:56px;border:0;background:none;border-radius:14px;color:var(--muted);font:inherit;font-size:13px;font-weight:500;text-decoration:none;cursor:pointer}
+  .bottom-tab .bottom-ic{font-size:22px;line-height:1}
+  .bottom-tab.active{background:#efeaff;color:#4c35c9;font-weight:700}
+  .bottom-tab:focus-visible{outline:3px solid #7b61ff;outline-offset:-3px}
+  .shell .play-buddy{inset-block-end:calc(80px + env(safe-area-inset-bottom))}
+}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn.sel{outline:3px solid #7b61ff}
 .tabs.start{justify-content:flex-start;flex-wrap:wrap}
 a.act{display:block;text-decoration:none;color:var(--ink)}
@@ -390,7 +430,6 @@ ol.names li{padding-block:3px;break-inside:avoid}
 @keyframes herepulse{50%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.mascot *,.stop i{animation:none!important}}
 /* The student bar on a phone: icons, a short name and the way out, on one row. */
-@media(max-width:520px){.shellbar{gap:6px;padding-inline:8px}.shellbar .navlinks{flex-wrap:nowrap;gap:4px}.shellbar .who{gap:6px}.shellbar .avatar,.shellbar .who small{display:none}.shellbar .whoname b{max-inline-size:5.5em}.shellbar .btn{white-space:nowrap;padding-inline:10px}}
 /* On a phone the mascot's corner must not cover the question: it keeps the star and the streak, without the speech bubble. */
 @media(max-width:520px){.play-buddy .bubble{display:none}.play-buddy svg{inline-size:52px;block-size:auto}}
 
@@ -481,6 +520,12 @@ body:has(.welcome,.legalPage){background:#f6f7fb;background-image:none}
 .welcome .btn.primary.big:hover:not(:disabled){background:#4a37c7}
 .welcome .btn.primary.big:active{transform:none;box-shadow:none;background:#3f2fb0}
 .welcome .btn.primary.big:focus-visible{outline:2px solid #5b47e0;outline-offset:2px}
+.welcome .btn.primary.big[aria-busy="true"]{cursor:progress}
+/* The sign-up captcha box: its space is kept from the start so the form does not jump when it loads. */
+.welcome .captcha:not(.onDemand){min-block-size:65px;margin-block-end:12px}
+.welcome .captcha.onDemand:has(iframe){margin-block-end:12px}
+.welcome .notice{margin:0;font-size:14px;line-height:1.5;color:#067647}
+.welcome .notice:not(:empty){margin-block-end:12px;padding:10px 12px;background:#ecfdf3;border:1px solid #abefc6;border-radius:10px}
 .authSwitch{margin:16px 0 0;text-align:center;font-size:14px;color:#667085}
 .authSwitch .link{display:inline-flex;align-items:center;min-block-size:44px;padding-inline:4px;font:inherit;font-weight:600;color:#5b47e0;text-decoration:none;cursor:pointer}
 .authSwitch .link:hover{text-decoration:underline}

@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMyProgress, usePreview, useRecordAttempt } from "../../app/session";
-import { Content, Html, useDialogs } from "../../components/ui";
+import { useLeaveGuard } from "../../components/LeaveGuard";
+import { Content, Html } from "../../components/ui";
 import { allLevelsPassed, isBlocked, isUnlocked } from "../../domain/progress";
 import { newStickers, withRound, type Sticker } from "../../domain/stickers";
 import { BigMoment, CountUp, ResultCheer } from "../../rewards/Celebration";
@@ -99,7 +100,6 @@ function PlayRound({ session, base, unlockAll }: UnitPagesProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const params = useParams();
-  const dialogs = useDialogs();
   const kit = useKit();
   const { c, rules: RULES } = kit;
   const { progress, isPending } = useMyProgress(session, kit.id, RULES);
@@ -110,9 +110,11 @@ function PlayRound({ session, base, unlockAll }: UnitPagesProps) {
 
   const act = kit.activities.find((a) => a.id === params.activityId);
   const level = Number(params.level);
-  if (isPending) return <p className="sub">{t("common.loading")}</p>;
   // The URL is user input: a locked level or a closed activity typed by hand goes back home.
-  const allowed = act?.scored && Number.isInteger(level) && level >= 0 && level < RULES.levelCount && isUnlocked(progress, level, RULES, unlockAll) && (done || !isBlocked(progress, act.id, level, RULES, unlockAll));
+  const allowed = !isPending && act?.scored && Number.isInteger(level) && level >= 0 && level < RULES.levelCount && isUnlocked(progress, level, RULES, unlockAll) && (done || !isBlocked(progress, act.id, level, RULES, unlockAll));
+  // Mid-round, leaving by any way (a button, the sidebar, the browser's Back) asks first.
+  const guard = useLeaveGuard(!!allowed && !done, t("play.leaveConfirm"));
+  if (isPending) return <p className="sub">{t("common.loading")}</p>;
   if (!act || !allowed) return <Navigate to={base} replace />;
 
   function finish(result: ActivityResult) {
@@ -135,7 +137,7 @@ function PlayRound({ session, base, unlockAll }: UnitPagesProps) {
   }
 
   const props: ActivityProps = { level, onFinish: finish, onHelp: setHelpTopic };
-  const leave = () => dialogs.confirm(t("play.leaveConfirm"), () => void navigate(`${base}?level=${level}`));
+  const leave = () => void navigate(`${base}?level=${level}`);
 
   return (
     <>
@@ -176,7 +178,7 @@ function PlayRound({ session, base, unlockAll }: UnitPagesProps) {
         </>
       )}
       {helpTopic && <KitHelp topic={helpTopic} onClose={() => setHelpTopic(null)} />}
-      {dialogs.node}
+      {guard}
     </>
   );
 }

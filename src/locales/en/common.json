@@ -19,20 +19,25 @@
     "signOut": "Sign out",
     "loading": "Loading…",
     "error": "Something went wrong. Please try again.",
-    "captchaFailed": "We couldn't check that this sign-in is real. Try reloading the page.",
+    "captchaFailed": "We couldn't check that this sign-in is real. Please try again.",
     "game": "Game",
     "toTasks": "↩ Tasks",
     "backToTasks": "↩ Back to the tasks"
   },
   "nav": {
     "main": "Main navigation",
+    "more": "More",
+    "closeMore": "Close more options",
+    "closeMoreShort": "Close",
+    "stickersShort": "Stickers",
     "home": "Home",
     "classes": "My classes",
     "controlPanel": "Control panel",
-    "notMe": "👋 Not me?",
     "stickers": "My stickers",
     "soundOn": "Sound is on. Tap to mute",
-    "soundOff": "Sound is muted. Tap to turn it on"
+    "soundOff": "Sound is muted. Tap to turn it on",
+    "soundShortOn": "Sound on",
+    "soundShortOff": "Muted"
   },
   "subjects": {
     "hebrew-language": "Hebrew"
@@ -68,6 +73,7 @@
     "submitUp": "Create account",
     "errBad": "Wrong email or password.",
     "errTaken": "An account with this email already exists.",
+    "errTooMany": "Too many tries. Please try again in a few minutes.",
     "confirmEmail": "We sent you an email. Open the link in it to confirm your address, then sign in here.",
     "errPassword": "The password needs at least 8 characters.",
     "errFields": "Please fill in every field.",
@@ -85,7 +91,6 @@
   "home": {
     "hello": "Hello, {{name}}! 👋",
     "classLine": "Class {{cls}}",
-    "notMeConfirm": "Sign out of {{name}}'s account? Progress is kept; come back with your personal code.",
     "chooseLevel": "Choose a level",
     "passedOf": "{{n}} of {{need}} tasks passed",
     "unlockRule": "To open the next level, pass {{need}} different tasks at the current level with at least {{pass}}%. Every question has a 🤔 help button with an explanation.",

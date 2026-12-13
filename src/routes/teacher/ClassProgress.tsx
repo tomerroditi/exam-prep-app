@@ -43,7 +43,7 @@ export default function ClassProgress() {
       {on.length > 1 && (
         <div className="field">
           <label htmlFor="unit">{t("classPage.pickUnit")}</label>
-          <select id="unit" className="text" value={unit.id} onChange={(e) => setParams({ unit: e.target.value })}>
+          <select id="unit" className="text" value={unit.id} onChange={(e) => setParams({ unit: e.target.value }, { preventScrollReset: true })}>
             {on.map((u) => (
               <option key={u.id} value={u.id} lang={u.contentLocale} dir={u.contentDir}>
                 {u.title()}

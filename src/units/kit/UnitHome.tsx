@@ -83,7 +83,7 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
               type="button"
               className={`lvl ${!all && level === L ? "sel" : ""} ${unlocked ? "" : "locked"}`}
               aria-pressed={!all && level === L}
-              onClick={() => (unlocked ? setParams({ level: String(level) }) : dialogs.notify(t("home.lockedToast", { need: NEED })))}
+              onClick={() => (unlocked ? setParams({ level: String(level) }, { preventScrollReset: true }) : dialogs.notify(t("home.lockedToast", { need: NEED })))}
             >
               <b>
                 {unlocked ? "" : "🔒 "}
@@ -107,7 +107,7 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
           );
         })}
       </div>
-      <button type="button" className={`lvl all ${all ? "sel" : ""}`} aria-pressed={all} onClick={() => setParams({ level: "all" })}>
+      <button type="button" className={`lvl all ${all ? "sel" : ""}`} aria-pressed={all} onClick={() => setParams({ level: "all" }, { preventScrollReset: true })}>
         <b>{t("home.allLevels")}</b>
         <small>{t("home.allLevelsDesc")}</small>
       </button>
