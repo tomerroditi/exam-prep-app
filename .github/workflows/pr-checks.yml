@@ -1,0 +1,54 @@
+name: PR checks
+
+# Checks that read only the pull request itself, not its code. They run again when the title,
+# description or base branch is edited, not only on a push, so fixing a title turns the check
+# green without a new commit. Build, tests and previews stay in ci.yml and run on pushes only.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+# An edit and a push close together check the same pull request: the newest run wins.
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # Changes reach production only through staging: feature branches go into `staging`, and the
+  # only pull request into `main` is the release one, from `staging`.
+  branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: The pull request targets the right branch
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          if [ "$BASE" = "main" ] && [ "$HEAD" != "staging" ]; then
+            echo "::error::Pull requests go into 'staging'. Only the release pull request (staging → main) goes into 'main'. Change the base branch of this pull request to 'staging'."
+            exit 1
+          fi
+          echo "Base '$BASE', head '$HEAD': fine."
+
+  # A squash merge turns the pull request title into the commit on `staging`, so the title must
+  # be a Conventional Commit (README "Commit messages and pull request titles").
+  pr-title:
+    if: github.head_ref != 'staging'
+    runs-on: ubuntu-latest
+    steps:
+      - name: The pull request title is a Conventional Commit
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|perf|refactor|test|docs|style|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: .+'
+          if ! printf '%s' "$TITLE" | grep -Eq "$pattern"; then
+            echo "::error::Title '$TITLE' is not a Conventional Commit. Use '<type>(<scope>): <what it does>', e.g. 'feat(connectives): add the matching game'. See README 'Commit messages and pull request titles'."
+            exit 1
+          fi
+          if [ "${#TITLE}" -gt 72 ]; then
+            echo "::error::Title is ${#TITLE} characters; keep it to 72."
+            exit 1
+          fi
+          echo "Title '$TITLE': fine."

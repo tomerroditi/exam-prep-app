@@ -185,7 +185,8 @@ Commits and pull request titles follow [Conventional Commits](https://www.conven
 - No child's name, code or id, and no credential, in a message (`.claude/rules/children-and-privacy.md`).
 
 The title of a pull request into `staging` must follow the same form: a squash merge makes it the
-commit on `staging`. CI checks it (the `pr-title` job). The release pull request from `staging`
+commit on `staging`. CI checks it (the `pr-title` job in `.github/workflows/pr-checks.yml`), and
+checks it again when the title is edited, so a fixed title needs no new push. The release pull request from `staging`
 into `main` is exempt; title it `release: <date>`.
 
 The types map to semantic versions — `fix` and `perf` a patch, `feat` a minor, `!` a major — so
