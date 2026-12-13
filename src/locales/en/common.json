@@ -91,14 +91,18 @@
     "unlockRule": "To open the next level, pass {{need}} different tasks at the current level with at least {{pass}}%. Every question has a 🤔 help button with an explanation.",
     "unlockRulePlain": "To open the next level, pass {{need}} different tasks at this level with at least {{pass}}%.",
     "unlockedByTeacher": "🔓 Every level and task is open for your class.",
-    "otherTasks": "🔄 Tasks you already passed at an earlier level are greyed out. Pick different tasks at this level to meet new games!",
+    "otherTasks": "🔄 Tasks you already passed at an earlier level are hidden here, so you meet new games. You can find them all under 🌈 All levels.",
     "chooseTask": "Choose a task · {{level}} level",
     "chooseTaskPlain": "Choose a task",
     "doneNote": "✓ Done · play again to improve",
     "retryNote": "Try again to reach {{pass}}%",
-    "usedNote": "✓ Done at {{level}} level – pick another task",
     "lockedToast": "This level is still locked. Pass {{need}} tasks at the previous level first.",
-    "usedToast": "You already passed this task at {{used}} level. At {{level}} level pick another one – {{free}} more tasks are waiting! 🙂"
+    "usedToast": "You already passed this task at {{used}} level. At {{level}} level pick another one – {{free}} more tasks are waiting! 🙂",
+    "allLevels": "🌈 All levels",
+    "allLevelsDesc": "Every task, at every level",
+    "chooseTaskAll": "All tasks · every level",
+    "allLevelsHint": "Each task has a button for every level. Pick the level you want to play.",
+    "playAtLevel": "Play at level"
   },
   "studentHome": {
     "subjects": "My subjects",
