@@ -185,6 +185,11 @@ pre.report{white-space:pre-wrap;font-family:'Rubik',sans-serif;font-size:15px;ba
 .hello{display:flex;align-items:center;gap:12px}
 .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#ffb86b,#ff7aa2);color:#fff;font-family:'Suez One',serif;font-size:26px;display:flex;align-items:center;justify-content:center;flex:none}
 .field{text-align:start;margin:14px 0}.field label{font-weight:700;display:block;margin-bottom:6px}
+/* Fields and buttons on one line: every control and button is the same height and they line up along the bottom. */
+.inline-fields{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-start;gap:12px;margin-block:14px}
+.inline-fields .field{margin:0}
+.inline-fields input.text,.inline-fields select.text,.inline-fields .btn{block-size:56px}
+.inline-fields .btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 .err{color:#ef4b5f;font-weight:700;min-height:1.4em}
 .modal{position:fixed;inset:0;background:rgba(30,42,68,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal .card{max-width:440px;max-height:86vh;overflow-y:auto}

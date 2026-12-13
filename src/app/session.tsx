@@ -26,6 +26,7 @@ const keys = {
   schoolClasses: (schoolId: string) => ["schoolClasses", schoolId] as const,
   authOptions: ["authOptions"] as const,
   teachers: ["teachers"] as const,
+  schoolRequests: ["schoolRequests"] as const,
   allClasses: ["allClasses"] as const,
   classStudentNames: (classId: string) => ["classStudentNames", classId] as const,
 };
@@ -182,6 +183,10 @@ export function useAllClasses() {
 export function useClassStudentNames(classId: string) {
   return useQuery({ queryKey: keys.classStudentNames(classId), queryFn: () => store.listClassStudentNames(classId), enabled: !!classId });
 }
+/** Teachers' requests for schools that are not listed, for the control panel. */
+export function useSchoolRequests() {
+  return useQuery({ queryKey: keys.schoolRequests, queryFn: () => store.listSchoolRequests() });
+}
 export function useAdminActions() {
   const qc = useQueryClient();
   const teachersChanged = () => qc.invalidateQueries({ queryKey: keys.teachers });
@@ -191,6 +196,15 @@ export function useAdminActions() {
     createSchool: useMutation({
       mutationFn: (v: { name: string; city: string }) => store.createSchool(v.name, v.city),
       onSuccess: () => qc.invalidateQueries({ queryKey: keys.schools }),
+    }),
+    // Approving can add a school and gives the teacher one: schools, requests and teachers all change.
+    approveSchoolRequest: useMutation({
+      mutationFn: (v: { teacherId: string; school: { schoolId: string } | { name: string; city: string } }) => store.approveSchoolRequest(v.teacherId, v.school),
+      onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: keys.schools }), qc.invalidateQueries({ queryKey: keys.schoolRequests }), teachersChanged()]),
+    }),
+    rejectSchoolRequest: useMutation({
+      mutationFn: (teacherId: string) => store.rejectSchoolRequest(teacherId),
+      onSuccess: () => qc.invalidateQueries({ queryKey: keys.schoolRequests }),
     }),
   };
 }

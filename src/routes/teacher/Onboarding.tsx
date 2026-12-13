@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
+import { schoolLabel } from "../../app/labels";
 import { useRefreshSession, useSchools, useSetSession } from "../../app/session";
 import { store, type Session } from "../../data";
 import { teacherSetup } from "../../domain/teacherSetup";
+import SchoolRequestForm from "./SchoolRequestForm";
 import SetupGuide from "./SetupGuide";
 import TeacherFeatures from "./TeacherFeatures";
 
@@ -16,6 +18,8 @@ export default function TeacherOnboarding({ session }: { session: Session }) {
   const [schoolId, setSchoolId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [asking, setAsking] = useState(false);
+  const request = session.schoolRequest;
   const { status = "pending", schoolId: mySchool, displayName, isAdmin = false } = session.profile;
   const canChoose = !mySchool || status === "rejected";
   const setup = teacherSetup({ hasSchool: !!mySchool, status, classCount: 0, studentCount: 0 });
@@ -55,6 +59,25 @@ export default function TeacherOnboarding({ session }: { session: Session }) {
           </button>
         </div>
       )}
+      {canChoose && request?.status === "pending" && (
+        <div className="card">
+          <h2>⏳ {t("onboarding.requestPendingTitle")}</h2>
+          <p className="sub" dir="auto">
+            {t("onboarding.requestPendingBody", { school: schoolLabel(request) })}
+          </p>
+          <button type="button" className="btn primary" onClick={() => void refresh()}>
+            {t("onboarding.checkAgain")}
+          </button>
+        </div>
+      )}
+      {canChoose && request?.status === "rejected" && (
+        <div className="card">
+          <h2>{t("onboarding.requestRejectedTitle")}</h2>
+          <p className="sub" dir="auto">
+            {t("onboarding.requestRejectedBody", { school: schoolLabel(request) })}
+          </p>
+        </div>
+      )}
       {canChoose && (
         <form className="card" onSubmit={submit}>
           <div className="field" style={{ marginBlockStart: 0 }}>
@@ -63,7 +86,7 @@ export default function TeacherOnboarding({ session }: { session: Session }) {
               <option value="">{t("welcome.schoolPlaceholder")}</option>
               {(schools.data ?? []).map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.city ? `${s.name} · ${s.city}` : s.name}
+                  {schoolLabel(s)}
                 </option>
               ))}
             </select>
@@ -75,7 +98,14 @@ export default function TeacherOnboarding({ session }: { session: Session }) {
               <Link to="/admin/schools">{t("setup.addSchoolAdmin")}</Link>
             </p>
           ) : (
-            <p className="sub">{t("onboarding.schoolMissing")}</p>
+            !asking && (
+              <p className="sub">
+                {t("onboarding.schoolMissing")}{" "}
+                <button type="button" className="btn small" onClick={() => setAsking(true)}>
+                  {t("onboarding.askToAdd")}
+                </button>
+              </p>
+            )
           )}
           <div className="err" role="alert">
             {error}
@@ -85,6 +115,7 @@ export default function TeacherOnboarding({ session }: { session: Session }) {
           </button>
         </form>
       )}
+      {canChoose && !isAdmin && asking && <SchoolRequestForm onClose={() => setAsking(false)} />}
       <SetupGuide setup={setup} />
       <TeacherFeatures isAdmin={isAdmin} />
     </>
