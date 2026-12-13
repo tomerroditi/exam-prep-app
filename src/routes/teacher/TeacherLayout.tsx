@@ -60,7 +60,14 @@ export default function TeacherLayout({ session }: { session: Session }) {
     <AppShell
       nav={
         <>
-          {canTeach && <ClassLinks session={session} />}
+          {/* Without a school or approval, My classes opens the getting-started page, so it is always there. */}
+          {canTeach ? (
+            <ClassLinks session={session} />
+          ) : (
+            <SideLink to="/teacher" end icon="🏫">
+              {t("nav.classes")}
+            </SideLink>
+          )}
           {isAdmin && (
             <>
               <SideHeading>{t("nav.controlPanel")}</SideHeading>
@@ -76,11 +83,9 @@ export default function TeacherLayout({ session }: { session: Session }) {
       }
       tabs={
         <>
-          {canTeach && (
-            <BottomTab to="/teacher" icon="🏫">
-              {t("nav.classes")}
-            </BottomTab>
-          )}
+          <BottomTab to="/teacher" icon="🏫">
+            {t("nav.classes")}
+          </BottomTab>
           {isAdmin && (
             <BottomTab to="/admin" icon="🛠️">
               {t("nav.controlPanel")}

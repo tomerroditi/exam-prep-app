@@ -45,7 +45,8 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Control panel** | The admin's pages: teachers (with their classes and student names) and schools. | `routes/admin/`, `/admin` |
 | **Class overview** | What an admin knows about a class: its labels, its teacher and how many students it has. | `ClassOverview` |
 | **School** | Where classes live. Added only by admins; its name is public. | `School` |
-| **Onboarding** | What a teacher sees until they have a school and are approved. | `routes/TeacherOnboarding.tsx` |
+| **Onboarding** | What a teacher sees until they have a school and are approved: the school picker, the setup checklist and what they will be able to do. | `routes/teacher/Onboarding.tsx` |
+| **Setup checklist** | A teacher's steps from sign-up to a class that plays: school, approval, a class, students. Derived from the profile, the classes and the rosters; nothing is stored. Shown until a class has students. | `teacherSetup`, `SetupGuide` |
 | **Parent** | An adult linked to specific children. Modelled, not built yet. | `role: "parent"` |
 | **Profile** | Who is signed in. A teacher's own record; for a student, built from their student row. | `Profile` |
 | **Class** | A grade and a class number in a school, owned by one teacher. Unique in the school. | `ClassRoom` |

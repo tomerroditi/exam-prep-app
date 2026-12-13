@@ -546,5 +546,66 @@
         ]
       }
     ]
+  },
+  "setup": {
+    "title": "Getting started",
+    "progress": "{{done}} of {{total}} steps done",
+    "done": "Done",
+    "now": "Next step",
+    "steps": {
+      "school": {
+        "title": "Choose your school",
+        "body": "Your students find your class through the school on the sign-in screen."
+      },
+      "approval": {
+        "title": "An admin approves your account",
+        "body": "Because the students are children, an admin checks every teacher account before it can see a class. Your classes open here as soon as you are approved."
+      },
+      "class": {
+        "title": "Add your class",
+        "body": "Choose the grade and the class number. A new class starts with every unit of its grade switched on."
+      },
+      "students": {
+        "title": "Add your students and print their codes",
+        "body": "Type one name per line. Each student gets a 6-character personal code: print the slips and hand them out."
+      }
+    },
+    "then": "Then the students open the site, choose the school, grade and class, and type their code. Their progress shows on the class's Progress page.",
+    "toClass": "Add students →",
+    "addSchoolAdmin": "Add schools in the control panel →",
+    "schoolMissingAdmin": "School not on the list? As an admin, you can add it yourself.",
+    "adminNoSchool": "As an admin your account is already approved. Choose the school you teach at to add your own classes.",
+    "noSchoolsYet": "No school has been added yet.",
+    "featuresTitle": "What you can do here",
+    "features": {
+      "students": {
+        "title": "👥 Students and codes",
+        "body": "Add students, print their personal codes, and issue a new code if one is lost. Students need no email or password."
+      },
+      "progress": {
+        "title": "📈 Progress",
+        "body": "See how many tasks each student passed on each level, their average score and the topics that need more work."
+      },
+      "units": {
+        "title": "📚 Units",
+        "body": "Choose which units your class sees, and open every level at once when you want to."
+      },
+      "games": {
+        "title": "🎮 Bonus games",
+        "body": "Switch on extra games that use the unit's own questions."
+      },
+      "preview": {
+        "title": "👁 Preview",
+        "body": "Try any unit the way a student sees it. Nothing is saved."
+      },
+      "privacy": {
+        "title": "🔒 Privacy",
+        "body": "Nothing a student types is saved: you see scores and topics, not answers. Students are compared only with themselves."
+      },
+      "admin": {
+        "title": "🛠️ Control panel",
+        "body": "Approve teachers, add schools, and see each teacher's classes."
+      }
+    }
   }
 }
