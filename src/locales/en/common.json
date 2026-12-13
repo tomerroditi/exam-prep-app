@@ -28,6 +28,8 @@
     "main": "Main navigation",
     "menu": "Menu",
     "closeMenu": "Close the menu",
+    "closeMenuShort": "Close",
+    "stickersShort": "Stickers",
     "home": "Home",
     "classes": "My classes",
     "controlPanel": "Control panel",

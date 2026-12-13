@@ -319,7 +319,7 @@ textarea.text{min-block-size:120px;resize:vertical}
 .side-who{display:flex;align-items:center;gap:10px}
 .side-who .whoname{min-inline-size:0}
 .side-who .whoname b,.side-who small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mobilebar,.side-backdrop{display:none}
+.mobilebar,.side-backdrop,.bottombar{display:none}
 @media(max-width:880px){
   .shell{display:block}
   .mobilebar{display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:6px 8px;margin-block-end:16px;box-shadow:0 4px 0 #f1d9b5}
@@ -329,6 +329,14 @@ textarea.text{min-block-size:120px;resize:vertical}
   .sidenav{position:fixed;z-index:46;inset-block:0;inset-inline-start:calc(-1 * min(300px,86vw) - 24px);inline-size:min(300px,86vw);max-block-size:none;border-radius:0;visibility:hidden;transition:inset-inline-start .2s ease,visibility .2s}
   .shell.nav-open .sidenav{inset-inline-start:0;visibility:visible;box-shadow:0 0 40px rgba(43,45,92,.3)}
   .side-backdrop{display:block;position:fixed;inset:0;z-index:45;border:0;padding:0;background:rgba(43,45,92,.35);cursor:pointer}
+  .sidenav{padding-block-end:calc(84px + env(safe-area-inset-bottom))}
+  .app:has(.shell){padding-block-end:calc(96px + env(safe-area-inset-bottom))}
+  .bottombar{display:flex;position:fixed;z-index:47;inset-inline:0;inset-block-end:0;background:#fff;box-shadow:0 -4px 16px rgba(43,45,92,.12);border-start-start-radius:18px;border-start-end-radius:18px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .bottom-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-block-size:56px;border:0;background:none;border-radius:14px;color:var(--muted);font:inherit;font-size:13px;font-weight:500;text-decoration:none;cursor:pointer}
+  .bottom-tab .bottom-ic{font-size:22px;line-height:1}
+  .bottom-tab.active{background:#efeaff;color:#4c35c9;font-weight:700}
+  .bottom-tab:focus-visible{outline:3px solid #7b61ff;outline-offset:-3px}
+  .shell .play-buddy{inset-block-end:calc(80px + env(safe-area-inset-bottom))}
 }
 a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
 .btn.sel{outline:3px solid #7b61ff}

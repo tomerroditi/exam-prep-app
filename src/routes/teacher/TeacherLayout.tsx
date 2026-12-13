@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { classLabel } from "../../app/labels";
 import { useMyClasses, useSignOut } from "../../app/session";
 import { AppLogo } from "../../components/AppLogo";
-import { AppShell, SideHeading, SideLink } from "../../components/AppShell";
+import { AppShell, BottomTab, SideHeading, SideLink } from "../../components/AppShell";
 import type { Session } from "../../data";
 
 /** The sidebar's list of the teacher's classes; the open class shows its pages under it. */
@@ -78,6 +78,20 @@ export default function TeacherLayout({ session }: { session: Session }) {
                 {t("admin.schools")}
               </SideLink>
             </>
+          )}
+        </>
+      }
+      tabs={
+        <>
+          {canTeach && (
+            <BottomTab to="/teacher" icon="🏫">
+              {t("nav.classes")}
+            </BottomTab>
+          )}
+          {isAdmin && (
+            <BottomTab to="/admin" icon="🛠️">
+              {t("nav.controlPanel")}
+            </BottomTab>
           )}
         </>
       }

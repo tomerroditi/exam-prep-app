@@ -58,7 +58,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Bonus round** | One round of a unit's own questions handed to a bonus game: the game owns the scene, the unit owns the question card, its explanation and its help. | `BonusRound`, `games/BonusPlay.tsx` |
 | **Preview** | A teacher looking at a unit the way a class's students see it: every level and every bonus game open, nothing read from a student and nothing saved. | `PreviewProvider`, `usePreview`, `routes/teacher/UnitPreview.tsx` |
 | **Class sound** | The teacher's switch for reward sounds and vibration in one class. Off: its students hear nothing and get no mute button. | `ClassRoom.soundOn`, `routes/teacher/ClassLayout.tsx` |
-| **Sidebar** | The frame around every signed-in page: the links of the student's or the teacher's surface beside the page, and on a phone a drawer behind a menu button. Who is signed in and the way out sit at its foot. | `AppShell`, `SideLink`, `routes/*/…Layout.tsx` |
+| **Sidebar** | The frame around every signed-in page: the links of the student's or the teacher's surface beside the page. On a phone a bottom bar holds the main places and a Menu button that opens the sidebar as a drawer. Who is signed in and the way out sit at its foot. | `AppShell`, `SideLink`, `routes/*/…Layout.tsx` |
 | **Leave guard** | Asks before a round in progress is left by any way: a button, the sidebar or the browser's Back. | `useLeaveGuard` |
 | **Student home** | The first page a student sees: their subjects and the units that are on for their class. | `routes/student/StudentHome.tsx` |
 | **Session** | Who is signed in on this device, plus the student's class and the school. | `Session` |

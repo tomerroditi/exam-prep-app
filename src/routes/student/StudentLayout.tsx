@@ -1,8 +1,8 @@
-import { Link, Outlet } from "react-router";
+import { Link, Outlet, useMatch } from "react-router";
 import { useTranslation } from "react-i18next";
 import { classLabel } from "../../app/labels";
 import { useClassUnits, useSignOut } from "../../app/session";
-import { AppShell, SideHeading, SideLink } from "../../components/AppShell";
+import { AppShell, BottomTab, SideHeading, SideLink } from "../../components/AppShell";
 import { useDialogs } from "../../components/ui";
 import type { Session } from "../../data";
 import { MuteButton } from "../../rewards/MuteButton";
@@ -42,6 +42,8 @@ export default function StudentLayout({ session }: { session: Session }) {
   const signOut = useSignOut();
   const dialogs = useDialogs();
   const name = session.profile.displayName;
+  // A unit and a subject are reached from home, so on the phone's bar they count as home.
+  const inUnitOrSubject = !!useMatch("/unit/*") || !!useMatch("/subject/*");
   return (
     <RewardsProvider allowed={session.classRoom?.soundOn !== false}>
       <AppShell
@@ -59,6 +61,16 @@ export default function StudentLayout({ session }: { session: Session }) {
             <SideLink to="/stickers" icon="🎖️">
               {t("nav.stickers")}
             </SideLink>
+          </>
+        }
+        tabs={
+          <>
+            <BottomTab to="/" end icon="🏠" active={inUnitOrSubject}>
+              {t("nav.home")}
+            </BottomTab>
+            <BottomTab to="/stickers" icon="🎖️">
+              {t("nav.stickersShort")}
+            </BottomTab>
           </>
         }
         quick={<MuteButton />}
