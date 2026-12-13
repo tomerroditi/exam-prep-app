@@ -46,12 +46,12 @@ export default function AdminSchools() {
       </div>
       <form className="card" onSubmit={addSchool}>
         <h2>{t("admin.addSchool")}</h2>
-        <div className="row" style={{ justifyContent: "flex-start", gap: 12, alignItems: "flex-end" }}>
-          <div className="field" style={{ marginBlockStart: 0 }}>
+        <div className="inline-fields">
+          <div className="field">
             <label htmlFor="schoolName">{t("admin.schoolName")}</label>
             <input id="schoolName" className="text" dir="auto" autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
-          <div className="field" style={{ marginBlockStart: 0 }}>
+          <div className="field">
             <label htmlFor="city">{t("admin.city")}</label>
             <input id="city" className="text" dir="auto" autoComplete="off" value={city} onChange={(e) => setCity(e.target.value)} />
           </div>

@@ -55,22 +55,22 @@ function RequestRow({ request, teacherName }: { request: SchoolRequest; teacherN
           {t("admin.requestedBy", { name: teacherName })}
         </div>
       </div>
-      <div className="row" style={{ justifyContent: "flex-start", gap: 12, alignItems: "flex-end" }}>
-        <div className="field" style={{ marginBlockStart: 0 }}>
+      <div className="inline-fields">
+        <div className="field">
           <label htmlFor={`${id}-name`}>{t("admin.schoolName")}</label>
           <input id={`${id}-name`} className="text" dir="auto" autoComplete="off" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
-        <div className="field" style={{ marginBlockStart: 0 }}>
+        <div className="field">
           <label htmlFor={`${id}-city`}>{t("admin.city")}</label>
           <input id={`${id}-city`} className="text" dir="auto" autoComplete="off" maxLength={80} value={city} onChange={(e) => setCity(e.target.value)} />
         </div>
-        <button type="submit" className="btn primary small" disabled={busy || !name.trim()}>
+        <button type="submit" className="btn primary" disabled={busy || !name.trim()}>
           {t("admin.addSchool")}
         </button>
       </div>
       {!!schools.data?.length && (
-        <div className="row" style={{ justifyContent: "flex-start", gap: 12, alignItems: "flex-end" }}>
-          <div className="field" style={{ marginBlockStart: 0 }}>
+        <div className="inline-fields">
+          <div className="field">
             <label htmlFor={`${id}-existing`}>{t("admin.requestIsListed")}</label>
             <select id={`${id}-existing`} className="text" dir="auto" value={existing} onChange={(e) => setExisting(e.target.value)}>
               <option value="">{t("welcome.schoolPlaceholder")}</option>
@@ -83,7 +83,7 @@ function RequestRow({ request, teacherName }: { request: SchoolRequest; teacherN
           </div>
           <button
             type="button"
-            className="btn small"
+            className="btn"
             disabled={busy || !existing}
             onClick={() => approveSchoolRequest.mutate({ teacherId: request.teacherId, school: { schoolId: existing } })}
           >
