@@ -2,7 +2,7 @@ import { Suspense, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMyProgress, usePreview, useRecordAttempt } from "../app/session";
-import { useDialogs } from "../components/ui";
+import { useLeaveGuard } from "../components/LeaveGuard";
 import type { Session } from "../data";
 import { isUnlocked, type ProgressRules } from "../domain/progress";
 import { newStickers, withRound, type Sticker } from "../domain/stickers";
@@ -52,7 +52,6 @@ function BonusPage({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const params = useParams();
-  const dialogs = useDialogs();
   const preview = usePreview();
   const { progress, isPending } = useMyProgress(session, unitId, rules);
   const save = useRecordAttempt(session);
@@ -65,13 +64,17 @@ function BonusPage({
   const allowed = game && bonusGames.includes(game.id) && Number.isInteger(level) && level >= 0 && level < rules.levelCount;
   const [round, setRound] = useState<BonusRound | null>(() => (allowed ? makeRound(level, game.questions) : null));
 
+  const playable = !isPending && !!allowed && !!round && isUnlocked(progress, level, rules, unlockAll);
+  // Mid-round, leaving by any way (a button, the sidebar, the browser's Back) asks first.
+  const guard = useLeaveGuard(playable && !done, t("play.leaveConfirm"));
+
   if (isPending) return <p className="sub">{t("common.loading")}</p>;
-  if (!allowed || !round || !isUnlocked(progress, level, rules, unlockAll)) return <Navigate to={base} replace />;
+  if (!playable || !game || !round) return <Navigate to={base} replace />;
 
   const activityId = bonusActivityId(game.id);
   const goal = Math.max(1, Math.ceil((round.length * rules.pass) / 100));
   const backToTasks = `${base}?level=${level}`;
-  const leave = () => dialogs.confirm(t("play.leaveConfirm"), () => void navigate(backToTasks));
+  const leave = () => void navigate(backToTasks);
 
   function finish(result: BonusResult) {
     const score = Math.round((result.correct / result.total) * 100);
@@ -149,7 +152,7 @@ function BonusPage({
           {t("common.backToTasks")}
         </button>
       </div>
-      {dialogs.node}
+      {guard}
     </>
   );
 }

@@ -25,7 +25,8 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Best** | The highest score for an activity at a level. | `Progress.best` |
 | **Passed** | An activity whose best is at or above the pass mark (70). | `PASS`, `passedCount` |
 | **Unlocked** | A level is open when 3 different activities are passed on the level below, or the class has unlock-all for the unit. | `NEED`, `isUnlocked` |
-| **Blocked** | An activity already passed at an easier level, closed on this level to steer children to new ones. | `isBlocked` |
+| **Blocked** | An activity already passed at an easier level, closed on this level to steer children to new ones. A level's task list hides it; the all-levels view shows it greyed. | `isBlocked` |
+| **All-levels view** | The unit home with "All levels" chosen (`?level=all`): every task, each with a button per level showing the best score there, locked or blocked. | `UnitHome`, `LevelChips` |
 | **Stars** | 1, 2 or 3 for 3, 6 or 9 activities passed on a level. | `starsFor` |
 | **Weak / strong topic** | Under 60% / at least 80% correct, with at least 3 answers. | `weakTopics`, `strongTopics` |
 | **Progress** | Everything derived from a student's attempts. Never stored. | `Progress`, `buildProgress` |
@@ -58,6 +59,8 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Bonus round** | One round of a unit's own questions handed to a bonus game: the game owns the scene, the unit owns the question card, its explanation and its help. | `BonusRound`, `games/BonusPlay.tsx` |
 | **Preview** | A teacher looking at a unit the way a class's students see it: every level and every bonus game open, nothing read from a student and nothing saved. | `PreviewProvider`, `usePreview`, `routes/teacher/UnitPreview.tsx` |
 | **Class sound** | The teacher's switch for reward sounds and vibration in one class. Off: its students hear nothing and get no mute button. | `ClassRoom.soundOn`, `routes/teacher/ClassLayout.tsx` |
+| **Sidebar** | The frame around every signed-in page: the links of the student's or the teacher's surface beside the page. Who is signed in and the way out sit at its foot. On a phone a bottom bar takes its place: the main places, and a ⋯ More button that opens a small sheet with who is signed in and the way out. | `AppShell`, `SideLink`, `routes/*/…Layout.tsx` |
+| **Leave guard** | Asks before a round in progress is left by any way: a button, the sidebar or the browser's Back. | `useLeaveGuard` |
 | **Student home** | The first page a student sees: their subjects and the units that are on for their class. | `routes/student/StudentHome.tsx` |
 | **Session** | Who is signed in on this device, plus the student's class and the school. | `Session` |
 
@@ -113,7 +116,8 @@ A child is compared only with themself, and nothing is stored to reward them (`d
 | --- | --- | --- |
 | **DataStore** | The single interface between screens and persistence. | `data/types.ts` |
 | **Local mode / demo mode** | The DataStore backed by device storage, used when Supabase is not configured. Starts with a demo school; the first teacher account is an approved admin. | `createLocalStore` |
-| **Captcha** | The Cloudflare Turnstile check on the sign-in forms. Its token is good for one sign-in attempt. On only when a site key is set. | `components/Captcha.tsx`, `captchaSiteKey`, `captchaToken` |
+| **Captcha** | The Cloudflare Turnstile check on the sign-in and sign-up forms; Supabase asks for a token on every one. Only teacher sign-up shows the box; sign-in runs the check hidden on submit, and the box appears only if Cloudflare needs a tick. A token is good for one attempt. On only when a site key is set. | `components/Captcha.tsx`, `captchaSiteKey`, `CaptchaSource` |
+| **Captcha source** | What a form hands the `DataStore` instead of a token: the store calls it only when its auth call needs a token (a student retrying on the same session needs none). | `CaptchaSource` |
 | **Supabase mode** | The DataStore backed by Supabase, on when `VITE_SUPABASE_URL` and key are set. | `createSupabaseStore` |
 | **Shared data** | Same for every user, cacheable for a long time. | `staleTimes.shared` |
 | **Per-user data** | Belongs to one person; memory only, short-lived. | `staleTimes.perUser` |

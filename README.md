@@ -163,6 +163,41 @@ request into `main` → production. `staging` is the default branch.
   migration runs is the previous release, so migrations only add. Removing goes in three
   releases, below.
 
+### Commit messages and pull request titles
+
+Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>(<optional scope>)<optional !>: <what the change does>
+```
+
+- **Types**: `feat` (something a student, teacher or admin can now do or see), `fix` (a bug),
+  `perf`, `refactor` (no behaviour change), `test`, `docs`, `style` (formatting only, not CSS
+  work: a visual change is `feat` or `fix`), `build`, `ci`, `chore`, `revert`.
+- **Scope** (optional): the area, in lower case: a unit id (`feat(connectives): …`), or one of
+  `kit`, `games`, `rewards`, `student`, `teacher`, `admin`, `data`, `domain`, `worker`, `db`,
+  `i18n`, `deps`.
+- **`!`** marks a breaking change: a migration that drops or rewrites data (the contract step
+  below), or an `/api/*` route that changes shape. Explain it in a `BREAKING CHANGE:` line in the body.
+- **Description**: imperative, in English, no full stop, the whole line at most 72 characters.
+  Hebrew unit names may follow in brackets, as now.
+- **Body** (optional, after a blank line): why, and anything a reviewer cannot see in the diff.
+- No child's name, code or id, and no credential, in a message (`.claude/rules/children-and-privacy.md`).
+
+The title of a pull request into `staging` must follow the same form: a squash merge makes it the
+commit on `staging`. CI checks it (the `pr-title` job). The release pull request from `staging`
+into `main` is exempt; title it `release: <date>`.
+
+The types map to semantic versions — `fix` and `perf` a patch, `feat` a minor, `!` a major — so
+release notes and a version number can be generated from the history later. Nothing bumps
+`package.json`'s version yet.
+
+```
+feat(referents): add the matching game (מאזכרים)
+fix(student): keep room for the captcha on narrow phones
+feat(db)!: drop students.nickname
+```
+
 ### Removing a table, column or function
 
 1. **Expand**: add the new thing. The code keeps using the old one, or writes both.

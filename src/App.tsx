@@ -1,4 +1,4 @@
-import { Link, Navigate, Route, Routes } from "react-router";
+import { Link, Navigate, Route, Routes, ScrollRestoration } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { useSession } from "./app/session";
@@ -119,6 +119,8 @@ export default function App() {
           {routesFor(session.data ?? null)}
         </Routes>
       )}
+      {/* A new page starts at the top; Back and Forward return to where the page was scrolled. */}
+      <ScrollRestoration />
       <footer>
         <p className="demo-note">{t("credit")}</p>
         {store.mode === "local" && <p className="demo-note">{t("demo")}</p>}
