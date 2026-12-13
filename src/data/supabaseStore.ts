@@ -1,7 +1,7 @@
 // DataStore backed by Supabase. The browser talks to Postgres directly and RLS decides what
 // comes back, so nothing here filters by "who am I" for security: the filters only narrow results.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { DataError, type Attempt, type ClassRoom, type ClassUnit, type DataStore, type Profile, type School, type Session, type Student } from "./types";
+import { DataError, type Attempt, type CaptchaSource, type ClassRoom, type DataErrorCode, type ClassUnit, type DataStore, type Profile, type School, type Session, type Student } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const toProfile = (r: any): Profile => ({
@@ -42,6 +42,23 @@ const isCaptchaError = (error: { code?: string; message: string }) => error.code
 const fail = (error: { code?: string; message: string }): never => {
   throw new DataError(isCaptchaError(error) ? "captcha_failed" : "unknown", error.message);
 };
+
+/** Errors any auth call can return, before the ones particular to it. */
+function authErrorCode(error: { code?: string; status?: number; message: string }, otherwise: DataErrorCode): DataErrorCode {
+  if (isCaptchaError(error)) return "captcha_failed";
+  // Supabase's per-address limits on sign-in, sign-up and confirmation emails.
+  if (error.status === 429 || error.code?.startsWith("over_")) return "too_many_attempts";
+  return otherwise;
+}
+
+/** A captcha token for the next auth call; a check that cannot run fails the attempt as a captcha error. */
+async function captchaToken(captcha: CaptchaSource | undefined) {
+  try {
+    return await captcha?.();
+  } catch (error) {
+    throw new DataError("captcha_failed", error instanceof Error ? error.message : undefined);
+  }
+}
 
 export function createSupabaseStore(sb: SupabaseClient, config: { url: string; anonKey: string; captchaSiteKey: string | null }): DataStore {
   async function currentSession(): Promise<Session | null> {
@@ -102,11 +119,11 @@ export function createSupabaseStore(sb: SupabaseClient, config: { url: string; a
       return ((data as any[]) ?? []).map((r) => ({ id: r.id, grade: r.grade, classNumber: r.class_number }));
     },
 
-    async signInStudent(classId, code, captchaToken) {
+    async signInStudent(classId, code, captcha) {
       const { data: auth } = await sb.auth.getUser();
       if (!auth.user) {
         // Only creating the anonymous session needs the captcha; claim_student has its own limits.
-        const { error } = await sb.auth.signInAnonymously({ options: { captchaToken } });
+        const { error } = await sb.auth.signInAnonymously({ options: { captchaToken: await captchaToken(captcha) } });
         if (error) fail(error);
       }
       const { data, error } = await sb.rpc("claim_student", { p_class: classId, p_code: code });
@@ -131,17 +148,17 @@ export function createSupabaseStore(sb: SupabaseClient, config: { url: string; a
       if (error) fail(error);
     },
 
-    async signUpTeacher(email, password, displayName, captchaToken) {
-      const { data, error } = await sb.auth.signUp({ email, password, options: { captchaToken, data: { display_name: displayName, role: "teacher" } } });
-      if (error) throw new DataError(isCaptchaError(error) ? "captcha_failed" : error.message.toLowerCase().includes("registered") ? "email_taken" : "unknown", error.message);
+    async signUpTeacher(email, password, displayName, captcha) {
+      const { data, error } = await sb.auth.signUp({ email, password, options: { captchaToken: await captchaToken(captcha), data: { display_name: displayName, role: "teacher" } } });
+      if (error) throw new DataError(authErrorCode(error, error.code === "user_already_exists" || /registered/i.test(error.message) ? "email_taken" : error.code === "weak_password" ? "weak_password" : "unknown"), error.message);
       // With "Confirm email" on, sign-up succeeds but there is no session until the link is clicked.
       if (!data.session) throw new DataError("confirm_email");
       return requireSession();
     },
 
-    async signInTeacher(email, password, captchaToken) {
-      const { error } = await sb.auth.signInWithPassword({ email, password, options: { captchaToken } });
-      if (error) throw new DataError(isCaptchaError(error) ? "captcha_failed" : error.code === "email_not_confirmed" ? "confirm_email" : "bad_credentials", error.message);
+    async signInTeacher(email, password, captcha) {
+      const { error } = await sb.auth.signInWithPassword({ email, password, options: { captchaToken: await captchaToken(captcha) } });
+      if (error) throw new DataError(authErrorCode(error, error.code === "email_not_confirmed" ? "confirm_email" : error.code === "invalid_credentials" ? "bad_credentials" : "unknown"), error.message);
       return requireSession();
     },
 

@@ -113,7 +113,8 @@ A child is compared only with themself, and nothing is stored to reward them (`d
 | --- | --- | --- |
 | **DataStore** | The single interface between screens and persistence. | `data/types.ts` |
 | **Local mode / demo mode** | The DataStore backed by device storage, used when Supabase is not configured. Starts with a demo school; the first teacher account is an approved admin. | `createLocalStore` |
-| **Captcha** | The Cloudflare Turnstile check on the sign-in forms. Its token is good for one sign-in attempt. On only when a site key is set. | `components/Captcha.tsx`, `captchaSiteKey`, `captchaToken` |
+| **Captcha** | The Cloudflare Turnstile check on the sign-in and sign-up forms; Supabase asks for a token on every one. Only teacher sign-up shows the box; sign-in runs the check hidden on submit, and the box appears only if Cloudflare needs a tick. A token is good for one attempt. On only when a site key is set. | `components/Captcha.tsx`, `captchaSiteKey`, `CaptchaSource` |
+| **Captcha source** | What a form hands the `DataStore` instead of a token: the store calls it only when its auth call needs a token (a student retrying on the same session needs none). | `CaptchaSource` |
 | **Supabase mode** | The DataStore backed by Supabase, on when `VITE_SUPABASE_URL` and key are set. | `createSupabaseStore` |
 | **Shared data** | Same for every user, cacheable for a long time. | `staleTimes.shared` |
 | **Per-user data** | Belongs to one person; memory only, short-lived. | `staleTimes.perUser` |
