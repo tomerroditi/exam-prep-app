@@ -1,4 +1,4 @@
-import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { QueryClient, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { store, type NewAttempt, type Session, type TeacherStatus } from "../data";
 import { buildProgress, type ProgressRules } from "../domain/progress";
@@ -148,6 +148,16 @@ export function useSetClassBonusGame(classId: string) {
 }
 export function useRoster(classId: string) {
   return useQuery({ queryKey: keys.roster(classId), queryFn: () => store.listRoster(classId) });
+}
+/** How many students the given classes have in all, for the setup checklist. Shares the roster cache. */
+export function useStudentCount(classIds: string[]) {
+  return useQueries({
+    queries: classIds.map((id) => ({ queryKey: keys.roster(id), queryFn: () => store.listRoster(id) })),
+    combine: (results) => ({
+      count: results.reduce((n, r) => n + (r.data?.length ?? 0), 0),
+      isPending: results.some((r) => r.isPending),
+    }),
+  });
 }
 /** Add, remove and re-code students. Every write invalidates the roster it changed. */
 export function useRosterActions(classId: string) {
