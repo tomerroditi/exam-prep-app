@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuthOptions, useSchoolClasses, useSchools, useSetSession } from "../app/session";
+import { schoolLabel } from "../app/labels";
 import { AppLogo } from "../components/AppLogo";
 import Captcha, { type CaptchaHandle, type CaptchaMode } from "../components/Captcha";
 import { GoogleButton } from "../components/GoogleButton";
@@ -100,7 +101,7 @@ function StudentLogin() {
           <option value="">{t("welcome.schoolPlaceholder")}</option>
           {schools.data.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.city ? `${s.name} · ${s.city}` : s.name}
+              {schoolLabel(s)}
             </option>
           ))}
         </select>

@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useAdminActions, useAllClasses, useSchools } from "../../app/session";
+import { schoolLabel } from "../../app/labels";
 import { DataError } from "../../data";
+import SchoolRequests from "./SchoolRequests";
 
-/** The schools on the sign-in screen's list, and the form that adds one. */
+/** Schools teachers asked for, the schools on the sign-in screen's list, and the form that adds one. */
 export default function AdminSchools() {
   const { t } = useTranslation();
   const schools = useSchools();
@@ -28,6 +30,7 @@ export default function AdminSchools() {
 
   return (
     <>
+      <SchoolRequests />
       <div className="card">
         <h2>{t("admin.schools")}</h2>
         {schools.isPending ? (
@@ -35,7 +38,7 @@ export default function AdminSchools() {
         ) : (
           (schools.data ?? []).map((s) => (
             <div key={s.id} className="row listrow">
-              <b dir="auto">{s.city ? `${s.name} · ${s.city}` : s.name}</b>
+              <b dir="auto">{schoolLabel(s)}</b>
               <span className="sub">{t("admin.classCount", { count: (classes.data ?? []).filter((cl) => cl.schoolId === s.id).length })}</span>
             </div>
           ))

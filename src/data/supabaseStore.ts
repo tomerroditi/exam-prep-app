@@ -1,7 +1,7 @@
 // DataStore backed by Supabase. The browser talks to Postgres directly and RLS decides what
 // comes back, so nothing here filters by "who am I" for security: the filters only narrow results.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { DataError, type Attempt, type CaptchaSource, type ClassRoom, type DataErrorCode, type ClassUnit, type DataStore, type Profile, type School, type Session, type Student } from "./types";
+import { DataError, type Attempt, type CaptchaSource, type ClassRoom, type DataErrorCode, type ClassUnit, type DataStore, type Profile, type School, type SchoolRequest, type Session, type Student } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const toProfile = (r: any): Profile => ({
@@ -14,6 +14,7 @@ const toProfile = (r: any): Profile => ({
   schoolId: r.school_id,
 });
 const toSchool = (r: any): School => ({ id: r.id, name: r.name, city: r.city });
+const toSchoolRequest = (r: any): SchoolRequest => ({ teacherId: r.teacher_id, name: r.name, city: r.city, status: r.status, createdAt: r.created_at });
 const toClass = (r: any): ClassRoom => ({
   id: r.id,
   teacherId: r.teacher_id,
@@ -87,7 +88,9 @@ export function createSupabaseStore(sb: SupabaseClient, config: { url: string; a
       const { data } = await sb.from("schools").select("*").eq("id", profile.school_id).maybeSingle();
       if (data) school = toSchool(data);
     }
-    return { profile: toProfile(profile), school };
+    // RLS shows a teacher their own request only.
+    const { data: request } = await sb.from("school_requests").select("*").eq("teacher_id", profile.id).maybeSingle();
+    return { profile: toProfile(profile), school, ...(request && { schoolRequest: toSchoolRequest(request) }) };
   }
   async function requireSession(): Promise<Session> {
     const session = await currentSession();
@@ -165,6 +168,12 @@ export function createSupabaseStore(sb: SupabaseClient, config: { url: string; a
     async requestSchool(schoolId) {
       const { error } = await sb.rpc("request_school", { p_school: schoolId });
       if (error) throw new DataError(error.message.includes("not_allowed") ? "not_allowed" : "unknown", error.message);
+      return requireSession();
+    },
+
+    async requestNewSchool(name, city) {
+      const { error } = await sb.rpc("request_new_school", { p_name: name, p_city: city });
+      if (error) throw new DataError(error.message.includes("school_exists") ? "school_exists" : error.message.includes("not_allowed") ? "not_allowed" : "unknown", error.message);
       return requireSession();
     },
 
@@ -284,6 +293,28 @@ export function createSupabaseStore(sb: SupabaseClient, config: { url: string; a
       const { data, error } = await sb.from("schools").insert({ name, city }).select().single();
       if (error) throw new DataError(error.code === "23505" ? "school_exists" : "unknown", error.message);
       return toSchool(data);
+    },
+
+    async listSchoolRequests() {
+      const { data, error } = await sb.from("school_requests").select("*").order("created_at");
+      if (error) fail(error);
+      return (data ?? []).map(toSchoolRequest);
+    },
+
+    async approveSchoolRequest(teacherId, choice) {
+      const { data, error } = await sb.rpc("admin_approve_school_request", {
+        p_teacher: teacherId,
+        p_school: "schoolId" in choice ? choice.schoolId : null,
+        p_name: "name" in choice ? choice.name : "",
+        p_city: "city" in choice ? choice.city : "",
+      });
+      if (error) fail(error);
+      return data as string;
+    },
+
+    async rejectSchoolRequest(teacherId) {
+      const { error } = await sb.rpc("admin_reject_school_request", { p_teacher: teacherId });
+      if (error) fail(error);
     },
 
     async listAllClasses() {
