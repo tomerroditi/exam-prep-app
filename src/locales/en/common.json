@@ -19,7 +19,7 @@
     "signOut": "Sign out",
     "loading": "Loading…",
     "error": "Something went wrong. Please try again.",
-    "captchaFailed": "We couldn't check that this sign-in is real. Try reloading the page.",
+    "captchaFailed": "We couldn't check that this sign-in is real. Please try again.",
     "game": "Game",
     "toTasks": "↩ Tasks",
     "backToTasks": "↩ Back to the tasks"
@@ -71,6 +71,7 @@
     "submitUp": "Create account",
     "errBad": "Wrong email or password.",
     "errTaken": "An account with this email already exists.",
+    "errTooMany": "Too many tries. Please try again in a few minutes.",
     "confirmEmail": "We sent you an email. Open the link in it to confirm your address, then sign in here.",
     "errPassword": "The password needs at least 8 characters.",
     "errFields": "Please fill in every field.",

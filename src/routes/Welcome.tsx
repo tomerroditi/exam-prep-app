@@ -1,43 +1,42 @@
 import { Mascot } from "../rewards/Mascot";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuthOptions, useSchoolClasses, useSchools, useSetSession } from "../app/session";
 import { AppLogo } from "../components/AppLogo";
-import Captcha from "../components/Captcha";
+import Captcha, { type CaptchaHandle, type CaptchaMode } from "../components/Captcha";
 import { GoogleButton } from "../components/GoogleButton";
 import { DataError, store } from "../data";
+import type { CaptchaSource } from "../data/types";
 
-/** A captcha token for one sign-in attempt, when the backend asks for one. */
-function useCaptcha() {
-  const { t, i18n } = useTranslation();
-  const [token, setToken] = useState<string | null>(null);
-  const [round, setRound] = useState(0);
-  const [failed, setFailed] = useState(false);
+/**
+ * The captcha for one form. Sign-up shows the box; sign-in keeps it hidden and runs the check
+ * only on submit (the box appears only if Cloudflare needs a tick). Either way the submit button
+ * never waits on it: the store asks for a token when its call needs one.
+ */
+function useCaptcha(mode: CaptchaMode) {
+  const { i18n } = useTranslation();
+  const handle = useRef<CaptchaHandle>(null);
   const siteKey = store.captchaSiteKey;
-  return {
-    token: token ?? undefined,
-    /** Nothing to wait for: no captcha configured, or a token is in hand. */
-    ready: !siteKey || token !== null,
-    error: failed ? t("common.captchaFailed") : "",
-    /** A token works once; call after every attempt, successful or not. */
-    renew() {
-      setToken(null);
-      setRound((r) => r + 1);
-    },
-    widget: siteKey ? (
-      <Captcha
-        key={round}
-        siteKey={siteKey}
-        language={i18n.language}
-        onToken={(next) => {
-          setToken(next);
-          if (next) setFailed(false);
-        }}
-        onError={() => setFailed(true)}
-      />
-    ) : null,
+  const source: CaptchaSource = async () => {
+    if (!siteKey) return undefined;
+    if (!handle.current) throw new Error("captcha not mounted");
+    return handle.current.getToken();
   };
+  return {
+    source,
+    widget: siteKey ? <Captcha key={mode} ref={handle} siteKey={siteKey} mode={mode} language={i18n.language} /> : null,
+  };
+}
+
+/** The form's main button. It keeps its colour while busy, so it does not flash pale on every press. */
+function SubmitButton({ busy, children }: { busy: boolean; children: ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <button type="submit" className="btn primary big" aria-busy={busy}>
+      {busy ? t("common.loading") : children}
+    </button>
+  );
 }
 
 function errorKey(code: string, fallback: string) {
@@ -57,23 +56,24 @@ function StudentLogin() {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const captcha = useCaptcha();
+  const captcha = useCaptcha("onDemand");
 
   const grades = [...new Set((classes.data ?? []).map((cl) => cl.grade))];
   const inGrade = (classes.data ?? []).filter((cl) => String(cl.grade) === grade);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (busy) return;
     if (!schoolId || !classId) return setError(t("welcome.errPick"));
     if (!code.trim()) return setError(t("welcome.errCode"));
     setBusy(true);
+    setError("");
     try {
-      setSession(await store.signInStudent(classId, code, captcha.token));
+      setSession(await store.signInStudent(classId, code, captcha.source));
     } catch (err) {
       const errCode = err instanceof DataError ? err.code : "unknown";
       setError(t(errCode === "bad_code" ? "welcome.errBadCode" : errCode === "too_many_attempts" ? "welcome.errTooMany" : errorKey(errCode, "common.error")));
     } finally {
-      captcha.renew();
       setBusy(false);
     }
   }
@@ -147,11 +147,9 @@ function StudentLogin() {
       )}
       {captcha.widget}
       <div className="err" role="alert">
-        {error || captcha.error}
+        {error}
       </div>
-      <button type="submit" className="btn primary big" disabled={busy || !grades.length || !captcha.ready}>
-        {t("welcome.go")}
-      </button>
+      <SubmitButton busy={busy}>{t("welcome.go")}</SubmitButton>
     </form>
   );
 }
@@ -173,21 +171,52 @@ function TeacherAuth() {
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState("");
+  /** Good news that still needs the teacher to act, such as confirming their email. */
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const captcha = useCaptcha();
+  // Only creating an account shows the captcha box.
+  const captcha = useCaptcha(mode === "up" ? "visible" : "onDemand");
+
+  function switchMode() {
+    setMode(mode === "in" ? "up" : "in");
+    setPassword("");
+    setError("");
+    setNotice("");
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (busy) return;
+    setNotice("");
     if (!email.trim() || !password || (mode === "up" && !displayName.trim())) return setError(t("teacherAuth.errFields"));
     if (mode === "up" && password.length < 8) return setError(t("teacherAuth.errPassword"));
     setBusy(true);
+    setError("");
     try {
-      setSession(mode === "up" ? await store.signUpTeacher(email, password, displayName, captcha.token) : await store.signInTeacher(email, password, captcha.token));
+      setSession(mode === "up" ? await store.signUpTeacher(email, password, displayName, captcha.source) : await store.signInTeacher(email, password, captcha.source));
     } catch (err) {
       const code = err instanceof DataError ? err.code : "unknown";
-      setError(t(code === "email_taken" ? "teacherAuth.errTaken" : code === "bad_credentials" ? "teacherAuth.errBad" : code === "confirm_email" ? "teacherAuth.confirmEmail" : errorKey(code, "common.error")));
+      if (code === "confirm_email") {
+        // The account exists; the next step is the emailed link, then signing in here.
+        setMode("in");
+        setPassword("");
+        setNotice(t("teacherAuth.confirmEmail"));
+      } else {
+        setError(
+          t(
+            code === "email_taken"
+              ? "teacherAuth.errTaken"
+              : code === "bad_credentials"
+                ? "teacherAuth.errBad"
+                : code === "weak_password"
+                  ? "teacherAuth.errPassword"
+                  : code === "too_many_attempts"
+                    ? "teacherAuth.errTooMany"
+                    : errorKey(code, "common.error"),
+          ),
+        );
+      }
     } finally {
-      captcha.renew();
       setBusy(false);
     }
   }
@@ -233,22 +262,16 @@ function TeacherAuth() {
         )}
       </div>
       {captcha.widget}
+      <p className="notice" role="status">
+        {notice}
+      </p>
       <div className="err" role="alert">
-        {error || captcha.error}
+        {error}
       </div>
-      <button type="submit" className="btn primary big" disabled={busy || !captcha.ready}>
-        {t(mode === "in" ? "teacherAuth.submitIn" : "teacherAuth.submitUp")}
-      </button>
+      <SubmitButton busy={busy}>{t(mode === "in" ? "teacherAuth.submitIn" : "teacherAuth.submitUp")}</SubmitButton>
       <p className="authSwitch">
         {t(mode === "in" ? "teacherAuth.noAccount" : "teacherAuth.haveAccount")}{" "}
-        <button
-          type="button"
-          className="link"
-          onClick={() => {
-            setMode(mode === "in" ? "up" : "in");
-            setError("");
-          }}
-        >
+        <button type="button" className="link" disabled={busy} onClick={switchMode}>
           {t(mode === "in" ? "teacherAuth.signUpLink" : "teacherAuth.signInLink")}
         </button>
       </p>
@@ -276,14 +299,16 @@ export default function Welcome() {
         <p className="sub">{t(tab === "student" ? "welcome.tagline" : "welcome.teacherTagline")}</p>
       </header>
       <div className="seg" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === "student"} onClick={() => setTab("student")}>
+        <button type="button" role="tab" id="tab-student" aria-controls="welcome-panel" aria-selected={tab === "student"} onClick={() => setTab("student")}>
           {t("welcome.studentTab")}
         </button>
-        <button type="button" role="tab" aria-selected={tab === "teacher"} onClick={() => setTab("teacher")}>
+        <button type="button" role="tab" id="tab-teacher" aria-controls="welcome-panel" aria-selected={tab === "teacher"} onClick={() => setTab("teacher")}>
           {t("welcome.teacherTab")}
         </button>
       </div>
-      {tab === "student" ? <StudentLogin /> : <TeacherAuth />}
+      <div id="welcome-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+        {tab === "student" ? <StudentLogin /> : <TeacherAuth />}
+      </div>
     </div>
   );
 }

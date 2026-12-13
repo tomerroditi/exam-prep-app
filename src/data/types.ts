@@ -112,10 +112,17 @@ export type DataErrorCode =
   | "email_taken"
   | "confirm_email"
   | "bad_credentials"
+  | "weak_password"
   | "not_signed_in"
   | "not_allowed"
   | "captcha_failed"
   | "unknown";
+
+/**
+ * Fetches a captcha token for one sign-in attempt, only when the backend call needs one.
+ * Resolves undefined when no captcha is configured; rejects when the check fails.
+ */
+export type CaptchaSource = () => Promise<string | undefined>;
 
 export class DataError extends Error {
   constructor(
@@ -129,7 +136,7 @@ export class DataError extends Error {
 /** The only door between the UI and persistence. Screens never touch Supabase or localStorage. */
 export interface DataStore {
   readonly mode: "local" | "supabase";
-  /** Turnstile site key when sign-ins need a captcha token; null when they do not (demo mode, or not configured). */
+  /** Turnstile site key when sign-ins and sign-ups need a captcha token; null when they do not (demo mode, or not configured). */
   readonly captchaSiteKey: string | null;
   getSession(): Promise<Session | null>;
   signOut(): Promise<void>;
@@ -139,15 +146,15 @@ export interface DataStore {
   listSchoolClasses(schoolId: string): Promise<ClassOption[]>;
 
   /** Student entry: the class they picked and the personal code from their teacher. */
-  signInStudent(classId: string, code: string, captchaToken?: string): Promise<Session>;
+  signInStudent(classId: string, code: string, captcha?: CaptchaSource): Promise<Session>;
 
   // Teacher entry
   /** Which sign-in methods the backend offers besides email + password. */
   authOptions(): Promise<{ google: boolean }>;
   /** Leaves the page for Google; the session exists when the browser comes back. */
   signInWithGoogle(): Promise<void>;
-  signUpTeacher(email: string, password: string, displayName: string, captchaToken?: string): Promise<Session>;
-  signInTeacher(email: string, password: string, captchaToken?: string): Promise<Session>;
+  signUpTeacher(email: string, password: string, displayName: string, captcha?: CaptchaSource): Promise<Session>;
+  signInTeacher(email: string, password: string, captcha?: CaptchaSource): Promise<Session>;
   /** A teacher picks the school they teach at. Approval by an admin is a separate step. */
   requestSchool(schoolId: string): Promise<Session>;
 

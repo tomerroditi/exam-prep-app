@@ -506,6 +506,12 @@ body:has(.welcome,.legalPage){background:#f6f7fb;background-image:none}
 .welcome .btn.primary.big:hover:not(:disabled){background:#4a37c7}
 .welcome .btn.primary.big:active{transform:none;box-shadow:none;background:#3f2fb0}
 .welcome .btn.primary.big:focus-visible{outline:2px solid #5b47e0;outline-offset:2px}
+.welcome .btn.primary.big[aria-busy="true"]{cursor:progress}
+/* The sign-up captcha box: its space is kept from the start so the form does not jump when it loads. */
+.welcome .captcha:not(.onDemand){min-block-size:65px;margin-block-end:12px}
+.welcome .captcha.onDemand:has(iframe){margin-block-end:12px}
+.welcome .notice{margin:0;font-size:14px;line-height:1.5;color:#067647}
+.welcome .notice:not(:empty){margin-block-end:12px;padding:10px 12px;background:#ecfdf3;border:1px solid #abefc6;border-radius:10px}
 .authSwitch{margin:16px 0 0;text-align:center;font-size:14px;color:#667085}
 .authSwitch .link{display:inline-flex;align-items:center;min-block-size:44px;padding-inline:4px;font:inherit;font-weight:600;color:#5b47e0;text-decoration:none;cursor:pointer}
 .authSwitch .link:hover{text-decoration:underline}

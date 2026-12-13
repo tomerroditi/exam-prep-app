@@ -61,7 +61,9 @@ Not sure which step fits? Run `/ask-matt`.
 3. **Build**: `/implement` per ticket (clear context between tickets), or `/implement-spec` for a
    whole spec. Code is written test-first with `/tdd`, and checked with `/code-review` against
    `src/CODING_STANDARDS.md`, `worker/CODING_STANDARDS.md` and the issue.
-4. **Ship**: PRs into `staging` (README "Deploying"); `/pr` shapes the body.
+4. **Ship**: PRs into `staging` (README "Deploying"); `/pr` shapes the body. Commit messages
+   and PR titles are Conventional Commits (`feat(scope): …`, README "Commit messages and pull
+   request titles"); CI checks the PR title.
 5. **Look back**: `/retro` after a build, especially one that went sideways.
 
 On-ramps: `/triage` for incoming bug reports and requests, `/diagnosing-bugs` for hard bugs,
