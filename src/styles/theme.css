@@ -551,3 +551,16 @@ body:has(.welcome,.legalPage) footer .link:hover{text-decoration:underline}
 .legalPage .link.back{display:inline-flex;align-items:center;min-block-size:44px;margin-block-start:16px;padding:0;color:#5b47e0;font-weight:600;text-decoration:none}
 .legalPage .link.back:hover{text-decoration:underline}
 @media (max-width:520px){.legalPage .card{padding:24px 18px}.legalPage h1{font-size:24px}}
+/* Teacher getting-started checklist and feature list */
+.setup-steps{list-style:none;padding:0;margin-block:12px}
+.setup-steps li{display:flex;gap:12px;align-items:flex-start;padding-block:10px;border-block-end:1px solid #f0e4cf}
+.setup-steps li:last-child{border-block-end:none}
+.setup-steps li p{margin-block:4px 0}
+.setup-mark{flex:none;display:inline-flex;align-items:center;justify-content:center;inline-size:32px;block-size:32px;border-radius:50%;background:#f0e4cf;color:var(--muted);font-weight:700}
+.setup-steps li.done{opacity:.7}
+.setup-steps li.done .setup-mark{background:var(--result);color:#fff}
+.setup-steps li.now .setup-mark{background:#7b61ff;color:#fff}
+.setup-steps li.now b{color:#4c35c9}
+.setup-steps .btn{display:inline-block;margin-block-start:8px;text-decoration:none}
+.feature-list{list-style:none;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.feature-list p{margin-block:4px 0}

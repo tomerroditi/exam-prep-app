@@ -2,20 +2,29 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { classLabel } from "../../app/labels";
-import { useCreateClass, useMyClasses } from "../../app/session";
+import { useCreateClass, useMyClasses, useStudentCount } from "../../app/session";
 import { DataError, type Session } from "../../data";
+import { teacherSetup } from "../../domain/teacherSetup";
 import { unitIdsForGrade } from "../../units/registry";
+import SetupGuide from "./SetupGuide";
+import TeacherFeatures from "./TeacherFeatures";
 
 const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
 const CLASS_NUMBERS = Array.from({ length: 12 }, (_, i) => i + 1);
 
-/** A teacher's first page: their classes, and the form that adds one. */
+/** A teacher's first page: their classes, the form that adds one, and the getting-started checklist until a class has students. */
 export default function Classes({ session }: { session: Session }) {
   const { t } = useTranslation();
   const classes = useMyClasses(session);
   const create = useCreateClass(session);
   const [grade, setGrade] = useState("4");
   const [classNumber, setClassNumber] = useState("1");
+  const classList = classes.data ?? [];
+  const students = useStudentCount(classList.map((cl) => cl.id));
+  const { status = "approved", isAdmin = false } = session.profile;
+  const setup = teacherSetup({ hasSchool: true, status, classCount: classList.length, studentCount: students.count });
+  // Wait for the counts, so a set-up teacher never sees the checklist flash.
+  const showSetup = classes.isSuccess && !students.isPending && !setup.complete;
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -30,6 +39,18 @@ export default function Classes({ session }: { session: Session }) {
         <p className="sub" dir="auto">
           {t("teacher.school", { school: session.school.name })}
         </p>
+      )}
+      {showSetup && (
+        <SetupGuide
+          setup={setup}
+          actions={{
+            students: classList[0] && (
+              <Link className="btn primary" to={`/teacher/class/${classList[0].id}`}>
+                {t("setup.toClass")}
+              </Link>
+            ),
+          }}
+        />
       )}
       <form className="card" onSubmit={submit}>
         <h2>{t("teacher.newClass")}</h2>
@@ -82,6 +103,7 @@ export default function Classes({ session }: { session: Session }) {
       ) : (
         <p className="sub">{t("teacher.noClasses")}</p>
       )}
+      {showSetup && <TeacherFeatures isAdmin={isAdmin} />}
     </>
   );
 }
