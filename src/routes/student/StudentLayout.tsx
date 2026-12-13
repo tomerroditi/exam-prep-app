@@ -1,9 +1,8 @@
-import { Link, Outlet, useMatch } from "react-router";
+import { Outlet, useMatch } from "react-router";
 import { useTranslation } from "react-i18next";
 import { classLabel } from "../../app/labels";
 import { useClassUnits, useSignOut } from "../../app/session";
 import { AppShell, BottomTab, SideHeading, SideLink } from "../../components/AppShell";
-import { useDialogs } from "../../components/ui";
 import type { Session } from "../../data";
 import { MuteButton } from "../../rewards/MuteButton";
 import { RewardsProvider } from "../../rewards/RewardsProvider";
@@ -36,22 +35,16 @@ function UnitLinks({ session }: { session: Session }) {
   ));
 }
 
-/** The frame around every student page: the way home, the units, the album, sound, who is signed in, and the way out. */
+/** The frame around every student page: the way home, the units, the album, sound, who is signed in, and signing out. */
 export default function StudentLayout({ session }: { session: Session }) {
   const { t } = useTranslation();
   const signOut = useSignOut();
-  const dialogs = useDialogs();
   const name = session.profile.displayName;
   // A unit and a subject are reached from home, so on the phone's bar they count as home.
   const inUnitOrSubject = !!useMatch("/unit/*") || !!useMatch("/subject/*");
   return (
     <RewardsProvider allowed={session.classRoom?.soundOn !== false}>
       <AppShell
-        brand={
-          <Link to="/" className="brand" aria-label={t("nav.home")}>
-            <span aria-hidden="true">🏠</span> <span>{t("appName")}</span>
-          </Link>
-        }
         nav={
           <>
             <SideLink to="/" end icon="🏠">
@@ -89,15 +82,14 @@ export default function StudentLayout({ session }: { session: Session }) {
                 )}
               </span>
             </div>
-            <button type="button" className="btn small" onClick={() => dialogs.confirm(t("home.notMeConfirm", { name }), () => void signOut())}>
-              {t("nav.notMe")}
+            <button type="button" className="btn small" onClick={() => void signOut()}>
+              {t("common.signOut")}
             </button>
           </>
         }
       >
         <Outlet />
       </AppShell>
-      {dialogs.node}
     </RewardsProvider>
   );
 }

@@ -6,14 +6,13 @@ import { useTranslation } from "react-i18next";
  * The frame around every signed-in page: a sidebar beside the page on a wide screen, and on a
  * narrow one a bar at the bottom whose Menu button opens the same sidebar as a drawer.
  *
- * - `brand`: the way home, shown at the top of the sidebar and in the top bar.
  * - `nav`: the sidebar's links (`SideLink`, `SideHeading`).
- * - `quick`: what must stay one tap away on a phone too (sound); shown in the top bar and the sidebar's foot.
+ * - `quick`: what must stay one tap away on a phone too (sound); shown in the sidebar's foot, and on a phone in the bottom bar.
  * - `foot`: who is signed in and the way out, at the bottom of the sidebar.
  * - `tabs`: on a phone, the few main places (`BottomTab`) in a bar at the bottom, in thumb's reach,
  *   beside the Menu button that opens the whole sidebar.
  */
-export function AppShell({ brand, nav, quick, foot, tabs, children }: { brand: ReactNode; nav: ReactNode; quick?: ReactNode; foot: ReactNode; tabs: ReactNode; children: ReactNode }) {
+export function AppShell({ nav, quick, foot, tabs, children }: { nav: ReactNode; quick?: ReactNode; foot: ReactNode; tabs: ReactNode; children: ReactNode }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   // The drawer is open for the page it was opened on: following any link closes it.
@@ -30,13 +29,8 @@ export function AppShell({ brand, nav, quick, foot, tabs, children }: { brand: R
 
   return (
     <div className={`shell ${open ? "nav-open" : ""}`}>
-      <header className="mobilebar">
-        <div className="mobilebar-brand">{brand}</div>
-        {quick}
-      </header>
       {open && <button type="button" className="side-backdrop" aria-label={t("nav.closeMenu")} onClick={close} />}
       <aside id="sidenav" className="sidenav">
-        <div className="side-brand">{brand}</div>
         <nav className="side-nav" aria-label={t("nav.main")}>
           {nav}
         </nav>
@@ -48,6 +42,7 @@ export function AppShell({ brand, nav, quick, foot, tabs, children }: { brand: R
       <main className="shell-main">{children}</main>
       <nav className="bottombar" aria-label={t("nav.main")}>
         {tabs}
+        {quick && <div className="bottom-quick">{quick}</div>}
         <button type="button" className={`bottom-tab ${open ? "active" : ""}`} aria-expanded={open} aria-controls="sidenav" onClick={() => setOpenOn(open ? null : pathname)}>
           <span className="bottom-ic" aria-hidden="true">
             {open ? "✕" : "☰"}

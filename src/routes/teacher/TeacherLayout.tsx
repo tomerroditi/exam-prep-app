@@ -1,8 +1,7 @@
-import { Link, Outlet, useMatch } from "react-router";
+import { Outlet, useMatch } from "react-router";
 import { useTranslation } from "react-i18next";
 import { classLabel } from "../../app/labels";
 import { useMyClasses, useSignOut } from "../../app/session";
-import { AppLogo } from "../../components/AppLogo";
 import { AppShell, BottomTab, SideHeading, SideLink } from "../../components/AppShell";
 import type { Session } from "../../data";
 
@@ -59,12 +58,6 @@ export default function TeacherLayout({ session }: { session: Session }) {
 
   return (
     <AppShell
-      brand={
-        <Link to={canTeach ? "/teacher" : isAdmin ? "/admin" : "/"} className="brand">
-          <AppLogo size={34} />
-          <span>{t("appName")}</span>
-        </Link>
-      }
       nav={
         <>
           {canTeach && <ClassLinks session={session} />}

@@ -302,7 +302,6 @@ textarea.text{min-block-size:120px;resize:vertical}
 .brand{font-family:'Suez One',serif;font-size:18px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-block-size:44px;padding-inline:6px}
 .brand .authLogo{margin:0}
 .brand .authLogo svg{inline-size:60%;block-size:60%}
-.side-brand{border-block-end:2px solid var(--line);padding-block-end:8px}
 .side-nav{display:flex;flex-direction:column;gap:2px;flex:1}
 .side-link{display:flex;align-items:center;gap:10px;min-block-size:44px;padding:6px 10px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:500}
 .side-link:hover{background:#fff4e0}
@@ -319,13 +318,11 @@ textarea.text{min-block-size:120px;resize:vertical}
 .side-who{display:flex;align-items:center;gap:10px}
 .side-who .whoname{min-inline-size:0}
 .side-who .whoname b,.side-who small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mobilebar,.side-backdrop,.bottombar{display:none}
+.side-backdrop,.bottombar{display:none}
 @media(max-width:880px){
   .shell{display:block}
-  .mobilebar{display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:6px 8px;margin-block-end:16px;box-shadow:0 4px 0 #f1d9b5}
-  .mobilebar-brand{flex:1;min-inline-size:0}
-  .mobilebar-brand .brand{max-inline-size:100%;overflow:hidden;white-space:nowrap}
-  .side-brand,.side-quick{display:none}
+  .side-quick{display:none}
+  .bottom-quick{flex:1;display:flex;align-items:center;justify-content:center}
   .sidenav{position:fixed;z-index:46;inset-block:0;inset-inline-start:calc(-1 * min(300px,86vw) - 24px);inline-size:min(300px,86vw);max-block-size:none;border-radius:0;visibility:hidden;transition:inset-inline-start .2s ease,visibility .2s}
   .shell.nav-open .sidenav{inset-inline-start:0;visibility:visible;box-shadow:0 0 40px rgba(43,45,92,.3)}
   .side-backdrop{display:block;position:fixed;inset:0;z-index:45;border:0;padding:0;background:rgba(43,45,92,.35);cursor:pointer}
