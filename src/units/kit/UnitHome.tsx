@@ -30,6 +30,8 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
   const levels = Array.from({ length: LEVEL_COUNT }, (_, i) => i);
   // A unit with one level has nothing to choose or open: it shows how far the child is instead.
   const single = LEVEL_COUNT === 1;
+  // Passed tasks across the levels, each level counting up to what it needs to open the next.
+  const passedAll = levels.reduce((n, level) => n + Math.min(NEED, passedCount(p, level, RULES)), 0);
   // A scored activity the rules do not count is an extra game, listed under its own heading.
   const isExtra = (a: KitActivity) => a.scored && !RULES.scoredIds.includes(a.id);
   const blockedHere = (a: KitActivity) => isBlocked(p, a.id, L, RULES, unlockAll);
@@ -73,7 +75,18 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
       ) : (
       <>
       <h2>{t("home.chooseLevel")}</h2>
-      <div className="path" style={{ marginBlockEnd: 8 }}>
+      <div className="path levels" style={{ marginBlockEnd: 8 }}>
+        <button type="button" className={`lvl all ${all ? "sel" : ""}`} aria-pressed={all} onClick={() => setParams({ level: "all" }, { preventScrollReset: true })}>
+          <b>{t("home.allLevels")}</b>
+          <small>{t("home.allLevelsDesc")}</small>
+          <div className="stars" aria-hidden="true">
+            {t("home.starsOf", { n: levels.reduce((n, level) => n + starsFor(p, level, RULES), 0), max: 3 * LEVEL_COUNT })}
+          </div>
+          <div className="meter">
+            <i style={{ width: `${Math.min(100, (passedAll / (NEED * LEVEL_COUNT)) * 100)}%` }} />
+          </div>
+          <small>{t("home.passedOf", { n: passedAll, need: NEED * LEVEL_COUNT })}</small>
+        </button>
         {levels.map((level) => {
           const unlocked = isUnlocked(p, level, RULES, unlockAll);
           const passed = passedCount(p, level, RULES);
@@ -81,7 +94,7 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
             <button
               key={level}
               type="button"
-              className={`lvl ${!all && level === L ? "sel" : ""} ${unlocked ? "" : "locked"}`}
+              className={`lvl l${level} ${!all && level === L ? "sel" : ""} ${unlocked ? "" : "locked"}`}
               aria-pressed={!all && level === L}
               onClick={() => (unlocked ? setParams({ level: String(level) }, { preventScrollReset: true }) : dialogs.notify(t("home.lockedToast", { need: NEED })))}
             >
@@ -107,10 +120,6 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
           );
         })}
       </div>
-      <button type="button" className={`lvl all ${all ? "sel" : ""}`} aria-pressed={all} onClick={() => setParams({ level: "all" }, { preventScrollReset: true })}>
-        <b>{t("home.allLevels")}</b>
-        <small>{t("home.allLevelsDesc")}</small>
-      </button>
       <p className="sub" style={{ margin: "0 0 16px" }}>
         {unlockAll ? t("home.unlockedByTeacher") : t(kit.helpHtml ? "home.unlockRule" : "home.unlockRulePlain", { need: NEED, pass: PASS })}
       </p>

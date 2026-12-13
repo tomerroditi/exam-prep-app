@@ -104,6 +104,7 @@
     "lockedToast": "This level is still locked. Pass {{need}} tasks at the previous level first.",
     "usedToast": "You already passed this task at {{used}} level. At {{level}} level pick another one – {{free}} more tasks are waiting! 🙂",
     "allLevels": "🌈 All levels",
+    "starsOf": "★ {{n}}/{{max}}",
     "allLevelsDesc": "Every task, at every level",
     "chooseTaskAll": "All tasks · every level",
     "allLevelsHint": "Each task has a button for every level. Pick the level you want to play.",
