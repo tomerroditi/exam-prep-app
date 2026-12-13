@@ -46,6 +46,10 @@ The decisions behind these are in `.claude/rules/`. This file is the day-to-day 
 - State changes that matter are announced: `aria-live` on feedback, `aria-pressed` on toggles,
   `role="alert"` on form errors.
 - Animations must degrade under `prefers-reduced-motion`.
+- Fields and the buttons that act on them, side by side on one line, go in a `.inline-fields`
+  container (`theme.css`): it gives every input, select and button the same height and lines them
+  up along the bottom. Never line them up by hand with inline flex styles, margin overrides or
+  `.btn.small` next to a full-size field.
 
 ## Text
 

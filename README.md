@@ -37,7 +37,7 @@ account is an approved admin.
 | --- | --- | --- |
 | Student | School, grade, class number, and a personal code from the teacher | Learn, play, see their own progress. Works on any device |
 | Teacher | Google, or email + password | After an admin approves: add a class in their school, add students, print codes, see progress |
-| Admin | Same as a teacher | Approve or reject teachers, add schools, grant admin |
+| Admin | Same as a teacher | Approve or reject teachers, add schools (or decide teachers' school requests), grant admin |
 
 The first admin is set once by hand (see `supabase/README.md`). The full rules are in
 `.claude/rules/accounts-and-login.md`.

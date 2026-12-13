@@ -232,6 +232,52 @@ select pg_temp.try('rejected T1 cannot change unlock_all', $q$ with u as (update
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
 select pg_temp.try('new admin T2 adds a school', $q$ with i as (insert into public.schools(name) values ('C') returning 1) select count(*)::text from i $q$, '1');
 
+-- School requests: a teacher asks for a school that is not listed; an admin adds it or declines
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a3');
+select pg_temp.try('T3 cannot request a school that is already listed', $q$ with x as (select public.request_new_school('A','x')) select count(*)::text from x $q$, 'ERROR');
+select pg_temp.try('T3 cannot request a school with no name', $q$ with x as (select public.request_new_school('   ','')) select count(*)::text from x $q$, 'ERROR');
+select pg_temp.try('pending T3 requests a new school', $q$ with x as (select public.request_new_school('D','')) select count(*)::text from x $q$, '1');
+select pg_temp.try('requesting a new school clears the chosen one', $q$ select coalesce(school_id::text,'none') from public.profiles $q$, 'none');
+select pg_temp.try('T3 asks again', $q$ with x as (select public.request_new_school('  D   school ',' Haifa ')) select count(*)::text from x $q$, '1');
+select pg_temp.try('asking again replaces the request, spaces tidied', $q$ select count(*)||':'||max(name)||':'||max(city)||':'||max(status) from public.school_requests $q$, '1:D school:Haifa:pending');
+select pg_temp.try('T3 cannot write a request directly', $q$ with i as (insert into public.school_requests(teacher_id,name) values ('00000000-0000-0000-0000-0000000000a3','Z') returning 1) select count(*)::text from i $q$, 'ERROR');
+select pg_temp.try('T3 cannot change a request directly', $q$ with u as (update public.school_requests set name='Z' returning 1) select count(*)::text from u $q$, 'ERROR');
+select pg_temp.try('T3 cannot approve own request', $q$ with x as (select public.admin_approve_school_request('00000000-0000-0000-0000-0000000000a3',null,'D','')) select count(*)::text from x $q$, 'ERROR');
+select pg_temp.try('T3 cannot reject a request', $q$ with x as (select public.admin_reject_school_request('00000000-0000-0000-0000-0000000000a3')) select count(*)::text from x $q$, 'ERROR');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select pg_temp.try('rejected T1 requests a new school', $q$ with x as (select public.request_new_school('E','')) select count(*)::text from x $q$, '1');
+select pg_temp.try('asking for a school sends a rejected teacher back to pending', $q$ select status::text from public.profiles $q$, 'pending');
+select pg_temp.try('T1 sees only own request', $q$ select string_agg(name,',') from public.school_requests $q$, 'E');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
+select pg_temp.try('an approved teacher with a school cannot request a new school', $q$ with x as (select public.request_new_school('F','')) select count(*)::text from x $q$, 'ERROR');
+select pg_temp.try('admin sees every request', $q$ select count(*)::text from public.school_requests $q$, '2');
+select pg_temp.try('admin cannot change a request directly', $q$ with u as (update public.school_requests set status='rejected' returning 1) select count(*)::text from u $q$, 'ERROR');
+select pg_temp.try('admin declines T1''s request', $q$ with x as (select public.admin_reject_school_request('00000000-0000-0000-0000-0000000000a1')) select count(*)::text from x $q$, '1');
+select pg_temp.try('admin approves T3''s request with a corrected name', $q$ select (public.admin_approve_school_request('00000000-0000-0000-0000-0000000000a3',null,'D School','Haifa') is not null)::text $q$, 'true');
+select pg_temp.try('approving added the school', $q$ select count(*)::text from public.schools where name='D School' and city='Haifa' $q$, '1');
+select pg_temp.try('an approved request cannot be approved again', $q$ select public.admin_approve_school_request('00000000-0000-0000-0000-0000000000a3',null,'D School','Haifa')::text $q$, 'ERROR');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a3');
+select pg_temp.try('T3 has the new school and is still pending', $q$ select s.name||':'||p.status from public.profiles p join public.schools s on s.id = p.school_id $q$, 'D School:pending');
+select pg_temp.try('the approved request is gone', $q$ select count(*)::text from public.school_requests $q$, '0');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select pg_temp.try('T1 sees that the request was declined', $q$ select status from public.school_requests $q$, 'rejected');
+select pg_temp.try('T1 chooses a listed school', $q$ with x as (select public.request_school((select id from public.schools where name='A'))) select count(*)::text from x $q$, '1');
+select pg_temp.try('choosing a listed school withdraws the request', $q$ select count(*)::text from public.school_requests $q$, '0');
+select pg_temp.try('T1 asks for a school under a misspelt name', $q$ with x as (select public.request_new_school('A.','x')) select count(*)::text from x $q$, '1');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
+select pg_temp.try('admin points the request at the listed school', $q$ select (public.admin_approve_school_request('00000000-0000-0000-0000-0000000000a1',(select id from public.schools where name='A'),'','') = (select id from public.schools where name='A'))::text $q$, 'true');
+select pg_temp.try('no duplicate school was added', $q$ select count(*)::text from public.schools where name like 'A%' $q$, '1');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+select pg_temp.try('parent cannot request a new school', $q$ with x as (select public.request_new_school('G','')) select count(*)::text from x $q$, 'ERROR');
+select pg_temp.try('parent sees no school requests', $q$ select count(*)::text from public.school_requests $q$, '0');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
+select pg_temp.try('a student cannot request a new school', $q$ with x as (select public.request_new_school('G','')) select count(*)::text from x $q$, 'ERROR');
+select pg_temp.try('a student sees no school requests', $q$ select count(*)::text from public.school_requests $q$, '0');
+select set_config('request.jwt.claims', '{"role":"anon"}', true), set_config('role', 'anon', true);
+select pg_temp.try('signed out cannot read school requests', $q$ select count(*)::text from public.school_requests $q$, 'ERROR');
+select pg_temp.try('signed out cannot request a new school', $q$ with x as (select public.request_new_school('G','')) select count(*)::text from x $q$, 'ERROR');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
+
 -- Audit log: written by triggers, read by admins, changed by nobody (T2 is an admin by now)
 select pg_temp.try('admin reads the audit log', $q$ select (count(*) > 0)::text from public.audit_log $q$, 'true');
 select pg_temp.try('approval and rejection are logged with the admin who did them', $q$ select count(*)::text from public.audit_log where action='teacher_status_changed' and target_id='00000000-0000-0000-0000-0000000000a1' and actor_id='00000000-0000-0000-0000-0000000000ad' $q$, '2');

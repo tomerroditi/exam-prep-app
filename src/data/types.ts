@@ -25,6 +25,18 @@ export interface School {
   city: string;
 }
 
+/**
+ * A teacher's request for a school that is not on the list: one per teacher. An admin adds the
+ * school (which deletes the request and sets it as the teacher's school) or declines it.
+ */
+export interface SchoolRequest {
+  teacherId: string;
+  name: string;
+  city: string;
+  status: "pending" | "rejected";
+  createdAt: string;
+}
+
 /** What the signed-out class picker may know about a class: its labels, nothing else. */
 export interface ClassOption {
   id: string;
@@ -75,6 +87,8 @@ export interface Session {
   classRoom?: ClassRoom;
   /** The student's school, or the school a teacher chose. */
   school?: School;
+  /** Teachers only: their request for a school that is not listed, while it is open or declined. */
+  schoolRequest?: SchoolRequest;
 }
 
 export interface TopicTally {
@@ -157,6 +171,8 @@ export interface DataStore {
   signInTeacher(email: string, password: string, captcha?: CaptchaSource): Promise<Session>;
   /** A teacher picks the school they teach at. Approval by an admin is a separate step. */
   requestSchool(schoolId: string): Promise<Session>;
+  /** A teacher asks for a school that is not on the list. Clears the school they had chosen. */
+  requestNewSchool(name: string, city: string): Promise<Session>;
 
   // Approved teacher
   listMyClasses(): Promise<ClassRoom[]>;
@@ -182,6 +198,15 @@ export interface DataStore {
   setTeacherStatus(teacherId: string, status: TeacherStatus): Promise<void>;
   setAdmin(teacherId: string, isAdmin: boolean): Promise<void>;
   createSchool(name: string, city: string): Promise<School>;
+  /** Every open or declined school request. */
+  listSchoolRequests(): Promise<SchoolRequest[]>;
+  /**
+   * Accept a request: with `schoolId`, the teacher meant that listed school; otherwise the school
+   * is added as `name` and `city` (or the listed one with that name and city is used). It becomes
+   * the teacher's school; the teacher's own approval stays a separate step.
+   */
+  approveSchoolRequest(teacherId: string, school: { schoolId: string } | { name: string; city: string }): Promise<string>;
+  rejectSchoolRequest(teacherId: string): Promise<void>;
   /** Every class, for the control panel. */
   listAllClasses(): Promise<ClassOverview[]>;
   /** The names in one class, for the control panel. */

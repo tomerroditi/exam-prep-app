@@ -19,7 +19,7 @@ teacher sees each student's progress and weak topics.
 | --- | --- |
 | Student | Picks school, grade and class, then types a personal code from the teacher |
 | Teacher | Google sign-in, or email and password. An admin approves the account before it can do anything |
-| Admin | A teacher with the admin flag. Approves teachers and adds schools in the control panel, and can see each teacher's classes and the names of their students |
+| Admin | A teacher with the admin flag. Approves teachers and adds schools in the control panel (including the ones teachers ask for), and can see each teacher's classes and the names of their students |
 
 A student has no email and no password of their own. The full flow is in
 `.claude/rules/accounts-and-login.md`.

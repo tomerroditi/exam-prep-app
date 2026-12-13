@@ -32,7 +32,8 @@ The policies are the entire authorization model. A mistake here is a data leak, 
 - People: see `accounts-and-login.md`. A student is a `students` row created by the teacher, and
   an anonymous auth session becomes that student only through `claim_student()`. `profiles` holds
   adults only (`teacher`, `parent`), with `status`, `is_admin` and `school_id` changed only by
-  `request_school`, `admin_set_teacher_status` and `admin_set_admin`.
+  `request_school`, `request_new_school`, `admin_approve_school_request`, `admin_set_teacher_status`
+  and `admin_set_admin`.
 - Student data (`attempts`, `progress_summaries`, `parent_links`) is keyed by `students.id` and
   policies compare it with `current_student_id()`, never with `auth.uid()`.
 - `audit_log` records every change to who can reach children's data (accounts, approval, admin,

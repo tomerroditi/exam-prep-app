@@ -1,7 +1,7 @@
 import { Link, Navigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { classLabel } from "../../app/labels";
-import { useAllClasses, useSchools, useTeachers } from "../../app/session";
+import { classLabel, schoolLabel } from "../../app/labels";
+import { useAllClasses, useSchoolRequests, useSchools, useTeachers } from "../../app/session";
 import type { Session } from "../../data";
 import TeacherActions from "./TeacherActions";
 
@@ -12,12 +12,14 @@ export default function AdminTeacher({ session }: { session: Session }) {
   const teachers = useTeachers();
   const schools = useSchools();
   const classes = useAllClasses();
+  const requests = useSchoolRequests();
 
   if (teachers.isPending) return <p className="sub">{t("common.loading")}</p>;
   const teacher = teachers.data?.find((p) => p.id === teacherId);
   // The address is user input: an id that is not a teacher goes back to the list.
   if (!teacher) return <Navigate to="/admin/teachers" replace />;
   const school = schools.data?.find((s) => s.id === teacher.schoolId);
+  const request = requests.data?.find((r) => r.teacherId === teacherId && r.status === "pending");
   const mine = (classes.data ?? []).filter((cl) => cl.teacherId === teacher.id);
 
   return (
@@ -33,7 +35,7 @@ export default function AdminTeacher({ session }: { session: Session }) {
               <bdi dir="ltr">{teacher.email}</bdi>
             </div>
             <div className="sub" dir="auto">
-              {school ? (school.city ? `${school.name} · ${school.city}` : school.name) : t("admin.noSchool")}
+              {school ? schoolLabel(school) : request ? t("admin.asksForSchool", { school: schoolLabel(request) }) : t("admin.noSchool")}
             </div>
             <div style={{ marginBlockStart: 6 }}>
               <span className={`pill ${teacher.status === "approved" ? "ok" : teacher.status === "rejected" ? "bad" : ""}`}>{t(`admin.status.${teacher.status ?? "pending"}`)}</span> {teacher.isAdmin && <span className="pill">{t("admin.isAdmin")}</span>}
@@ -41,6 +43,11 @@ export default function AdminTeacher({ session }: { session: Session }) {
           </div>
           <TeacherActions session={session} teacher={teacher} />
         </div>
+        {request && (
+          <p className="sub">
+            <Link to="/admin/schools">{t("admin.reviewSchoolRequest")}</Link>
+          </p>
+        )}
       </div>
       <div className="card">
         <h2>{t("admin.classes")}</h2>

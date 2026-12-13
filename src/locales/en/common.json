@@ -357,13 +357,22 @@
   "onboarding": {
     "title": "Welcome, {{name}}",
     "chooseSchool": "Which school do you teach at?",
-    "schoolMissing": "School not on the list? Ask the site admin to add it.",
+    "schoolMissing": "School not on the list?",
     "submit": "Continue",
     "pendingTitle": "Waiting for approval",
     "pendingBody": "Your account for {{school}} is waiting for an admin to approve it. You can add classes as soon as it is approved.",
     "checkAgain": "Check again",
     "rejectedTitle": "Account not approved",
-    "rejectedBody": "An admin did not approve this account. If you think this is a mistake, contact the site admin, or choose a different school below."
+    "rejectedBody": "An admin did not approve this account. If you think this is a mistake, contact the site admin, or choose a different school below.",
+    "askToAdd": "Ask to add it",
+    "requestTitle": "Ask to add your school",
+    "requestHint": "Write the school's full name and city. An admin adds it to the list, and then approves your account.",
+    "requestSubmit": "Send request",
+    "requestPendingTitle": "Waiting for your school to be added",
+    "requestPendingBody": "You asked to add {{school}}. An admin will add it to the list and then approve your account. If you find your school on the list after all, choose it below.",
+    "requestRejectedTitle": "School not added",
+    "requestRejectedBody": "An admin did not add {{school}}. Choose your school from the list below, or ask again with its full name and city.",
+    "errSchoolListed": "This school is already on the list. Choose it above."
   },
   "admin": {
     "title": "Control panel",
@@ -397,7 +406,18 @@
     "backToTeachers": "← All teachers",
     "backToTeacher": "← This teacher's classes",
     "taughtBy": "Teacher: {{name}}",
-    "namesOnly": "Only names are shown here. Personal codes and progress are visible only to the class's teacher."
+    "namesOnly": "Only names are shown here. Personal codes and progress are visible only to the class's teacher.",
+    "schoolRequests": "Schools teachers asked for",
+    "noSchoolRequests": "No requests.",
+    "requestedBy": "Asked by {{name}}",
+    "requestDeclined": "Declined",
+    "requestIsListed": "Or it is already on the list:",
+    "useListedSchool": "Use this school",
+    "declineRequest": "Decline",
+    "asksForSchool": "Asks to add: {{school}}",
+    "reviewSchoolRequest": "Review the school request →",
+    "openRequests_one": "{{count}} school request",
+    "openRequests_other": "{{count}} school requests"
   },
   "legal": {
     "privacyLink": "Privacy policy",
