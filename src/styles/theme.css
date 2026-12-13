@@ -35,11 +35,21 @@ button{font:inherit;cursor:pointer;color:var(--ink)}
 .link{background:none;border:none;text-decoration:underline;color:var(--muted);padding:4px}
 .path{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .lvl{position:relative;border:none;border-radius:20px;padding:12px 8px;text-align:center;background:var(--bg);box-shadow:0 5px 0 var(--sh)}
-.lvl:nth-child(1){--bg:#c9f7d4;--sh:#7fd796}.lvl:nth-child(2){--bg:#fff0a8;--sh:#f2c94c}.lvl:nth-child(3){--bg:#ffd0dd;--sh:#ff8fae}
+.lvl.l0{--bg:#c9f7d4;--sh:#7fd796}.lvl.l1{--bg:#fff0a8;--sh:#f2c94c}.lvl.l2{--bg:#ffd0dd;--sh:#ff8fae}
 .lvl b{display:block;font-family:'Suez One',serif;font-weight:400;font-size:21px}
 .lvl small{color:var(--muted);display:block;font-size:13px}
 .lvl.sel{outline:4px solid #7b61ff;outline-offset:3px}
 .lvl.locked{filter:grayscale(.8);opacity:.6;cursor:not-allowed}
+.lvl.all{--bg:#e6e0ff;--sh:#a78bfa}
+/* The unit home's level row: "All levels" first (on the right in RTL), then each level. */
+.path.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));align-items:stretch;gap:10px;margin-block:0}
+@media(max-width:520px){.path.levels{grid-template-columns:1fr 1fr}}
+.lvchips{display:flex;flex-wrap:wrap;gap:6px;margin-block-start:8px}
+.lvchip{border:none;border-radius:12px;background:#fff;padding:4px 10px;font-weight:700;font-size:14px;min-block-size:44px;min-inline-size:64px;box-shadow:0 3px 0 var(--c)}
+.lvchip small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.lvchip.passed{outline:2px solid #2fb35a;outline-offset:-2px}
+.lvchip.passed small{color:#15803d;font-weight:700}
+.lvchip.used,.lvchip.locked{filter:grayscale(.85);opacity:.6}
 .stars{letter-spacing:2px;font-size:16px;color:#d4a017}
 .meter{height:10px;background:rgba(255,255,255,.8);border-radius:6px;overflow:hidden;margin-top:6px}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,#7b61ff,#ff7aa2)}

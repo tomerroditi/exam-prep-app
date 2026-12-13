@@ -25,7 +25,8 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Best** | The highest score for an activity at a level. | `Progress.best` |
 | **Passed** | An activity whose best is at or above the pass mark (70). | `PASS`, `passedCount` |
 | **Unlocked** | A level is open when 3 different activities are passed on the level below, or the class has unlock-all for the unit. | `NEED`, `isUnlocked` |
-| **Blocked** | An activity already passed at an easier level, closed on this level to steer children to new ones. | `isBlocked` |
+| **Blocked** | An activity already passed at an easier level, closed on this level to steer children to new ones. A level's task list hides it; the all-levels view shows it greyed. | `isBlocked` |
+| **All-levels view** | The unit home with "All levels" chosen (`?level=all`): every task, each with a button per level showing the best score there, locked or blocked. | `UnitHome`, `LevelChips` |
 | **Stars** | 1, 2 or 3 for 3, 6 or 9 activities passed on a level. | `starsFor` |
 | **Weak / strong topic** | Under 60% / at least 80% correct, with at least 3 answers. | `weakTopics`, `strongTopics` |
 | **Progress** | Everything derived from a student's attempts. Never stored. | `Progress`, `buildProgress` |
