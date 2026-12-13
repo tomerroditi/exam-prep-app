@@ -175,14 +175,14 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
               onClick={() => open(a, L)}
             >
               {a.scored && best !== undefined && (
-                <span className="score" style={{ color: done ? "#15803d" : "#b91c1c" }}>
+                <span className="score" style={{ color: done ? "var(--ok)" : "var(--bad)" }}>
                   {done ? "✓ " : ""}
                   {best}%
                 </span>
               )}
               {face}
               {note && (
-                <span className="note" style={{ color: done ? "#15803d" : "#b91c1c" }}>
+                <span className="note" style={{ color: done ? "var(--ok)" : "var(--bad)" }}>
                   {note}
                 </span>
               )}

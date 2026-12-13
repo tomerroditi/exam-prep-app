@@ -37,6 +37,10 @@ The decisions behind these are in `.claude/rules/`. This file is the day-to-day 
 
 ## Styling
 
+- One theme for every screen, Playground, defined as tokens in `:root` of `src/styles/theme.css`.
+  Rules use `var(--primary)`, `var(--ink)`, `var(--radius)` and the rest; no new raw hex values.
+  The exceptions are the self-contained drawings, the per-unit activity colours and Google's
+  sign-in button, which follows Google's branding.
 - Logical properties only. No `left`/`right` except inside the marked drawings in `theme.css`.
 - Interactive elements are real `<button>`s or links, at least 44px, usable without hover.
 - State changes that matter are announced: `aria-live` on feedback, `aria-pressed` on toggles,
