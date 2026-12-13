@@ -41,7 +41,10 @@ export default function StudentLayout({ session }: { session: Session }) {
   const signOut = useSignOut();
   const name = session.profile.displayName;
   // A unit and a subject are reached from home, so on the phone's bar they count as home.
-  const inUnitOrSubject = !!useMatch("/unit/*") || !!useMatch("/subject/*");
+  // Both hooks run on every render: a short-circuit would skip the second one on a unit page.
+  const inUnit = useMatch("/unit/*");
+  const inSubject = useMatch("/subject/*");
+  const inUnitOrSubject = !!inUnit || !!inSubject;
   return (
     <RewardsProvider allowed={session.classRoom?.soundOn !== false}>
       <AppShell
