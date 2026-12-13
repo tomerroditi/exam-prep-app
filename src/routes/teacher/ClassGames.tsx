@@ -1,5 +1,5 @@
-import { useState, type CSSProperties } from "react";
-import { Link } from "react-router";
+import type { CSSProperties } from "react";
+import { Link, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useClassBonusGames, useClassUnits, useSetClassBonusGame } from "../../app/session";
 import { orderForGrade } from "../../domain/catalogue";
@@ -14,14 +14,16 @@ export default function ClassGames() {
   const games = useClassBonusGames(classRoom.id);
   const classUnits = useClassUnits(classRoom.id);
   const setGame = useSetClassBonusGame(classRoom.id);
-  const [chosenUnit, setChosenUnit] = useState("");
+  // The unit to try the games with is in the address (`?unit=`), so Back and a reload keep it.
+  const [params, setParams] = useSearchParams();
 
   if (games.isPending || classUnits.isPending) return <p className="sub">{t("common.loading")}</p>;
 
   // A game is tried with a unit's questions: the units that are on for the class, or failing that every unit, nearest grade first.
   const on = (classUnits.data ?? []).map((cu) => unitById(cu.unitId)).filter((u) => u !== undefined);
   const tryUnits = orderForGrade(on.length ? on : UNITS, classRoom.grade);
-  const tryUnit = tryUnits.find((u) => u.id === chosenUnit) ?? tryUnits[0];
+  // The address is user input: an unknown unit falls back to the first one.
+  const tryUnit = tryUnits.find((u) => u.id === params.get("unit")) ?? tryUnits[0];
 
   return (
     <>
@@ -34,7 +36,7 @@ export default function ClassGames() {
       {tryUnits.length > 1 && (
         <div className="field">
           <label htmlFor="try-unit">{t("classPage.tryWith")}</label>
-          <select id="try-unit" className="text" value={tryUnit.id} onChange={(e) => setChosenUnit(e.target.value)}>
+          <select id="try-unit" className="text" value={tryUnit.id} onChange={(e) => setParams({ unit: e.target.value }, { replace: true, preventScrollReset: true })}>
             {tryUnits.map((u) => (
               <option key={u.id} value={u.id} lang={u.contentLocale} dir={u.contentDir}>
                 {u.title()}

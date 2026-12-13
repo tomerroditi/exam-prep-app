@@ -1,5 +1,6 @@
 import { Mascot } from "../rewards/Mascot";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuthOptions, useSchoolClasses, useSchools, useSetSession } from "../app/session";
 import { AppLogo } from "../components/AppLogo";
@@ -157,7 +158,15 @@ function TeacherAuth() {
   const { t } = useTranslation();
   const setSession = useSetSession();
   const options = useAuthOptions();
-  const [mode, setMode] = useState<"in" | "up">("in");
+  // Sign in or sign up is in the address (`?mode=signup`), so Back returns to the other form.
+  const [params, setParams] = useSearchParams();
+  const mode: "in" | "up" = params.get("mode") === "signup" ? "up" : "in";
+  const setMode = (next: "in" | "up") =>
+    setParams((p) => {
+      if (next === "up") p.set("mode", "signup");
+      else p.delete("mode");
+      return p;
+    }, { preventScrollReset: true });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -272,7 +281,12 @@ function TeacherAuth() {
 
 export default function Welcome() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<"student" | "teacher">("student");
+  // Which form is open is in the address (`?as=teacher`), so Back and a reload keep it.
+  const [params, setParams] = useSearchParams();
+  const tab: "student" | "teacher" = params.get("as") === "teacher" ? "teacher" : "student";
+  const setTab = (next: "student" | "teacher") => {
+    if (next !== tab) setParams(next === "teacher" ? { as: "teacher" } : {}, { preventScrollReset: true });
+  };
   return (
     <div className="welcome">
       <header className="authHead">

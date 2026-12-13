@@ -26,13 +26,18 @@
   },
   "nav": {
     "main": "Main navigation",
+    "more": "More",
+    "closeMore": "Close more options",
+    "closeMoreShort": "Close",
+    "stickersShort": "Stickers",
     "home": "Home",
     "classes": "My classes",
     "controlPanel": "Control panel",
-    "notMe": "👋 Not me?",
     "stickers": "My stickers",
     "soundOn": "Sound is on. Tap to mute",
-    "soundOff": "Sound is muted. Tap to turn it on"
+    "soundOff": "Sound is muted. Tap to turn it on",
+    "soundShortOn": "Sound on",
+    "soundShortOff": "Muted"
   },
   "subjects": {
     "hebrew-language": "Hebrew"
@@ -86,7 +91,6 @@
   "home": {
     "hello": "Hello, {{name}}! 👋",
     "classLine": "Class {{cls}}",
-    "notMeConfirm": "Sign out of {{name}}'s account? Progress is kept; come back with your personal code.",
     "chooseLevel": "Choose a level",
     "passedOf": "{{n}} of {{need}} tasks passed",
     "unlockRule": "To open the next level, pass {{need}} different tasks at the current level with at least {{pass}}%. Every question has a 🤔 help button with an explanation.",
