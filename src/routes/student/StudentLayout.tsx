@@ -1,13 +1,42 @@
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, Outlet } from "react-router";
 import { useTranslation } from "react-i18next";
 import { classLabel } from "../../app/labels";
-import { useSignOut } from "../../app/session";
+import { useClassUnits, useSignOut } from "../../app/session";
+import { AppShell, SideHeading, SideLink } from "../../components/AppShell";
 import { useDialogs } from "../../components/ui";
 import type { Session } from "../../data";
 import { MuteButton } from "../../rewards/MuteButton";
 import { RewardsProvider } from "../../rewards/RewardsProvider";
+import { subjectsWithUnits } from "../../units/registry";
 
-/** The frame around every student page: the way home, the album, sound, who is signed in, and the way out. */
+/** The sidebar's subjects and the units that are on for the student's class. */
+function UnitLinks({ session }: { session: Session }) {
+  const { t } = useTranslation();
+  const classUnits = useClassUnits(session.classRoom?.id ?? "");
+  const groups = subjectsWithUnits((classUnits.data ?? []).map((cu) => cu.unitId));
+  return groups.map(({ subject, units }) => (
+    <div key={subject.id} className="side-group">
+      {groups.length > 1 ? (
+        <SideLink to={`/subject/${subject.id}`} icon={subject.icon}>
+          {t(`subjects.${subject.id}`)}
+        </SideLink>
+      ) : (
+        <SideHeading>{t(`subjects.${subject.id}`)}</SideHeading>
+      )}
+      <div className="side-subs">
+        {units.map((unit) => (
+          <SideLink key={unit.id} to={`/unit/${unit.id}`} sub icon={unit.icon}>
+            <span lang={unit.contentLocale} dir={unit.contentDir}>
+              {unit.title()}
+            </span>
+          </SideLink>
+        ))}
+      </div>
+    </div>
+  ));
+}
+
+/** The frame around every student page: the way home, the units, the album, sound, who is signed in, and the way out. */
 export default function StudentLayout({ session }: { session: Session }) {
   const { t } = useTranslation();
   const signOut = useSignOut();
@@ -15,34 +44,47 @@ export default function StudentLayout({ session }: { session: Session }) {
   const name = session.profile.displayName;
   return (
     <RewardsProvider allowed={session.classRoom?.soundOn !== false}>
-      <header className="shellbar">
-        <nav className="navlinks" aria-label={t("nav.main")}>
+      <AppShell
+        brand={
           <Link to="/" className="brand" aria-label={t("nav.home")}>
-            <span aria-hidden="true">🏠</span> <span className="wide-only">{t("nav.home")}</span>
+            <span aria-hidden="true">🏠</span> <span>{t("appName")}</span>
           </Link>
-          <NavLink to="/stickers" className={({ isActive }) => `btn small icon ${isActive ? "sel" : ""}`} aria-label={t("nav.stickers")} title={t("nav.stickers")}>
-            <span aria-hidden="true">🎖️</span> <span className="wide-only">{t("nav.stickers")}</span>
-          </NavLink>
-          <MuteButton />
-        </nav>
-        <div className="who">
-          <span className="avatar small" aria-hidden="true">
-            {name.charAt(0)}
-          </span>
-          <span className="whoname">
-            <b dir="auto">{name}</b>
-            {session.classRoom && (
-              <small className="sub">
-                <bdi>{t("home.classLine", { cls: classLabel(t, session.classRoom) })}</bdi>
-              </small>
-            )}
-          </span>
-          <button type="button" className="btn small" onClick={() => dialogs.confirm(t("home.notMeConfirm", { name }), () => void signOut())}>
-            {t("nav.notMe")}
-          </button>
-        </div>
-      </header>
-      <Outlet />
+        }
+        nav={
+          <>
+            <SideLink to="/" end icon="🏠">
+              {t("nav.home")}
+            </SideLink>
+            <UnitLinks session={session} />
+            <SideLink to="/stickers" icon="🎖️">
+              {t("nav.stickers")}
+            </SideLink>
+          </>
+        }
+        quick={<MuteButton />}
+        foot={
+          <>
+            <div className="side-who">
+              <span className="avatar small" aria-hidden="true">
+                {name.charAt(0)}
+              </span>
+              <span className="whoname">
+                <b dir="auto">{name}</b>
+                {session.classRoom && (
+                  <small className="sub">
+                    <bdi>{t("home.classLine", { cls: classLabel(t, session.classRoom) })}</bdi>
+                  </small>
+                )}
+              </span>
+            </div>
+            <button type="button" className="btn small" onClick={() => dialogs.confirm(t("home.notMeConfirm", { name }), () => void signOut())}>
+              {t("nav.notMe")}
+            </button>
+          </>
+        }
+      >
+        <Outlet />
+      </AppShell>
       {dialogs.node}
     </RewardsProvider>
   );

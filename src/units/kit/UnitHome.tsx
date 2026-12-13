@@ -61,7 +61,7 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
               type="button"
               className={`lvl ${level === L ? "sel" : ""} ${open ? "" : "locked"}`}
               aria-pressed={level === L}
-              onClick={() => (open ? setParams({ level: String(level) }) : dialogs.notify(t("home.lockedToast", { need: NEED })))}
+              onClick={() => (open ? setParams({ level: String(level) }, { preventScrollReset: true }) : dialogs.notify(t("home.lockedToast", { need: NEED })))}
             >
               <b>
                 {open ? "" : "🔒 "}

@@ -26,6 +26,8 @@
   },
   "nav": {
     "main": "Main navigation",
+    "menu": "Menu",
+    "closeMenu": "Close the menu",
     "home": "Home",
     "classes": "My classes",
     "controlPanel": "Control panel",

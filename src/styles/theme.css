@@ -293,14 +293,43 @@ textarea.text{min-block-size:120px;resize:vertical}
 .legal{text-align:start;line-height:1.6}.legal h2{font-size:20px;margin-block:18px 4px}.legal p{margin-block:6px}.legal .link{display:inline-block;min-block-size:44px;margin-block-start:12px}
 /* ===== app shell: pages inside a frame (student, teacher, control panel) ===== */
 .app.wide{max-width:1040px}
-.shellbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:18px;padding:8px 12px;margin-block-end:16px;box-shadow:0 4px 0 #f1d9b5}
-.shellbar .brand{font-family:'Suez One',serif;font-size:18px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-block-size:44px;padding-inline:6px}
-.shellbar .who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.shellbar .who small{display:block}
-.shellbar .whoname{min-inline-size:0}
-.shellbar .whoname b{display:block;max-inline-size:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:520px){.shellbar{flex-wrap:nowrap}.shellbar .who{flex-wrap:nowrap;min-inline-size:0}.shellbar .wide-only{display:none}.shellbar .brand{font-size:24px}.shellbar .whoname b{max-inline-size:7em}}
-.navlinks{display:flex;gap:8px;flex-wrap:wrap}
+/* The sidebar frame (AppShell): a sidebar beside the page on a wide screen, a drawer on a narrow one. */
+.app:has(.shell){max-width:1020px}
+.app.wide:has(.shell){max-width:1320px}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+.shell-main{min-inline-size:0}
+.sidenav{position:sticky;inset-block-start:18px;max-block-size:calc(100vh - 36px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 4px 0 #f1d9b5}
+.brand{font-family:'Suez One',serif;font-size:18px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-block-size:44px;padding-inline:6px}
+.brand .authLogo{margin:0}
+.brand .authLogo svg{inline-size:60%;block-size:60%}
+.side-brand{border-block-end:2px solid var(--line);padding-block-end:8px}
+.side-nav{display:flex;flex-direction:column;gap:2px;flex:1}
+.side-link{display:flex;align-items:center;gap:10px;min-block-size:44px;padding:6px 10px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:500}
+.side-link:hover{background:#fff4e0}
+.side-link:focus-visible{outline:3px solid #7b61ff;outline-offset:1px}
+.side-link.active{background:#efeaff;color:#4c35c9;font-weight:700}
+.side-group>.side-link.active:has(+.side-subs .side-link.active){background:none}
+.side-link.sub{font-size:15px;padding-inline-start:22px}
+.side-subs .side-link.sub{padding-inline-start:34px}
+.side-ic{inline-size:1.4em;text-align:center;flex:none}
+.side-label{min-inline-size:0;overflow:hidden;text-overflow:ellipsis}
+.side-head{font-size:13px;font-weight:700;color:var(--muted);padding:12px 10px 4px}
+.side-foot{display:flex;flex-direction:column;gap:8px;border-block-start:2px solid var(--line);padding-block-start:10px}
+.side-quick{display:flex;gap:8px}
+.side-who{display:flex;align-items:center;gap:10px}
+.side-who .whoname{min-inline-size:0}
+.side-who .whoname b,.side-who small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mobilebar,.side-backdrop{display:none}
+@media(max-width:880px){
+  .shell{display:block}
+  .mobilebar{display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:6px 8px;margin-block-end:16px;box-shadow:0 4px 0 #f1d9b5}
+  .mobilebar-brand{flex:1;min-inline-size:0}
+  .mobilebar-brand .brand{max-inline-size:100%;overflow:hidden;white-space:nowrap}
+  .side-brand,.side-quick{display:none}
+  .sidenav{position:fixed;z-index:46;inset-block:0;inset-inline-start:calc(-1 * min(300px,86vw) - 24px);inline-size:min(300px,86vw);max-block-size:none;border-radius:0;visibility:hidden;transition:inset-inline-start .2s ease,visibility .2s}
+  .shell.nav-open .sidenav{inset-inline-start:0;visibility:visible;box-shadow:0 0 40px rgba(43,45,92,.3)}
+  .side-backdrop{display:block;position:fixed;inset:0;z-index:45;border:0;padding:0;background:rgba(43,45,92,.35);cursor:pointer}
+}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
 .btn.sel{outline:3px solid #7b61ff}
 .tabs.start{justify-content:flex-start;flex-wrap:wrap}
@@ -382,7 +411,6 @@ ol.names li{padding-block:3px;break-inside:avoid}
 @keyframes herepulse{50%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.mascot *,.stop i{animation:none!important}}
 /* The student bar on a phone: icons, a short name and the way out, on one row. */
-@media(max-width:520px){.shellbar{gap:6px;padding-inline:8px}.shellbar .navlinks{flex-wrap:nowrap;gap:4px}.shellbar .who{gap:6px}.shellbar .avatar,.shellbar .who small{display:none}.shellbar .whoname b{max-inline-size:5.5em}.shellbar .btn{white-space:nowrap;padding-inline:10px}}
 /* On a phone the mascot's corner must not cover the question: it keeps the star and the streak, without the speech bubble. */
 @media(max-width:520px){.play-buddy .bubble{display:none}.play-buddy svg{inline-size:52px;block-size:auto}}
 
