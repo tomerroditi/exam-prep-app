@@ -26,9 +26,9 @@
   },
   "nav": {
     "main": "ניווט ראשי",
-    "menu": "תפריט",
-    "closeMenu": "סגירת התפריט",
-    "closeMenuShort": "סגירה",
+    "more": "עוד",
+    "closeMore": "סגירת האפשרויות",
+    "closeMoreShort": "סגירה",
     "stickersShort": "מדבקות",
     "home": "מסך הבית",
     "classes": "הכיתות שלי",

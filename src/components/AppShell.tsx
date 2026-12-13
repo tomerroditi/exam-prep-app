@@ -4,17 +4,17 @@ import { useTranslation } from "react-i18next";
 
 /**
  * The frame around every signed-in page: a sidebar beside the page on a wide screen, and on a
- * narrow one a bar at the bottom whose Menu button opens the same sidebar as a drawer.
+ * narrow one a bar at the bottom instead, whose More button opens a small sheet with the rest.
  *
  * - `nav`: the sidebar's links (`SideLink`, `SideHeading`).
- * - `foot`: who is signed in and the way out, at the bottom of the sidebar.
+ * - `foot`: who is signed in and the way out, at the bottom of the sidebar, and in the More sheet on a phone.
  * - `tabs`: on a phone, the few main places (`BottomTab`) in a bar at the bottom, in thumb's reach,
- *   beside the Menu button that opens the whole sidebar.
+ *   beside the More button.
  */
 export function AppShell({ nav, foot, tabs, children }: { nav: ReactNode; foot: ReactNode; tabs: ReactNode; children: ReactNode }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  // The drawer is open for the page it was opened on: following any link closes it.
+  // The More sheet is open for the page it was opened on: following any link closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
   const close = () => setOpenOn(null);
@@ -27,24 +27,29 @@ export function AppShell({ nav, foot, tabs, children }: { nav: ReactNode; foot: 
   }, [open]);
 
   return (
-    <div className={`shell ${open ? "nav-open" : ""}`}>
-      {open && <button type="button" className="side-backdrop" aria-label={t("nav.closeMenu")} onClick={close} />}
-      <aside id="sidenav" className="sidenav">
+    <div className="shell">
+      <aside className="sidenav">
         <nav className="side-nav" aria-label={t("nav.main")}>
           {nav}
         </nav>
-        <div className="side-foot">
-          {foot}
-        </div>
+        <div className="side-foot">{foot}</div>
       </aside>
       <main className="shell-main">{children}</main>
+      {open && (
+        <>
+          <button type="button" className="side-backdrop" aria-label={t("nav.closeMore")} onClick={close} />
+          <div id="more-sheet" className="more-sheet" role="dialog" aria-label={t("nav.more")}>
+            {foot}
+          </div>
+        </>
+      )}
       <nav className="bottombar" aria-label={t("nav.main")}>
         {tabs}
-        <button type="button" className={`bottom-tab ${open ? "active" : ""}`} aria-expanded={open} aria-controls="sidenav" onClick={() => setOpenOn(open ? null : pathname)}>
+        <button type="button" className={`bottom-tab ${open ? "active" : ""}`} aria-expanded={open} aria-controls="more-sheet" onClick={() => setOpenOn(open ? null : pathname)}>
           <span className="bottom-ic" aria-hidden="true">
-            {open ? "✕" : "☰"}
+            {open ? "✕" : "⋯"}
           </span>
-          <span className="bottom-label">{t(open ? "nav.closeMenuShort" : "nav.menu")}</span>
+          <span className="bottom-label">{t(open ? "nav.closeMoreShort" : "nav.more")}</span>
         </button>
       </nav>
     </div>

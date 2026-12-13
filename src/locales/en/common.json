@@ -26,9 +26,9 @@
   },
   "nav": {
     "main": "Main navigation",
-    "menu": "Menu",
-    "closeMenu": "Close the menu",
-    "closeMenuShort": "Close",
+    "more": "More",
+    "closeMore": "Close more options",
+    "closeMoreShort": "Close",
     "stickersShort": "Stickers",
     "home": "Home",
     "classes": "My classes",
