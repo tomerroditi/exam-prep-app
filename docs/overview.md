@@ -289,7 +289,9 @@ matters when selling from Israel into Europe. Stripe costs less if tax is handle
 - [ ] **Avoid Node-only libraries** in the Worker (no Prisma; `supabase-js` or Drizzle).
 - [ ] **Compliance for school sales.** Supabase Pro carries no SOC 2, ISO 27001, single sign-on
   or uptime commitment; those are on the Team plan. Find out what a school actually asks for
-  (issue #9).
+  (issue #9). In place: an append-only audit log of account, school, class and student changes,
+  security headers (the content security policy is report-only until watched on staging),
+  Dependabot, secret scanning, CodeQL, `SECURITY.md` and `/.well-known/security.txt`.
 - [ ] **Israeli Ministry of Education requirements.** If local hosting or specific data handling
   is mandated, it overrides the region decision.
 - [ ] **Google sign-in for teachers** is switched on in both Supabase projects. A full
