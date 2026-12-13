@@ -181,7 +181,9 @@ One responsive codebase for phone and desktop, installable to the home screen.
   a one-time illustrated hint on iOS Safari. The iOS hint is not built yet.
 - **Service worker discipline.** It caches the app shell and static files only, never Supabase
   responses: a days-old progress score is worse than a spinner, and cached signed-in responses
-  leak data on a shared device. A visible "new version" prompt stops month-old builds.
+  leak data on a shared device. A visible "new version" prompt stops month-old builds: an
+  open tab checks hourly, and the new build waits for a tap on Reload so a deploy never cuts a
+  round short. The footer shows the build label for bug reports.
 - **Installable is not offline.** Answering questions offline is a sync problem and belongs much
   later, if at all. Offline today means the shell loads and says so.
 

@@ -124,5 +124,7 @@ A child is compared only with themself, and nothing is stored to reward them (`d
 | **Per-user data** | Belongs to one person; memory only, short-lived. | `staleTimes.perUser` |
 | **Entitlement** | The right to use a feature until a date. Everyone has everything today. | `hasAccess` |
 | **App shell** | The static files that make the app load; the only thing the service worker caches. | `vite.config.ts` |
+| **Update banner** | "A new version is available" with a Reload button, shown once a new build has downloaded. The new build waits for the tap. | `components/UpdateBanner.tsx` |
+| **Build label** | Short commit and build date of the running build, shown in the footer for bug reports. | `__APP_BUILD__` |
 | **Drawing** | A decorative CSS figure that must not mirror in RTL (balloon, rabbit, box). | `theme.css` |
 | **Legal pages** | The privacy policy (`/privacy`) and terms of use (`/terms`), open to everyone signed in or not. Google sign-in links to them. Text in the `privacy` and `terms` locale keys; bump `LEGAL_UPDATED` with any change in substance. | `routes/Legal.tsx`, `VITE_CONTACT_EMAIL` |

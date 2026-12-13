@@ -345,7 +345,8 @@
   "pwa": {
     "updateAvailable": "גרסה חדשה זמינה.",
     "reload": "רענון",
-    "offline": "אין חיבור לאינטרנט."
+    "offline": "אין חיבור לאינטרנט.",
+    "build": "גרסה {{build}}"
   },
   "notFound": "הדף לא נמצא",
   "grades": {
