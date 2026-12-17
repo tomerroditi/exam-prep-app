@@ -112,6 +112,12 @@ export interface Attempt {
 }
 export type NewAttempt = Omit<Attempt, "id" | "studentId" | "createdAt">;
 
+/** A teacher's new name for one student, from the bulk name editor. */
+export interface StudentRename {
+  studentId: string;
+  displayName: string;
+}
+
 export interface RosterEntry {
   student: Student;
   attempts: Attempt[];
@@ -189,9 +195,12 @@ export interface DataStore {
   setClassSound(classId: string, soundOn: boolean): Promise<void>;
   listRoster(classId: string): Promise<RosterEntry[]>;
   addStudents(classId: string, displayNames: string[]): Promise<Student[]>;
-  removeStudent(studentId: string): Promise<void>;
-  /** New code for a lost one; devices signed in with the old code are signed out. */
-  regenerateStudentCode(studentId: string): Promise<string>;
+  /** Removes the students and their progress. */
+  removeStudents(studentIds: string[]): Promise<void>;
+  /** New codes for lost or leaked ones; devices signed in with an old code are signed out. */
+  regenerateStudentCodes(studentIds: string[]): Promise<void>;
+  /** New display names, all or none. A name that is blank once its spaces are tidied is refused. */
+  renameStudents(renames: StudentRename[]): Promise<void>;
 
   // Admin
   listTeachers(): Promise<Profile[]>;

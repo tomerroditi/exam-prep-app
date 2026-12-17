@@ -1,6 +1,6 @@
 import { QueryClient, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { store, type NewAttempt, type Session, type TeacherStatus } from "../data";
+import { store, type NewAttempt, type Session, type StudentRename, type TeacherStatus } from "../data";
 import { buildProgress, type ProgressRules } from "../domain/progress";
 
 // Caching is decided by who owns the data (see the stack doc, "Caching").
@@ -160,14 +160,15 @@ export function useStudentCount(classIds: string[]) {
     }),
   });
 }
-/** Add, remove and re-code students. Every write invalidates the roster it changed. */
+/** Add, remove, re-code and rename students, one or many. Every write invalidates the roster it changed. */
 export function useRosterActions(classId: string) {
   const qc = useQueryClient();
   const onSuccess = () => qc.invalidateQueries({ queryKey: keys.roster(classId) });
   return {
     add: useMutation({ mutationFn: (names: string[]) => store.addStudents(classId, names), onSuccess }),
-    remove: useMutation({ mutationFn: (studentId: string) => store.removeStudent(studentId), onSuccess }),
-    regenerate: useMutation({ mutationFn: (studentId: string) => store.regenerateStudentCode(studentId), onSuccess }),
+    remove: useMutation({ mutationFn: (studentIds: string[]) => store.removeStudents(studentIds), onSuccess }),
+    regenerate: useMutation({ mutationFn: (studentIds: string[]) => store.regenerateStudentCodes(studentIds), onSuccess }),
+    rename: useMutation({ mutationFn: (renames: StudentRename[]) => store.renameStudents(renames), onSuccess }),
   };
 }
 

@@ -55,6 +55,8 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Class label** | How a class is written: `ד׳ 3` in Hebrew, `4-3` in English. | `classLabel()` |
 | **Code slip** | The printed card with a student's name, class and personal code. | `.slips` in `routes/teacher/ClassStudents.tsx` |
 | **Roster** | A class's students with their attempts, as the teacher sees them. | `RosterEntry` |
+| **Roster selection** | The students a teacher has ticked on the Students page, to give new codes, print slips for or remove together. Screen state only; never saved. | `ClassStudents` `picked` |
+| **Name editor** | The Students page mode that turns every name into a text box and saves the changed ones in one go. | `renameStudents`, `StudentRename` |
 | **Unlock-all** | A teacher's switch that opens every level of one unit for a class. | `ClassUnit.unlockAll` |
 | **Class page** | A teacher's view of one class, in four tabs: Students (names, codes, slips), Progress (one unit at a time), Units (what the class sees) and Bonus games (which extra games the class gets). | `routes/teacher/ClassLayout.tsx` |
 | **Bonus game** | A game shell (rocket, tower, treasure) that works in every unit by asking the unit's own questions. Off until the teacher switches it on for a class. Its rounds are saved and earn stickers, but never open a level (`docs/adr/0004`). | `games/registry.ts`, `BonusGameDef` |

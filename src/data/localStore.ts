@@ -118,6 +118,15 @@ function requireOwnClass(db: Db, classId: string): ClassRoom {
   if (!classRoom) throw new DataError("class_not_found");
   return classRoom;
 }
+/** The students with these ids, in order, each in a class the signed-in teacher owns. */
+function ownStudents(db: Db, studentIds: string[]): Student[] {
+  return studentIds.map((studentId) => {
+    const student = db.students.find((s) => s.id === studentId);
+    if (!student) throw new DataError("not_allowed");
+    requireOwnClass(db, student.classId);
+    return student;
+  });
+}
 function requireStudentId(db: Db): string {
   if (db.session?.kind !== "student") throw new DataError("not_signed_in");
   return db.session.id;
@@ -314,24 +323,31 @@ export function createLocalStore(): DataStore {
       return added;
     },
 
-    async removeStudent(studentId) {
+    async removeStudents(studentIds) {
       const db = load();
-      const student = db.students.find((s) => s.id === studentId);
-      if (!student) return;
-      requireOwnClass(db, student.classId);
-      db.students = db.students.filter((s) => s.id !== studentId);
-      db.attempts = db.attempts.filter((a) => a.studentId !== studentId);
+      const gone = new Set(ownStudents(db, studentIds).map((s) => s.id));
+      db.students = db.students.filter((s) => !gone.has(s.id));
+      db.attempts = db.attempts.filter((a) => !gone.has(a.studentId));
       save(db);
     },
 
-    async regenerateStudentCode(studentId) {
+    async regenerateStudentCodes(studentIds) {
       const db = load();
-      const student = db.students.find((s) => s.id === studentId);
-      if (!student) throw new DataError("not_allowed");
-      requireOwnClass(db, student.classId);
-      student.code = generateStudentCode();
+      for (const student of ownStudents(db, studentIds)) {
+        let code = generateStudentCode();
+        while (db.students.some((s) => s.classId === student.classId && s.code === code)) code = generateStudentCode();
+        student.code = code;
+      }
       save(db);
-      return student.code;
+    },
+
+    async renameStudents(renames) {
+      const db = load();
+      const wanted = renames.map((r) => ({ ...r, displayName: normName(r.displayName) }));
+      if (wanted.some((r) => !r.displayName)) throw new DataError("not_allowed");
+      const students = ownStudents(db, wanted.map((r) => r.studentId));
+      wanted.forEach((r, i) => (students[i].displayName = r.displayName));
+      save(db);
     },
 
     async listTeachers() {

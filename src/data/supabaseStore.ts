@@ -3,6 +3,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { DataError, type Attempt, type CaptchaSource, type ClassRoom, type DataErrorCode, type ClassUnit, type DataStore, type Profile, type School, type SchoolRequest, type Session, type Student } from "./types";
 
+const normName = (s: string) => s.trim().replace(/\s+/g, " ");
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const toProfile = (r: any): Profile => ({
   id: r.id,
@@ -262,15 +264,30 @@ export function createSupabaseStore(sb: SupabaseClient, config: { url: string; a
       return (data ?? []).map(toStudent);
     },
 
-    async removeStudent(studentId) {
-      const { error } = await sb.from("students").delete().eq("id", studentId);
+    async removeStudents(studentIds) {
+      if (!studentIds.length) return;
+      const { error } = await sb.from("students").delete().in("id", studentIds);
       if (error) fail(error);
     },
 
-    async regenerateStudentCode(studentId) {
-      const { data, error } = await sb.rpc("regenerate_student_code", { p_student: studentId });
-      if (error) fail(error);
-      return data as string;
+    async regenerateStudentCodes(studentIds) {
+      // One call per student: regenerate_student_code is the only way to change a code.
+      const results = await Promise.all(studentIds.map((id) => sb.rpc("regenerate_student_code", { p_student: id })));
+      const failed = results.find((r) => r.error);
+      if (failed?.error) fail(failed.error);
+    },
+
+    async renameStudents(renames) {
+      const wanted = renames.map((r) => ({ ...r, displayName: normName(r.displayName) }));
+      if (wanted.some((r) => !r.displayName)) throw new DataError("not_allowed");
+      // One update per student (the teacher may update display_name only); RLS keeps it to their classes.
+      const results = await Promise.all(
+        wanted.map((r) => sb.from("students").update({ display_name: r.displayName }).eq("id", r.studentId).select("id")),
+      );
+      for (const r of results) {
+        if (r.error) fail(r.error);
+        if (!r.data?.length) throw new DataError("not_allowed");
+      }
     },
 
     async listTeachers() {
