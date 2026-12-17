@@ -31,6 +31,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Weak / strong topic** | Under 60% / at least 80% correct, with at least 3 answers. | `weakTopics`, `strongTopics` |
 | **Progress** | Everything derived from a student's attempts. Never stored. | `Progress`, `buildProgress` |
 | **Report** | One student's progress in a unit as plain text: what the teacher reads under Details on the Progress tab. A student has no report page: the teacher sees progress directly. | `reportText` |
+| **Progress export** | The class's progress in one unit as an Excel file the teacher saves from the Progress tab: a summary tab (tasks passed and stars per level, average, weak and strong topics, last active, recommendation) and a tab of best scores per task and level. Built in the browser; nothing leaves the device. | `progressSheets`, `downloadXlsx` (`components/xlsx.ts`) |
 | **Recommendation** | The suggested next step computed from progress. | `recommend` |
 
 ## People and classes
