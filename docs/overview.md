@@ -66,6 +66,8 @@ child.
   and the timeline activity and sheet credited to Lior Shaham. Her lesson video waits until it is
   on YouTube (raw video files are not served). The printables and pictures ship with the unit's
   pages for now (`src/content/building5/media/`) and move to R2 once media is served from there.
+  Unlike her spec's "nothing is saved", the author chose to keep scores: each attempt saves its
+  score for the teacher's progress page, while text a child types and group names stay unsaved.
 - A unit may have one level. It then has no level picker: its home shows how many of its
   activities are passed, and finishing it means passing the activities its rules count. Scored
   activities the rules do not count are extra games: saved and shown to the teacher, under
