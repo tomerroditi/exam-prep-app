@@ -3,6 +3,7 @@
 // modes. One difference, so a demo is usable alone: the first teacher account on the device
 // becomes an approved admin.
 import { DataError, type Attempt, type ClassRoom, type ClassUnit, type DataStore, type Profile, type School, type SchoolRequest, type Session, type Student } from "./types";
+import { cleanStudentName } from "./names";
 
 const KEY = "exam-prep:local-db:v2";
 
@@ -310,7 +311,7 @@ export function createLocalStore(): DataStore {
       const db = load();
       requireOwnClass(db, classId);
       const added = displayNames
-        .map(normName)
+        .map(cleanStudentName)
         .filter(Boolean)
         .map((displayName): Student => {
           let code = generateStudentCode();
@@ -343,7 +344,7 @@ export function createLocalStore(): DataStore {
 
     async renameStudents(renames) {
       const db = load();
-      const wanted = renames.map((r) => ({ ...r, displayName: normName(r.displayName) }));
+      const wanted = renames.map((r) => ({ ...r, displayName: cleanStudentName(r.displayName) }));
       if (wanted.some((r) => !r.displayName)) throw new DataError("not_allowed");
       const students = ownStudents(db, wanted.map((r) => r.studentId));
       wanted.forEach((r, i) => (students[i].displayName = r.displayName));

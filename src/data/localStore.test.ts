@@ -129,6 +129,18 @@ describe("editing many students at once in the demo store", () => {
     expect(names).toEqual({ [a.id]: "Dana Levi", [b.id]: "Noa", [c.id]: "Omer K" });
   });
 
+  it("adds a pasted numbered list as clean names", async () => {
+    const { store, classId } = await classOfThree();
+    const added = await store.addStudents(classId, ["1. Yael Shemesh", "2) Avi Bar.", "  - ", "3"]);
+    expect(added.map((s) => s.displayName)).toEqual(["Yael Shemesh", "Avi Bar"]);
+  });
+
+  it("cleans renamed names the same way", async () => {
+    const { store, classId, a } = await classOfThree();
+    await store.renameStudents([{ studentId: a.id, displayName: "4. Dana Levi." }]);
+    expect((await rosterOf(store, classId)).find((s) => s.id === a.id)?.displayName).toBe("Dana Levi");
+  });
+
   it("refuses a blank name and changes nothing", async () => {
     const { store, classId, a, b } = await classOfThree();
     expect(await code(store.renameStudents([{ studentId: a.id, displayName: "Dana L" }, { studentId: b.id, displayName: "   " }]))).toBe("not_allowed");

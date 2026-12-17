@@ -4,10 +4,8 @@ import { useTranslation } from "react-i18next";
 import { classLabel } from "../../app/labels";
 import { useRoster, useRosterActions } from "../../app/session";
 import { useDialogs } from "../../components/ui";
-import type { Session, Student, StudentRename } from "../../data";
+import { cleanStudentName as tidy, type Session, type Student, type StudentRename } from "../../data";
 import { useClassRoom } from "./ClassLayout";
-
-const tidy = (name: string) => name.trim().replace(/\s+/g, " ");
 
 /**
  * The Students tab: who is in the class, their personal codes, and the slips to print. A teacher
