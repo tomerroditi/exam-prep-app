@@ -37,16 +37,20 @@ export default defineConfig({
         runtimeCaching: [],
       },
       manifest: {
-        name: "כאן לומדים בכיף",
-        short_name: "לומדים בכיף",
+        name: "הקסם שבלמידה",
+        short_name: "הקסם שבלמידה",
         lang: "he",
         dir: "rtl",
         start_url: "/",
         display: "standalone",
         theme_color: "#1d4ed8",
         background_color: "#ffffff",
-        // TODO: replace with real PNG icons at 192px and 512px plus a maskable variant.
-        icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
+        // The logo with the app name under it; drawn by scripts/make-app-icons.mjs.
+        icons: [
+          { src: "/icons/app-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "/icons/app-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "/icons/app-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+        ],
       },
     }),
   ],
