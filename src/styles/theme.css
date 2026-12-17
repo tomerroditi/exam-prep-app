@@ -579,3 +579,8 @@ body:has(.welcome,.legalPage) footer .link:hover{text-decoration:underline}
 .setup-steps .btn{display:inline-block;margin-block-start:8px;text-decoration:none}
 .feature-list{list-style:none;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .feature-list p{margin-block:4px 0}
+/* Roster checkboxes: the whole cell is the 44px target. */
+table.roster .pick{inline-size:44px;padding:0}
+.pick-box{display:flex;align-items:center;justify-content:center;min-inline-size:44px;min-block-size:44px;cursor:pointer}
+.pick-box input{inline-size:20px;block-size:20px;margin:0}
+table.roster input.text{min-block-size:44px;inline-size:100%}
