@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMyProgress } from "../../../app/session";
 import { Content, useDialogs } from "../../../components/ui";
-import { CONTENT_DIR, CONTENT_LOCALE, UNIT_ID } from "../../../content/building5";
+import { CONTENT_DIR, CONTENT_LOCALE, MEDIA, UNIT_ID } from "../../../content/building5";
 import { c } from "../../../content/building5/strings";
 import { isUnlocked, passedCount } from "../../../domain/progress";
 import type { UnitPagesProps } from "../../types";
@@ -65,6 +65,10 @@ export default function BuildingHome({ session, base, unlockAll }: UnitPagesProp
           <div className="sub">{c("unit.intro")}</div>
         </div>
       </div>
+      <figure className="b5-figure b5-picture">
+        <img src={MEDIA.building} alt={c("unit.pictureAlt")} width={800} height={653} />
+        <figcaption className="sub">{c("unit.pictureCaption")}</figcaption>
+      </figure>
       <nav className="b5-building" aria-label={c("floors.mapLabel")}>
         <div className="b5-roof" aria-hidden="true">
           🚩

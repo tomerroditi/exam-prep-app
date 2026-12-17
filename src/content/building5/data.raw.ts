@@ -1,8 +1,8 @@
 // Building 5 (בניין 5: מטיילים עם יורם טהרלב), ported verbatim from the author's site.
 // © Almog Ezra. The song "אבא, אמא וארץ ישראל" is by Yoram Taharlev (lyrics) and Ilana Avital
 // (music). Read this file only through ./index.ts.
-// Left out until the author decides: the timeline activity (© Lior Shaham) and the link to the
-// author's presentation.
+// The timeline (TIMELINE) is from Lior Shaham's worksheet "ציר זמן: יורם טהרלב" © Lior Shaham, and
+// is credited to her wherever it is shown.
 
 export const VIDEOS = {
   song: { label: "השיר בביצוע אילנה אביטל (כאן מוזיקה)", href: "https://youtu.be/n2e21o3lEWc" },
@@ -215,3 +215,13 @@ export const YOMAN_FIELDS = [
   { key: "moment", label: "רגע מיוחד שלי", hint: "רגע אחד שזכור לי במיוחד מהטיול" },
   { key: "take", label: "מה לקחתי איתי הלאה?", hint: "משהו שהטיול נתן לי או גרם לי לחשוב עליו" }
 ];
+/** Floor 2: Yoram Taharlev's life in order. From Lior Shaham's worksheet, © Lior Shaham. */
+export const TIMELINE = [
+  { event: "יורם טהרלב נולד בקיבוץ יגור", year: 1938 },
+  { event: "פירסם את ספר השירים הראשון שלו", year: 1960 },
+  { event: "התחתן עם המשוררת נורית זרחי", year: 1963 },
+  { event: "קיבל אות הוקרה על מפעל חיים לזמר העברי", year: 2008 },
+  { event: "יורם טהרלב נפטר", year: 2022 }
+];
+/** The order the events are shown in, as on the author's site. */
+export const TIMELINE_SHOWN = [2, 0, 4, 1, 3];

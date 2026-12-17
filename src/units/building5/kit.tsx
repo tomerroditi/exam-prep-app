@@ -5,6 +5,7 @@ import { c, cList } from "../../content/building5/strings";
 import type { ActivityProps, UnitKit } from "../kit/types";
 import Journal from "./activities/Journal";
 import PassQuiz from "./activities/PassQuiz";
+import Timeline from "./activities/Timeline";
 import { ConcreteSheet, ContextSheet, GenderSheet, PassageNouns, PluralSheet, TapNouns } from "./activities/Sheets";
 import { ACTIVITIES, activity, type ActivityId } from "./config";
 import { RULES } from "./rules";
@@ -21,6 +22,7 @@ const PLAYED: Partial<Record<ActivityId, ComponentType<ActivityProps>>> = {
   passage: PassageNouns,
   context: ContextSheet,
   pass1: Pass1,
+  timeline: Timeline,
   pass3: Pass3,
   journal: Journal,
 };
@@ -49,5 +51,5 @@ export const building5Kit: UnitKit = {
   },
   // A floor is not a difficulty level, so the building offers no bonus games for now.
   mixedQuestions: () => [],
-  resultUnit: (activityId) => c(activityId === "journal" ? "finish.unitFields" : "finish.unitCorrect"),
+  resultUnit: (activityId) => c(activityId === "journal" ? "finish.unitFields" : activityId === "timeline" ? "finish.unitInPlace" : "finish.unitCorrect"),
 };

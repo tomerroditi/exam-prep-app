@@ -10,12 +10,14 @@ import {
   GROUP_ROLES,
   GROUP_RUBRIC,
   GROUP_STEPS,
+  MEDIA,
   REFERENT_REVEALS,
   REFERENT_TEXT,
   RHYME_LESSON_HTML,
   RHYME_REVEAL,
   RHYME_VIDEOS,
   SENTENCE_STARTERS,
+  SLIDES,
   SONG_REVEALS,
   SONG_VIDEO,
   STRATEGIES,
@@ -23,7 +25,7 @@ import {
 } from "../../../content/building5";
 import { c } from "../../../content/building5/strings";
 import { NOUNS_GAME_PATH, WORKSHEET } from "../config";
-import { Lyrics, Note, Panel, Reveal, Tabs, TaskCard, YouTube, stepLabel } from "./widgets";
+import { Lyrics, Note, Panel, PrintLink, Reveal, Slideshow, Tabs, TaskCard, YouTube, stepLabel } from "./widgets";
 
 export interface FloorProps {
   session: Session;
@@ -59,7 +61,17 @@ export function Floor1({ session, base }: FloorProps) {
                     label: c("f1.tabSlides"),
                     content: (
                       <Panel title={c("f1.slidesTitle")}>
-                        <p className="tip">{c("f1.comingSoon")}</p>
+                        <p>{c("f1.slidesIntro")}</p>
+                        <Slideshow
+                          slides={SLIDES}
+                          after={
+                            <div className="footer">
+                              <Link className="btn primary" to={NOUNS_GAME_PATH}>
+                                {c("f1.toGame")}
+                              </Link>
+                            </div>
+                          }
+                        />
                       </Panel>
                     ),
                   },
@@ -87,7 +99,11 @@ export function Floor1({ session, base }: FloorProps) {
                     label: c("f1.tabSheet"),
                     content: (
                       <>
-                        <p>{c("f1.sheetIntro")}</p>
+                        <Panel title={c("f1.sheetChoose")}>
+                          <small className="sub">{c("f1.sheetChooseLabel")}</small>
+                          <p>{c("f1.sheetChooseBody")}</p>
+                          <PrintLink href={MEDIA.worksheet}>{c("f1.sheetPrint")}</PrintLink>
+                        </Panel>
                         <div className="acts">
                           {WORKSHEET.map((id) => (
                             <TaskCard key={id} id={id} session={session} base={base} />
@@ -101,10 +117,15 @@ export function Floor1({ session, base }: FloorProps) {
                     label: c("f1.tabGame"),
                     content: (
                       <>
-                        <p>{c("f1.gameIntro")}</p>
-                        <Link className="btn primary" to={NOUNS_GAME_PATH}>
-                          {c("f1.toGame")}
-                        </Link>
+                        <Note title={c("f1.gameMustTitle")} tone="warning">
+                          {c("f1.gameMust")}
+                        </Note>
+                        <p>
+                          <Link className="btn primary" to={NOUNS_GAME_PATH}>
+                            {c("f1.toGame")}
+                          </Link>
+                        </p>
+                        <p className="sub">{c("f1.gameCredit")}</p>
                       </>
                     ),
                   },
@@ -158,12 +179,49 @@ export function Floor2({ session, base, done }: FloorProps) {
           {
             label: stepLabel(2, c("steps.practice")),
             content: (
-              <Panel title={c("f2.practiceTitle")}>
-                <blockquote className="b5-quote">{REFERENT_TEXT}</blockquote>
-                {REFERENT_REVEALS.map((r) => (
-                  <Reveal key={r.q} item={r} />
-                ))}
-              </Panel>
+              <Tabs
+                tabs={[
+                  {
+                    label: c("f2.tabReferent"),
+                    content: (
+                      <Panel title={c("f2.practiceTitle")}>
+                        <blockquote className="b5-quote">{REFERENT_TEXT}</blockquote>
+                        {REFERENT_REVEALS.map((r) => (
+                          <Reveal key={r.q} item={r} />
+                        ))}
+                      </Panel>
+                    ),
+                  },
+                  {
+                    label: c("f2.tabTimeline"),
+                    content: (
+                      <Panel title={c("f2.timelineTitle")}>
+                        <p>
+                          <b>{c("f2.timelineBasedOn")}</b>
+                        </p>
+                        <div className="acts">
+                          <TaskCard id="timeline" session={session} base={base} />
+                        </div>
+                        <Panel tint="teal" title={c("f2.timelinePrintTitle")}>
+                          <p>{c("f2.timelinePrintBody")}</p>
+                          <PrintLink primary href={MEDIA.timeline}>
+                            {c("f2.timelinePrint")}
+                          </PrintLink>
+                        </Panel>
+                        <p>
+                          <strong>{c("f2.timelineFolderLabel")}</strong> {c("f2.timelineFolder")}
+                        </p>
+                        <div className="b5-project">
+                          <p className="b5-project-tag">{c("f2.projectTag")}</p>
+                          <PrintLink href={MEDIA.timeline}>{c("f2.projectLink")}</PrintLink>
+                          <p className="sub">{c("f2.projectPrinted")}</p>
+                          <p className="sub">{c("f2.projectCredit")}</p>
+                        </div>
+                      </Panel>
+                    ),
+                  },
+                ]}
+              />
             ),
           },
         ]}
@@ -313,12 +371,23 @@ export function Floor4({ session, base }: FloorProps) {
           {
             label: stepLabel(2, c("steps.journal")),
             content: (
-              <Panel title={c("f4.journalTitle")}>
-                <p>{c("f4.journalIntro")}</p>
-                <div className="acts">
-                  <TaskCard id="journal" session={session} base={base} />
-                </div>
-              </Panel>
+              <>
+                <Panel title={c("f4.printTitle")}>
+                  <small className="sub">{c("f4.printLabel")}</small>
+                  <p>{c("f4.printBody")}</p>
+                  <figure className="b5-figure">
+                    <img src={MEDIA.journal} alt={c("f4.printAlt")} loading="lazy" width={1400} height={1867} />
+                    <figcaption className="sub">{c("f4.printCaption")}</figcaption>
+                  </figure>
+                  <PrintLink href={MEDIA.journal}>{c("f4.printOpen")}</PrintLink>
+                </Panel>
+                <Panel title={c("f4.onScreen")}>
+                  <p>{c("f4.journalIntro")}</p>
+                  <div className="acts">
+                    <TaskCard id="journal" session={session} base={base} />
+                  </div>
+                </Panel>
+              </>
             ),
           },
           {

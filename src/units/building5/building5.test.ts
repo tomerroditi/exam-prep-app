@@ -8,7 +8,10 @@ import {
   PASS_LASHON,
   PASS_SHIR,
   RHYME_VIDEOS,
+  SLIDES,
   SONG_VIDEO,
+  TIMELINE,
+  TIMELINE_SHOWN,
   WS_CONCRETE,
   WS_CONCRETE_OPTIONS,
   WS_CONTEXT,
@@ -84,6 +87,23 @@ describe("the building 5 content", () => {
     expect(samePlural(" אבנים ", "אבנים")).toBe(true);
     expect(samePlural("אֲבָנִים", "אבנים")).toBe(true);
     expect(samePlural("אבנות", "אבנים")).toBe(false);
+  });
+
+  it("has the author's twelve slides, and Lior Shaham's five events in order of year, each shown once", () => {
+    expect(SLIDES).toHaveLength(12);
+    expect(SLIDES[0]).toContain("© כל הזכויות שמורות לאלמוג עזרא");
+    const years = TIMELINE.map((e) => e.year);
+    expect(years).toEqual([...years].sort((a, b) => a - b));
+    expect([...TIMELINE_SHOWN].sort()).toEqual(TIMELINE.map((_, i) => i));
+    expect(strings.timeline.credit).toContain("ליאור שחם");
+  });
+
+  it("does not let the timeline open a floor", () => {
+    const timeline = ACTIVITIES.find((a) => a.id === "timeline");
+    expect(timeline?.floor).toBe(1);
+    expect(FLOOR_GATES).not.toContain("timeline");
+    const progress = buildProgress([attempt("pass1", 0, 100), attempt("timeline", 1, 100)], RULES);
+    expect(isUnlocked(progress, 2, RULES)).toBe(false);
   });
 
   it("names every task in the strings", () => {

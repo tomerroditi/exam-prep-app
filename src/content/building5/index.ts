@@ -2,6 +2,11 @@
 // The raw files are a verbatim port; this file is the only place that knows their shapes.
 import * as raw from "./data.raw";
 import * as lessons from "./lessons.raw";
+import * as slides from "./slides.raw";
+import buildingPicture from "./media/building.webp";
+import worksheetPdf from "./media/daf-avoda.pdf";
+import journalPicture from "./media/yoman-masa.webp";
+import timelinePdf from "./media/tzir-zman.pdf";
 
 export const UNIT_ID = "he-building5-grade4";
 /** Language the unit's teaching content is written in, independent of the UI locale. */
@@ -9,7 +14,7 @@ export const CONTENT_LOCALE = "he";
 export const CONTENT_DIR = "rtl";
 
 /** What an answer practises: what is tallied and reported to the teacher. */
-export type Topic = "noun" | "gender" | "plural" | "concrete" | "proper" | "context" | "detail" | "reference" | "rhyme" | "verb" | "absurd" | "journal";
+export type Topic = "noun" | "gender" | "plural" | "concrete" | "proper" | "context" | "detail" | "reference" | "rhyme" | "verb" | "absurd" | "journal" | "sequence";
 
 /** A multiple-choice question of a pass quiz: `correct` is the index of the right option. */
 export interface PassQuestion {
@@ -100,3 +105,26 @@ export const RHYME_VIDEOS = [video(raw.VIDEOS.rhymeMain), video(raw.VIDEOS.rhyme
 
 /** Same plural, ignoring spaces around it and Hebrew vowel marks, as on the author's worksheet. */
 export const samePlural = (typed: string, plural: string) => typed.trim().replace(/[\u0591-\u05C7]/g, "") === plural;
+
+/** The author's presentation, one slide of trusted HTML per entry. */
+export const SLIDES = slides.SLIDES;
+
+/** Floor 2: Yoram Taharlev's life, from Lior Shaham's worksheet (© Lior Shaham). */
+export const TIMELINE = raw.TIMELINE as { event: string; year: number }[];
+/** The order the events are shown in: indexes into TIMELINE. */
+export const TIMELINE_SHOWN = raw.TIMELINE_SHOWN as number[];
+
+/**
+ * The author's printables and pictures, served with the unit's pages (downloaded only when shown
+ * or opened). They move to R2 once media is served from there (docs/overview.md).
+ */
+export const MEDIA = {
+  /** The building illustration on the map. © Almog Ezra. */
+  building: buildingPicture,
+  /** Floor 1's worksheet, to print. © Almog Ezra. */
+  worksheet: worksheetPdf,
+  /** Floor 4's travel journal page, A4, to print. © Almog Ezra. */
+  journal: journalPicture,
+  /** Floor 2's timeline sheet, to cut and paste. © Lior Shaham. */
+  timeline: timelinePdf,
+};

@@ -1,6 +1,6 @@
 import type { KitActivity } from "../kit/types";
 
-export type ActivityId = "tap" | "gender" | "plural" | "concrete" | "passage" | "context" | "pass1" | "floor2" | "pass3" | "journal";
+export type ActivityId = "tap" | "gender" | "plural" | "concrete" | "passage" | "context" | "pass1" | "timeline" | "floor2" | "pass3" | "journal";
 
 export interface ActivityDef extends KitActivity {
   id: ActivityId;
@@ -18,6 +18,7 @@ export const ACTIVITIES: ActivityDef[] = [
   { id: "passage", floor: 0, icon: "🦋", bg: "#d6f7dc", color: "#6fd18a", scored: true, topic: "noun" },
   { id: "context", floor: 0, icon: "🖊️", bg: "#ffd9e4", color: "#ff8fae", scored: true, topic: "context" },
   { id: "pass1", floor: 0, icon: "🚪", bg: "#c6e8f6", color: "#92cbe3", scored: true, wide: true },
+  { id: "timeline", floor: 1, icon: "🕰️", bg: "#fff8cc", color: "#f0d06a", scored: true, topic: "sequence" },
   { id: "floor2", floor: 1, icon: "✅", bg: "#fdeba6", color: "#f0d06a", scored: true },
   { id: "pass3", floor: 2, icon: "🚪", bg: "#e5dcf8", color: "#baa7e9", scored: true, wide: true },
   { id: "journal", floor: 3, icon: "📔", bg: "#fce2cf", color: "#f0bc8f", scored: true, wide: true },

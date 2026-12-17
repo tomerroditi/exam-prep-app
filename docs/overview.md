@@ -58,9 +58,11 @@ child.
 - A unit may be a **building**: its levels are floors with names of their own ("קומה 2"), each
   floor has its own tasks, and one gate task per floor opens the next (a pass quiz at 85, a
   "finished" button, a full journal). Its home is a map of the floors. A building offers no
-  bonus games: a floor is not a difficulty level. Building 5's timeline activity (© Lior Shaham)
-  and the author's own video and presentation are not in it yet: they wait for her permission
-  and for the video to be on YouTube.
+  bonus games: a floor is not a difficulty level. Building 5 is as on the author's site, with its
+  credits: her presentation as an in-app slideshow, her printables (worksheet, travel journal)
+  and the timeline activity and sheet credited to Lior Shaham. Her lesson video waits until it is
+  on YouTube (raw video files are not served). The printables and pictures ship with the unit's
+  pages for now (`src/content/building5/media/`) and move to R2 once media is served from there.
 - A unit may have one level. It then has no level picker: its home shows how many of its
   activities are passed, and finishing it means passing the activities its rules count. Scored
   activities the rules do not count are extra games: saved and shown to the teacher, under

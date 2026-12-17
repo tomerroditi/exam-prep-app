@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMyProgress } from "../../../app/session";
+import { Html } from "../../../components/ui";
 import type { Session } from "../../../data";
 import { LYRICS, STANZA_EXPLAINER, UNIT_ID, type Reveal as RevealItem, type Video } from "../../../content/building5";
 import { c } from "../../../content/building5/strings";
@@ -182,5 +183,38 @@ export function TaskCard({ id, session, base }: { id: ActivityId; session: Sessi
         </span>
       )}
     </button>
+  );
+}
+
+/** The author's presentation, one slide at a time, with buttons to page through it. */
+export function Slideshow({ slides, after }: { slides: string[]; after?: ReactNode }) {
+  const [i, setI] = useState(0);
+  const last = slides.length - 1;
+  return (
+    <div className="b5-slides">
+      <Html className="b5-slidebox" html={slides[i]} />
+      {slides[i].includes("b5-sans") && <p className="sub">{c("f1.slidesTap")}</p>}
+      {i === last && after}
+      <div className="b5-slidenav">
+        <button type="button" className="btn" disabled={i === 0} onClick={() => setI(i - 1)}>
+          {c("f1.slidePrev")}
+        </button>
+        <span className="sub" aria-live="polite">
+          {c("f1.slideN", { n: i + 1, total: slides.length })}
+        </span>
+        <button type="button" className="btn primary" disabled={i === last} onClick={() => setI(i + 1)}>
+          {c("f1.slideNext")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** A printable of the unit, opened in a new tab from the app's own files. */
+export function PrintLink({ href, children, primary }: { href: string; children: ReactNode; primary?: boolean }) {
+  return (
+    <a className={`btn ${primary ? "primary" : ""}`} href={href} target="_blank" rel="noopener">
+      {children}
+    </a>
   );
 }
