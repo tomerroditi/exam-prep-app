@@ -21,7 +21,10 @@ export function Tabs({ tabs, steps }: { tabs: { label: ReactNode; content: React
           </button>
         ))}
       </div>
-      <div role="tabpanel">{tabs[open].content}</div>
+      {/* Keyed by the open tab, so a step's own sub-tabs start on their first tab instead of keeping another step's choice. */}
+      <div role="tabpanel" key={open}>
+        {tabs[open].content}
+      </div>
     </>
   );
 }
