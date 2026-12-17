@@ -586,14 +586,13 @@ table.roster .pick{inline-size:44px;padding:0}
 table.roster input.text{min-block-size:44px;inline-size:100%}
 
 /* Building 5: a building of four floors, top floor first, each in the author's colour. */
-.b5-building{display:flex;flex-direction:column;gap:6px;max-inline-size:560px;margin:0 auto 18px;padding:0 10px 10px;background:#efe6da;border-radius:0 0 18px 18px}
-.b5-roof{text-align:center;font-size:30px;line-height:1;padding-block:6px 2px;border-block-end:14px solid #c9a98a;margin-inline:-10px;border-radius:18px 18px 0 0}
-.b5-floor{display:flex;align-items:center;gap:12px;text-align:start;min-block-size:64px;border:none;border-radius:14px;padding:10px 14px;background:var(--fl);box-shadow:inset 0 -5px 0 var(--edge)}
+.b5-building{display:flex;flex-direction:column;gap:16px;margin:24px 0}
+.b5-roof{display:flex;justify-content:center}.b5-flag{font-size:40px;line-height:1}
+.b5-floor{display:flex;align-items:center;gap:16px;padding:20px 22px;border:none;border-radius:22px;background:var(--fl);box-shadow:0 5px 0 var(--edge);color:#2b2d5c;text-align:start;font:inherit;inline-size:100%}
+.b5-floor .num{flex:none;display:flex;align-items:center;justify-content:center;inline-size:56px;block-size:56px;border-radius:18px;background:rgba(255,255,255,.65);font-size:27px;font-weight:700}
+.b5-floor .text{display:flex;flex-direction:column;gap:3px}.b5-floor b{font-size:21px}.b5-floor small{font-size:16px;line-height:1.4;color:rgba(60,60,110,.85)}
+.b5-floor.locked{opacity:.5;filter:grayscale(.5)}
 .b5-floor.f0{--fl:#c6e8f6;--edge:#92cbe3}.b5-floor.f1{--fl:#fdeba6;--edge:#f0d06a}.b5-floor.f2{--fl:#e5dcf8;--edge:#baa7e9}.b5-floor.f3{--fl:#fce2cf;--edge:#f0bc8f}
-.b5-floor .num{flex:none;display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:50%;background:#fff;font-weight:700;font-size:20px}
-.b5-floor b{display:block;font-size:19px}.b5-floor small{display:block;color:var(--muted)}
-.b5-floor .pill{margin-inline-start:auto;white-space:nowrap;flex:none}
-.b5-floor.locked{filter:grayscale(.7);opacity:.7}
 .b5-steps .btn{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-block-size:44px}
 .b5-steps .btn small{font-size:12px;font-weight:400}
 .b5-panel{box-shadow:none;border:2px solid var(--line)}

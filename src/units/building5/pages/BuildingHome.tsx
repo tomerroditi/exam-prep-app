@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMyProgress } from "../../../app/session";
-import { Content, useDialogs } from "../../../components/ui";
+import { Content } from "../../../components/ui";
 import { CONTENT_DIR, CONTENT_LOCALE, MEDIA, UNIT_ID } from "../../../content/building5";
 import { c } from "../../../content/building5/strings";
 import { isUnlocked, passedCount } from "../../../domain/progress";
@@ -14,13 +14,12 @@ import { Floor1, Floor2, Floor3, Floor4, type FloorProps } from "./Floors";
 const FLOORS: ComponentType<FloorProps>[] = [Floor1, Floor2, Floor3, Floor4];
 
 /**
- * The building: a map of its four floors, top floor first, and each floor's page. The open floor
+ * The building: a map of its four floors, floor 1 first as on the author's site, and each floor's page. The open floor
  * is in the address (`?level=`), so the kit's play screen comes back to the floor it was opened
  * from. A floor opens when the one below it is finished.
  */
 export default function BuildingHome({ session, base, unlockAll }: UnitPagesProps) {
   const { t } = useTranslation();
-  const dialogs = useDialogs();
   const [params, setParams] = useSearchParams();
   const { progress, isPending } = useMyProgress(session, UNIT_ID, RULES);
   if (isPending) return <p className="sub">{t("common.loading")}</p>;
@@ -71,27 +70,29 @@ export default function BuildingHome({ session, base, unlockAll }: UnitPagesProp
       </figure>
       <nav className="b5-building" aria-label={c("floors.mapLabel")}>
         <div className="b5-roof" aria-hidden="true">
-          🚩
+          <span className="b5-flag">🚩</span>
         </div>
-        {[...floors].reverse().map((f) => {
-          const unlocked = open(f);
-          return (
-            <button
-              key={f}
-              type="button"
-              className={`b5-floor f${f} ${unlocked ? "" : "locked"} ${done(f) ? "done" : ""}`}
-              aria-disabled={!unlocked}
-              onClick={() => (unlocked ? setParams({ level: String(f) }) : dialogs.notify(c(`floors.locked.${f}`)))}
-            >
+        {floors.map((f) => {
+          const inner = (unlocked: boolean) => (
+            <>
               <span className="num" aria-hidden="true">
                 {unlocked ? f + 1 : "🔒"}
               </span>
-              <span>
+              <span className="text">
                 <b>{c(`floors.${f}.title`)}</b>
                 <small>{unlocked ? c(`floors.${f}.subtitle`) : c(`floors.locked.${f}`)}</small>
               </span>
-              {done(f) && <span className="pill ok">{c("floors.done")}</span>}
+            </>
+          );
+          // As on the author's site: a locked floor is not a button at all, only its lock note.
+          return open(f) ? (
+            <button key={f} type="button" className={`b5-floor f${f}`} onClick={() => setParams({ level: String(f) })}>
+              {inner(true)}
             </button>
+          ) : (
+            <div key={f} className={`b5-floor f${f} locked`} aria-disabled="true">
+              {inner(false)}
+            </div>
           );
         })}
       </nav>
@@ -100,7 +101,6 @@ export default function BuildingHome({ session, base, unlockAll }: UnitPagesProp
         <b>{c("unit.howTitle")}</b> {c("unit.how")}
       </div>
       <p className="sub b5-credit">{c("unit.credit")}</p>
-      {dialogs.node}
     </Content>
   );
 }
