@@ -270,7 +270,16 @@
     "newCodesConfirm_other": "לתת קודים חדשים ל-{{count}} תלמידים? הקודים הישנים יפסיקו לעבוד והמכשירים שלהם יתנתקו.",
     "removeManyConfirm_one": "להסיר תלמיד/ה אחד/ת מהכיתה? ההתקדמות שלו/ה תימחק.",
     "removeManyConfirm_two": "להסיר שני תלמידים מהכיתה? ההתקדמות שלהם תימחק.",
-    "removeManyConfirm_other": "להסיר {{count}} תלמידים מהכיתה? ההתקדמות שלהם תימחק."
+    "removeManyConfirm_other": "להסיר {{count}} תלמידים מהכיתה? ההתקדמות שלהם תימחק.",
+    "exportExcel": "📊 ייצוא לאקסל",
+    "exportFile": "התקדמות – {{unit}} – {{cls}}",
+    "sheetSummary": "סיכום",
+    "sheetTasks": "ציונים לפי משימה",
+    "colLevelPassed": "{{level}}: משימות שעברו",
+    "colLevelStars": "{{level}}: כוכבים",
+    "colStrong": "חזקים ב",
+    "colRec": "המלצה",
+    "colTaskLevel": "{{task}} – {{level}}"
   },
   "classPage": {
     "tabs": "עמודי הכיתה",

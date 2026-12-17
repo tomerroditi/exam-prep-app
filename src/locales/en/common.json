@@ -262,7 +262,16 @@
     "newCodesConfirm_one": "Give {{count}} student a new code? The old code stops working and their devices are signed out.",
     "newCodesConfirm_other": "Give {{count}} students new codes? The old codes stop working and their devices are signed out.",
     "removeManyConfirm_one": "Remove {{count}} student from the class? Their progress is deleted.",
-    "removeManyConfirm_other": "Remove {{count}} students from the class? Their progress is deleted."
+    "removeManyConfirm_other": "Remove {{count}} students from the class? Their progress is deleted.",
+    "exportExcel": "📊 Export to Excel",
+    "exportFile": "Progress – {{unit}} – {{cls}}",
+    "sheetSummary": "Summary",
+    "sheetTasks": "Scores per task",
+    "colLevelPassed": "{{level}}: tasks passed",
+    "colLevelStars": "{{level}}: stars",
+    "colStrong": "Strong in",
+    "colRec": "Recommendation",
+    "colTaskLevel": "{{task}} – {{level}}"
   },
   "classPage": {
     "tabs": "Class pages",
