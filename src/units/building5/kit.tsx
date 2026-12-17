@@ -44,6 +44,7 @@ export const building5Kit: UnitKit = {
   cList,
   Learn: NoLesson,
   levelName: (level) => c("floors.name", { n: level + 1 }),
+  mapOnly: true,
   renderActivity(a, props) {
     const Played = PLAYED[a.id as ActivityId];
     // A task belongs to one floor: an address with another floor plays nothing.

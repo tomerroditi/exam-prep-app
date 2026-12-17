@@ -60,7 +60,9 @@ child.
   "finished" button, a full journal). Its home is a map of the floors. A building offers no
   bonus games: a floor is not a difficulty level. Buildings have a subject of their own,
   "קומות", next to Hebrew on the student's home. Building 5 is as on the author's site, with its
-  credits: her presentation as an in-app slideshow, her printables (worksheet, travel journal)
+  credits and her design spec (Varela Round, pastel concept cards, verse and chorus cards, no
+  "floor up" buttons, videos as big buttons that open youtube-nocookie.com in a new window rather
+  than embedded): her presentation as an in-app slideshow, her printables (worksheet, travel journal)
   and the timeline activity and sheet credited to Lior Shaham. Her lesson video waits until it is
   on YouTube (raw video files are not served). The printables and pictures ship with the unit's
   pages for now (`src/content/building5/media/`) and move to R2 once media is served from there.

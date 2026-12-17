@@ -42,8 +42,10 @@ export interface Strategy {
 }
 export interface Video {
   label: string;
-  /** The YouTube id: embedded through youtube-nocookie.com only. */
+  /** The YouTube id: opened through youtube-nocookie.com only. */
   youtubeId: string;
+  /** The emoji on the video's button, as on the author's site. */
+  emoji: string;
 }
 
 // The topic of each pass-quiz question, in order. The questions themselves are the author's.
@@ -82,10 +84,21 @@ export const REFERENT_TEXT = lessons.REFERENT_TEXT;
 export const REFERENT_REVEALS: Reveal[] = lessons.REFERENT_REVEALS;
 export const SONG_REVEALS: Reveal[] = lessons.SONG_REVEALS;
 export const RHYME_REVEAL: Reveal = lessons.RHYME_REVEAL;
+/**
+ * Puts each part of a lesson that starts with `tag` in a pastel card of its own, as the author's
+ * design asks ("every concept in its own pastel card"). The words are untouched.
+ */
+function asCards(html: string, tag: "h3" | "h4", tints: string[]): string {
+  let n = 0;
+  return html
+    .split(new RegExp(`(?=<${tag}>)`))
+    .map((part) => (part.trimStart().startsWith(`<${tag}>`) ? `<section class="b5-ecard ${tints[n++ % tints.length]}">${part}</section>` : part))
+    .join("");
+}
 /** Lesson pages as HTML (trusted unit content). */
-export const FLOOR1_LESSON_HTML = lessons.FLOOR1_LESSON;
-export const FLOOR3_LESSON_HTML = lessons.FLOOR3_LESSON;
-export const RHYME_LESSON_HTML = lessons.RHYME_LESSON;
+export const FLOOR1_LESSON_HTML = asCards(lessons.FLOOR1_LESSON, "h3", ["blue", "yellow", "purple", "peach", "green", "pink", "teal", "blue"]);
+export const FLOOR3_LESSON_HTML = asCards(lessons.FLOOR3_LESSON, "h4", ["purple", "teal"]);
+export const RHYME_LESSON_HTML = asCards(lessons.RHYME_LESSON, "h4", ["yellow"]);
 
 export const JOURNAL_FIELDS = raw.YOMAN_FIELDS as { key: string; label: string; hint: string }[];
 export const GROUP_ROLES = raw.GROUP_ROLES as { emoji: string; name: string; desc: string }[];
@@ -99,9 +112,9 @@ export function youtubeId(href: string): string {
   const u = new URL(href);
   return u.hostname === "youtu.be" ? u.pathname.slice(1) : (u.searchParams.get("v") ?? "");
 }
-const video = (v: { label: string; href: string }): Video => ({ label: v.label, youtubeId: youtubeId(v.href) });
-export const SONG_VIDEO = video(raw.VIDEOS.song);
-export const RHYME_VIDEOS = [video(raw.VIDEOS.rhymeMain), video(raw.VIDEOS.rhymeKids)];
+const video = (v: { label: string; href: string }, emoji: string): Video => ({ label: v.label, youtubeId: youtubeId(v.href), emoji });
+export const SONG_VIDEO = video(raw.VIDEOS.song, "▶️");
+export const RHYME_VIDEOS = [video(raw.VIDEOS.rhymeMain, "🎤"), video(raw.VIDEOS.rhymeKids, "✍️")];
 
 /** Same plural, ignoring spaces around it and Hebrew vowel marks, as on the author's worksheet. */
 export const samePlural = (typed: string, plural: string) => typed.trim().replace(/[\u0591-\u05C7]/g, "") === plural;

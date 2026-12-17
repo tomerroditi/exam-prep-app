@@ -25,7 +25,7 @@ import {
 } from "../../../content/building5";
 import { c } from "../../../content/building5/strings";
 import { NOUNS_GAME_PATH, WORKSHEET } from "../config";
-import { Lyrics, Note, Panel, PrintLink, Reveal, Slideshow, Tabs, TaskCard, YouTube, stepLabel } from "./widgets";
+import { Lyrics, Note, Panel, PrintLink, Reveal, Slideshow, Tabs, TaskCard, VideoButton, stepLabel } from "./widgets";
 
 export interface FloorProps {
   session: Session;
@@ -120,7 +120,7 @@ export function Floor1({ session, base }: FloorProps) {
                         <Note title={c("f1.gameMustTitle")} tone="warning">
                           {c("f1.gameMust")}
                         </Note>
-                        <p>
+                        <p className="b5-big">
                           <Link className="btn primary" to={NOUNS_GAME_PATH}>
                             {c("f1.toGame")}
                           </Link>
@@ -267,7 +267,7 @@ export function Floor3({ session, base }: FloorProps) {
                     content: (
                       <Panel title={c("f3.songTitle")}>
                         <p>{c("f3.songIntro")}</p>
-                        <YouTube video={SONG_VIDEO} />
+                        <VideoButton video={SONG_VIDEO} />
                       </Panel>
                     ),
                   },
@@ -290,7 +290,7 @@ export function Floor3({ session, base }: FloorProps) {
                         <Reveal item={RHYME_REVEAL} />
                         <Html html={c("f3.rhymesVideos")} />
                         {RHYME_VIDEOS.map((v) => (
-                          <YouTube key={v.youtubeId} video={v} />
+                          <VideoButton key={v.youtubeId} video={v} />
                         ))}
                       </Panel>
                     ),

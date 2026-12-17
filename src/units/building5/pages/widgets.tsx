@@ -105,20 +105,18 @@ export function HintReveal({ item }: { item: RevealItem }) {
   );
 }
 
-/** A YouTube video, embedded through youtube-nocookie.com only (`.claude/rules/children-and-privacy.md`). */
-export function YouTube({ video }: { video: Video }) {
+/**
+ * A video as a big button that opens it in a new window, as the author's design asks: nothing
+ * external is embedded in the page. It opens on youtube-nocookie.com, never youtube.com
+ * (`.claude/rules/children-and-privacy.md`).
+ */
+export function VideoButton({ video }: { video: Video }) {
   return (
-    <figure className="b5-video">
-      <iframe
-        src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtubeId)}`}
-        title={video.label}
-        loading="lazy"
-        referrerPolicy="strict-origin-when-cross-origin"
-        allow="encrypted-media; picture-in-picture; fullscreen"
-        allowFullScreen
-      />
-      <figcaption>▶️ {video.label}</figcaption>
-    </figure>
+    <p className="b5-big">
+      <a className="btn primary" href={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtubeId)}`} target="_blank" rel="noopener noreferrer">
+        {video.emoji} {video.label}
+      </a>
+    </p>
   );
 }
 
@@ -126,12 +124,12 @@ export function YouTube({ video }: { video: Video }) {
 export function Lyrics() {
   return (
     <div className="b5-lyrics">
-      <p className="tip blue">💡 {STANZA_EXPLAINER}</p>
+      <p className="b5-stanza-explainer">💡 {STANZA_EXPLAINER}</p>
       {LYRICS.map((s, i) => (
         <div key={i} className={`b5-stanza ${s.kind}`}>
-          <b>
+          <span className="b5-stanza-label">
             {s.kind === "chorus" ? "🎵" : "🎶"} {s.label}
-          </b>
+          </span>
           {s.lines.map((line, k) => (
             <p key={k}>{line}</p>
           ))}

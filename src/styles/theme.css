@@ -605,8 +605,7 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .b5-table{border-collapse:collapse;inline-size:100%;margin-block:8px}.b5-table th,.b5-table td{border:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}
 .b5-quote{margin:0 0 12px;padding:10px 14px;border-inline-start:4px solid var(--primary-edge);background:#fffdf5;border-radius:8px}
 .b5-reveal{margin-block:14px}.b5-reveal textarea.text{min-block-size:72px}
-.b5-video{margin:10px 0}.b5-video iframe{display:block;inline-size:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}.b5-video figcaption{color:var(--muted);font-size:14px;margin-block-start:4px}
-.b5-lyrics .b5-stanza{margin-block:10px}.b5-lyrics .b5-stanza p{margin:2px 0}.b5-lyrics .chorus{background:#efe9ff;border-radius:12px;padding:6px 10px}
+.b5-lyrics .b5-stanza p{margin:2px 0}
 .b5-fold{margin-block:10px;background:#f6f2ff;border-radius:12px;padding:8px 12px}.b5-fold summary{min-block-size:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 .b5-q{border:none;padding:0;margin:0 0 16px}.b5-q legend{font-weight:700;margin-block-end:6px;padding:0}
 .opt.picked{border-color:var(--primary);background:#fff}
@@ -642,3 +641,23 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .b5-tl-badge{flex:none;display:grid;place-items:center;inline-size:30px;block-size:30px;border-radius:50%;background:#f0d06a;font-weight:700}
 .b5-project{background:#f6f2ff;border-radius:14px;padding:10px 14px;margin-block:10px}.b5-project-tag{font-weight:700;margin:0 0 8px}
 .b5-names{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-block:8px}
+/* Building 5, the author's design spec: Varela Round, navy text, pastel cards with a dark bottom
+   edge and a coloured side edge, questions on light blue, verse and chorus cards. */
+.b5{font-family:"Varela Round","Rubik",sans-serif;color:#3c3c6e}
+.b5 h1,.b5 h2,.b5 h3,.b5 h4,.b5 .btn,.b5 b{font-family:"Varela Round","Rubik",sans-serif}
+.b5-ecard{border-radius:18px;padding:12px 16px;margin-block:12px;background:var(--ec);border-inline-start:6px solid var(--ee);box-shadow:0 4px 0 rgba(60,60,110,.14)}
+.b5-ecard>h3:first-child,.b5-ecard>h4:first-child{margin-block-start:2px}
+.b5-ecard.blue{--ec:#e3f2fb;--ee:#7fc4e8}.b5-ecard.yellow{--ec:#fff6cf;--ee:#efc94c}.b5-ecard.purple{--ec:#efe9ff;--ee:#b39ddb}.b5-ecard.peach{--ec:#ffe9d6;--ee:#f0a878}
+.b5-ecard.green{--ec:#e3f8e8;--ee:#6fd18a}.b5-ecard.pink{--ec:#ffe9f0;--ee:#f0aec5}.b5-ecard.teal{--ec:#dff5f3;--ee:#5fc2b8}
+.b5 .b5-q,.b5 .b5-reveal{background:#eaf3fb;border-radius:16px;padding:14px 16px;border-inline-start:6px solid #7fc4e8}
+.b5-stanza-explainer{background:#fff3c9;border-radius:12px;padding:10px 12px;font-weight:700;margin:0 0 14px}
+.b5-lyrics .b5-stanza{border-radius:14px;padding:10px 14px 12px;margin-block:0 14px}
+.b5-lyrics .b5-stanza.verse{background:#eaf3fb;border-inline-start:6px solid #7fc4e8}
+.b5-lyrics .b5-stanza.chorus{background:#ffe9d6;border-inline-start:6px solid #ffb36b}
+.b5-stanza-label{display:inline-block;font-weight:800;font-size:13px;border-radius:999px;padding:3px 12px;margin-block-end:6px;background:#fff;box-shadow:0 2px 0 rgba(60,60,110,.12)}
+.b5-big{text-align:center;margin:10px 0 6px}.b5-big .btn{font-size:19px;padding:16px 22px;inline-size:100%;justify-content:center}
+.b5 .b5-tl-item{border:none;border-radius:18px;background:#fff;box-shadow:0 4px 0 rgba(60,60,110,.12);font-size:18px;font-weight:600;min-block-size:54px;padding:14px 18px}
+.b5 .b5-tl-item.picked{background:#fdeba6;box-shadow:0 4px 0 #f0d06a}
+.b5 .b5-tl-item:disabled:not(.picked){opacity:.55}
+.b5 .b5-tl-badge{background:#3c3c6e;color:#fff;inline-size:32px;block-size:32px;border-radius:999px}
+.b5 .b5-q legend{float:inline-start;inline-size:100%;padding:0;margin-block-end:8px}.b5 .b5-q legend+*{clear:both}

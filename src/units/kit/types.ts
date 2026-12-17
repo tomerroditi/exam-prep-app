@@ -88,6 +88,11 @@ export interface UnitKit {
   /** Explanation HTML for a topic (trusted unit content). Without it the unit has no help buttons. */
   helpHtml?: (topic: string) => string;
   /** The unit's own name for a level ("קומה 2"), when it is not easy, medium or hard. */
+  /**
+   * The unit is walked only through its own map: the result screen offers no "on to the next
+   * level" button (a building, whose author asked for no "floor up" buttons).
+   */
+  mapOnly?: boolean;
   levelName?: (level: number) => string;
   /** A level's one-line description, when the unit words its own. */
   levelDesc?: (level: number) => string;

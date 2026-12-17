@@ -72,7 +72,7 @@ function ResultScreen({ act, level, base, done, saveState, onAgain, onHelp }: { 
         <button type="button" className="btn primary" onClick={onAgain}>
           {c(passed ? "finish.againImprove" : act.game ? "finish.againGame" : "finish.againRound")}
         </button>
-        {done.openedNext && (
+        {done.openedNext && !kit.mapOnly && (
           <button type="button" className="btn" onClick={() => void navigate(`${base}?level=${level + 1}`)}>
             {c("finish.toLevel", { level: nextLevelName })}
           </button>
