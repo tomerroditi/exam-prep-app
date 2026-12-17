@@ -52,9 +52,15 @@ child.
 - A student sees a subject when at least one of its units is on for their class.
 - Unlock-all, the switch that opens every level, is per class and unit.
 - Units written so far: Hebrew nouns, Hebrew connectives (מילות קישור), persons, tenses and the
-  imperative (גופים, זמנים וציווי), and referents (מאזכרים). The last three were standalone pages
-  by the same author. A port is a real unit: typed content kept verbatim, activities that save
+  imperative (גופים, זמנים וציווי), referents (מאזכרים), and building 5 (בניין 5: מטיילים עם
+  יורם טהרלב). The last four were standalone pages by the same author. A port is a real unit: typed content kept verbatim, activities that save
   attempts and tally topics, no third-party requests.
+- A unit may be a **building**: its levels are floors with names of their own ("קומה 2"), each
+  floor has its own tasks, and one gate task per floor opens the next (a pass quiz at 85, a
+  "finished" button, a full journal). Its home is a map of the floors. A building offers no
+  bonus games: a floor is not a difficulty level. Building 5's timeline activity (© Lior Shaham)
+  and the author's own video and presentation are not in it yet: they wait for her permission
+  and for the video to be on YouTube.
 - A unit may have one level. It then has no level picker: its home shows how many of its
   activities are passed, and finishing it means passing the activities its rules count. Scored
   activities the rules do not count are extra games: saved and shown to the teacher, under

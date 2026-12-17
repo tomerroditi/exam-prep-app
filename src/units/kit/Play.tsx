@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
+import { levelLabel, levelTag } from "../../app/labels";
 import { useMyProgress, usePreview, useRecordAttempt } from "../../app/session";
 import { useLeaveGuard } from "../../components/LeaveGuard";
 import { Content, Html } from "../../components/ui";
@@ -36,24 +37,24 @@ function ResultScreen({ act, level, base, done, saveState, onAgain, onHelp }: { 
   const { score, result } = done;
   const passed = score >= PASS;
   const unit = kit.resultUnit?.(act.id) ?? c("finish.unitCorrect");
-  const nextLevelName = t(`levels.${level + 1}`, { lng: kit.locale });
+  const nextLevelName = levelLabel(t, level + 1, kit.levelName, kit.locale);
   // The big steps get the whole screen first; the result waits underneath.
   const [moment, setMoment] = useState<"unit" | "level" | null>(done.allDone ? "unit" : done.openedNext ? "level" : null);
   return (
     <>
     {moment && (
-      <BigMoment title={t(moment === "unit" ? "moments.unitDone.title" : "moments.levelOpen.title")} onClose={() => setMoment(null)}>
-        {moment === "unit" ? t("moments.unitDone.body") : t("moments.levelOpen.body", { level: t(`levels.${level + 1}`) })}
+      <BigMoment title={moment === "unit" ? t("moments.unitDone.title") : t(kit.levelName ? "moments.levelOpen.titleOwn" : "moments.levelOpen.title", { level: levelLabel(t, level + 1, kit.levelName) })} onClose={() => setMoment(null)}>
+        {moment === "unit" ? t("moments.unitDone.body") : t(kit.levelName ? "moments.levelOpen.bodyOwn" : "moments.levelOpen.body", { level: levelLabel(t, level + 1, kit.levelName) })}
       </BigMoment>
     )}
     <ResultCheer score={score} pass={PASS} newBest={done.newBest} quiet={moment !== null}>
-      <StickerRow stickers={done.stickers} />
+      <StickerRow stickers={done.stickers} levelName={kit.levelName} />
     </ResultCheer>
     <Content className="card" locale={kit.locale} dir={kit.dir}>
       <div style={{ textAlign: "center" }}>
         <div className="sub">
           {c(`acts.${act.id}.n`)}
-          {kit.rules.levelCount > 1 && ` · ${t("level", { name: t(`levels.${level}`, { lng: kit.locale }), lng: kit.locale })}`}
+          {kit.rules.levelCount > 1 && ` · ${levelTag(t, level, kit.levelName, kit.locale)}`}
         </div>
         <div className="result-big">
           <CountUp to={score} suffix="%" />
@@ -158,7 +159,7 @@ function PlayRound({ session, base, unlockAll }: UnitPagesProps) {
         <>
           <div className="row">
             <Content locale={kit.locale} dir={kit.dir}>
-              {RULES.levelCount > 1 && <span className="tag">{t("level", { name: t(`levels.${level}`, { lng: kit.locale }), lng: kit.locale })}</span>}
+              {RULES.levelCount > 1 && <span className="tag">{levelTag(t, level, kit.levelName, kit.locale)}</span>}
               <h2>
                 {act.icon} {c(`acts.${act.id}.n`)}
               </h2>

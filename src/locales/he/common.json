@@ -158,7 +158,9 @@
     "continue": "ממשיכים! 🚀",
     "levelOpen": {
       "title": "רמה חדשה נפתחה!",
-      "body": "הרמה \"{{level}}\" מחכה לך"
+      "body": "הרמה \"{{level}}\" מחכה לך",
+      "titleOwn": "פתחת את: {{level}}!",
+      "bodyOwn": "{{level}} מחכה לך"
     },
     "unitDone": {
       "title": "סיימת את כל היחידה! 🏆",
@@ -199,7 +201,9 @@
     },
     "level": {
       "name": "רמה {{level}}",
-      "hint": "מסיימים את הרמה \"{{level}}\""
+      "hint": "מסיימים את הרמה \"{{level}}\"",
+      "nameOwn": "{{level}}",
+      "hintOwn": "מסיימים את {{level}}"
     },
     "allTasks": {
       "name": "כל המשימות",

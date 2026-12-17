@@ -1,0 +1,186 @@
+import { useState, type ReactNode } from "react";
+import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
+import { useMyProgress } from "../../../app/session";
+import type { Session } from "../../../data";
+import { LYRICS, STANZA_EXPLAINER, UNIT_ID, type Reveal as RevealItem, type Video } from "../../../content/building5";
+import { c } from "../../../content/building5/strings";
+import { activity, type ActivityId } from "../config";
+import { RULES } from "../rules";
+
+/** A tab row: the floor's steps, or the parts of one step. Only the open tab's content is shown. */
+export function Tabs({ tabs, steps }: { tabs: { label: ReactNode; content: ReactNode }[]; steps?: boolean }) {
+  const [open, setOpen] = useState(0);
+  return (
+    <>
+      <div className={`tabs start ${steps ? "b5-steps" : ""}`} role="tablist">
+        {tabs.map((tab, i) => (
+          <button key={i} type="button" role="tab" aria-selected={open === i} className={`btn ${open === i ? "sel" : ""}`} onClick={() => setOpen(i)}>
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel">{tabs[open].content}</div>
+    </>
+  );
+}
+
+/** A step's tab label: "שלב 2" over its name. */
+export const stepLabel = (n: number, name: string) => (
+  <>
+    <small>{c("steps.label", { n })}</small> <b>{name}</b>
+  </>
+);
+
+/** A card inside a step, with its heading. */
+export function Panel({ title, children, tint }: { title?: ReactNode; children: ReactNode; tint?: string }) {
+  return (
+    <section className={`card b5-panel ${tint ? `b5-tint-${tint}` : ""}`}>
+      {title && <h3>{title}</h3>}
+      {children}
+    </section>
+  );
+}
+
+/** A note in the author's two tones: "note" when it went well, "warning" when not yet. */
+export function Note({ title, children, tone = "note" }: { title: ReactNode; children?: ReactNode; tone?: "note" | "warning" }) {
+  return (
+    <div className={`feedback ${tone === "note" ? "ok" : "no"}`} role="status">
+      <b>{title}</b>
+      {children && <div>{children}</div>}
+    </div>
+  );
+}
+
+/**
+ * A question with a sample answer. The child writes their own, then compares. What they type
+ * stays on the screen and is never saved or sent.
+ */
+export function Reveal({ item }: { item: RevealItem }) {
+  const [mine, setMine] = useState("");
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="b5-reveal">
+      <p>
+        <b>{item.q}</b>
+      </p>
+      {open ? (
+        <>
+          <p className="sub">
+            <b>{c("check.youWrote")}</b> <span dir="auto">{mine}</span>
+          </p>
+          <Note title={c("check.sample")}>{item.a}</Note>
+          <p className="sub">{c("check.compareNote")}</p>
+        </>
+      ) : (
+        <>
+          <label className="field">
+            <span className="sr-only">{c("check.yourAnswer")}</span>
+            <textarea className="text" dir="auto" placeholder={c("check.yourAnswer")} value={mine} onChange={(e) => setMine(e.target.value)} />
+          </label>
+          <button type="button" className="btn" disabled={!mine.trim()} onClick={() => setOpen(true)}>
+            {c("check.compare")}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** A hint the child can open: "show me an answer". */
+export function HintReveal({ item }: { item: RevealItem }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="b5-reveal">
+      <p>{item.q}</p>
+      {open ? (
+        <Note title={c("check.answer")}>{item.a}</Note>
+      ) : (
+        <button type="button" className="btn small" onClick={() => setOpen(true)}>
+          {c("check.reveal")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** A YouTube video, embedded through youtube-nocookie.com only (`.claude/rules/children-and-privacy.md`). */
+export function YouTube({ video }: { video: Video }) {
+  return (
+    <figure className="b5-video">
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtubeId)}`}
+        title={video.label}
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allow="encrypted-media; picture-in-picture; fullscreen"
+        allowFullScreen
+      />
+      <figcaption>▶️ {video.label}</figcaption>
+    </figure>
+  );
+}
+
+/** The song, verse by verse. */
+export function Lyrics() {
+  return (
+    <div className="b5-lyrics">
+      <p className="tip blue">💡 {STANZA_EXPLAINER}</p>
+      {LYRICS.map((s, i) => (
+        <div key={i} className={`b5-stanza ${s.kind}`}>
+          <b>
+            {s.kind === "chorus" ? "🎵" : "🎶"} {s.label}
+          </b>
+          {s.lines.map((line, k) => (
+            <p key={k}>{line}</p>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The song in a fold, next to the questions about it. */
+export function LyricsFold() {
+  return (
+    <details className="b5-fold">
+      <summary>{c("f3.showLyrics")}</summary>
+      <Lyrics />
+    </details>
+  );
+}
+
+/** A task the child plays for a saved score: opens the kit's play screen, shows the best so far. */
+export function TaskCard({ id, session, base }: { id: ActivityId; session: Session; base: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { progress } = useMyProgress(session, UNIT_ID, RULES);
+  const a = activity(id);
+  const best = progress.best[a.floor][a.id];
+  const done = best !== undefined && best >= RULES.pass;
+  return (
+    <button
+      type="button"
+      className={`act ${a.wide ? "wide" : ""} ${done ? "donecard" : ""}`}
+      style={{ ["--c" as string]: a.color, ["--bg" as string]: a.bg }}
+      onClick={() => void navigate(`${base}/play/${a.id}/${a.floor}`)}
+    >
+      {best !== undefined && (
+        <span className="score" style={{ color: done ? "var(--ok)" : "var(--bad)" }}>
+          {done ? "✓ " : ""}
+          {best}%
+        </span>
+      )}
+      <span className="ic" aria-hidden="true">
+        {a.icon}
+      </span>
+      <h3>{c(`acts.${a.id}.n`)}</h3>
+      <p>{c(`acts.${a.id}.p`)}</p>
+      {best !== undefined && (
+        <span className="note" style={{ color: done ? "var(--ok)" : "var(--bad)" }}>
+          {done ? t("home.doneNote") : t("home.retryNote", { pass: RULES.pass })}
+        </span>
+      )}
+    </button>
+  );
+}

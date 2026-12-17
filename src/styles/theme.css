@@ -584,3 +584,35 @@ table.roster .pick{inline-size:44px;padding:0}
 .pick-box{display:flex;align-items:center;justify-content:center;min-inline-size:44px;min-block-size:44px;cursor:pointer}
 .pick-box input{inline-size:20px;block-size:20px;margin:0}
 table.roster input.text{min-block-size:44px;inline-size:100%}
+
+/* Building 5: a building of four floors, top floor first, each in the author's colour. */
+.b5-building{display:flex;flex-direction:column;gap:6px;max-inline-size:560px;margin:0 auto 18px;padding:0 10px 10px;background:#efe6da;border-radius:0 0 18px 18px}
+.b5-roof{text-align:center;font-size:30px;line-height:1;padding-block:6px 2px;border-block-end:14px solid #c9a98a;margin-inline:-10px;border-radius:18px 18px 0 0}
+.b5-floor{display:flex;align-items:center;gap:12px;text-align:start;min-block-size:64px;border:none;border-radius:14px;padding:10px 14px;background:var(--fl);box-shadow:inset 0 -5px 0 var(--edge)}
+.b5-floor.f0{--fl:#c6e8f6;--edge:#92cbe3}.b5-floor.f1{--fl:#fdeba6;--edge:#f0d06a}.b5-floor.f2{--fl:#e5dcf8;--edge:#baa7e9}.b5-floor.f3{--fl:#fce2cf;--edge:#f0bc8f}
+.b5-floor .num{flex:none;display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:50%;background:#fff;font-weight:700;font-size:20px}
+.b5-floor b{display:block;font-size:19px}.b5-floor small{display:block;color:var(--muted)}
+.b5-floor .pill{margin-inline-start:auto;white-space:nowrap;flex:none}
+.b5-floor.locked{filter:grayscale(.7);opacity:.7}
+.b5-steps .btn{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-block-size:44px}
+.b5-steps .btn small{font-size:12px;font-weight:400}
+.b5-panel{box-shadow:none;border:2px solid var(--line)}
+.b5-tint-orange{background:#fff0e0}.b5-tint-green{background:#e3f8e8}.b5-tint-yellow{background:#fff8cc}.b5-tint-pink{background:#ffe9f0}.b5-tint-purple{background:#efe9ff}.b5-tint-teal{background:#dff5f3}
+.b5-mark{border-radius:4px;padding:0 3px;color:inherit}
+.b5-mark.orange{background:#ffcf99}.b5-mark.green{background:#b8f0c6}.b5-mark.yellow{background:#fff08a}.b5-mark.blue{background:#bfe3ff}.b5-mark.pink{background:#ffc7da}.b5-mark.purple{background:#dccfff}
+.b5-lesson h3{margin-block:18px 6px}.b5-lesson h4{margin-block:12px 4px}.b5-lesson p.tip{margin-block:8px}
+.b5-kinds{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.b5-kinds li{background:var(--primary-soft);border-radius:12px;padding:8px 10px}.b5-kinds b{display:block}
+.b5-table{border-collapse:collapse;inline-size:100%;margin-block:8px}.b5-table th,.b5-table td{border:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}
+.b5-quote{margin:0 0 12px;padding:10px 14px;border-inline-start:4px solid var(--primary-edge);background:#fffdf5;border-radius:8px}
+.b5-reveal{margin-block:14px}.b5-reveal textarea.text{min-block-size:72px}
+.b5-video{margin:10px 0}.b5-video iframe{display:block;inline-size:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}.b5-video figcaption{color:var(--muted);font-size:14px;margin-block-start:4px}
+.b5-lyrics .b5-stanza{margin-block:10px}.b5-lyrics .b5-stanza p{margin:2px 0}.b5-lyrics .chorus{background:#efe9ff;border-radius:12px;padding:6px 10px}
+.b5-fold{margin-block:10px;background:#f6f2ff;border-radius:12px;padding:8px 12px}.b5-fold summary{min-block-size:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.b5-q{border:none;padding:0;margin:0 0 16px}.b5-q legend{font-weight:700;margin-block-end:6px;padding:0}
+.opt.picked{border-color:var(--primary);background:#fff}
+.b5-words{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px 14px}.b5-words .tok{min-block-size:44px;padding:4px 10px;border:2px solid var(--line);background:#fff}
+.b5-checklist{list-style:none;padding:0}.b5-checklist label{display:flex;align-items:center;gap:8px;min-block-size:44px}.b5-checklist input{inline-size:22px;block-size:22px}
+.b5-roles{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.b5-roles li{background:#fff8cc;border-radius:12px;padding:8px 10px}.b5-roles b,.b5-roles span{display:block}
+.b5 .chips{list-style:none;padding:0}
+.b5-credit{text-align:center;margin-block-start:14px}

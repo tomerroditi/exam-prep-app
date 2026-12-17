@@ -1,0 +1,398 @@
+import { useState } from "react";
+import { Link } from "react-router";
+import { useRecordAttempt } from "../../../app/session";
+import { Html } from "../../../components/ui";
+import type { Session } from "../../../data";
+import {
+  FLOOR1_LESSON_HTML,
+  FLOOR3_LESSON_HTML,
+  GROUP_CHECKLIST,
+  GROUP_ROLES,
+  GROUP_RUBRIC,
+  GROUP_STEPS,
+  REFERENT_REVEALS,
+  REFERENT_TEXT,
+  RHYME_LESSON_HTML,
+  RHYME_REVEAL,
+  RHYME_VIDEOS,
+  SENTENCE_STARTERS,
+  SONG_REVEALS,
+  SONG_VIDEO,
+  STRATEGIES,
+  UNIT_ID,
+} from "../../../content/building5";
+import { c } from "../../../content/building5/strings";
+import { NOUNS_GAME_PATH, WORKSHEET } from "../config";
+import { Lyrics, Note, Panel, Reveal, Tabs, TaskCard, YouTube, stepLabel } from "./widgets";
+
+export interface FloorProps {
+  session: Session;
+  base: string;
+  /** The child has finished this floor already. */
+  done: boolean;
+}
+
+const head = (n: number, name: string) => c("steps.head", { n, name: c(`steps.${name}`) });
+
+/** Floor 1, language: nouns. A lesson, practice on screen and on the worksheet, then the pass quiz. */
+export function Floor1({ session, base }: FloorProps) {
+  return (
+    <Tabs
+      steps
+      tabs={[
+        {
+          label: stepLabel(1, c("steps.learn")),
+          content: (
+            <Panel title={head(1, "learn")}>
+              <Tabs
+                tabs={[
+                  {
+                    label: c("f1.tabVideo"),
+                    content: (
+                      <Panel title={c("f1.videoTitle")}>
+                        <p>{c("f1.videoIntro")}</p>
+                        <p className="tip">{c("f1.comingSoon")}</p>
+                      </Panel>
+                    ),
+                  },
+                  {
+                    label: c("f1.tabSlides"),
+                    content: (
+                      <Panel title={c("f1.slidesTitle")}>
+                        <p className="tip">{c("f1.comingSoon")}</p>
+                      </Panel>
+                    ),
+                  },
+                  { label: c("f1.tabLesson"), content: <Html className="b5-lesson" html={FLOOR1_LESSON_HTML} /> },
+                ]}
+              />
+            </Panel>
+          ),
+        },
+        {
+          label: stepLabel(2, c("steps.practice")),
+          content: (
+            <Panel title={head(2, "practice")}>
+              <Tabs
+                tabs={[
+                  {
+                    label: c("f1.tabTap"),
+                    content: (
+                      <div className="acts">
+                        <TaskCard id="tap" session={session} base={base} />
+                      </div>
+                    ),
+                  },
+                  {
+                    label: c("f1.tabSheet"),
+                    content: (
+                      <>
+                        <p>{c("f1.sheetIntro")}</p>
+                        <div className="acts">
+                          {WORKSHEET.map((id) => (
+                            <TaskCard key={id} id={id} session={session} base={base} />
+                          ))}
+                        </div>
+                        <p className="sub">{c("ws.end")}</p>
+                      </>
+                    ),
+                  },
+                  {
+                    label: c("f1.tabGame"),
+                    content: (
+                      <>
+                        <p>{c("f1.gameIntro")}</p>
+                        <Link className="btn primary" to={NOUNS_GAME_PATH}>
+                          {c("f1.toGame")}
+                        </Link>
+                      </>
+                    ),
+                  },
+                ]}
+              />
+            </Panel>
+          ),
+        },
+        {
+          label: stepLabel(3, c("steps.pass")),
+          content: (
+            <Panel title={c("f1.passTitle")}>
+              <p>{c("f1.passIntro")}</p>
+              <div className="acts">
+                <TaskCard id="pass1" session={session} base={base} />
+              </div>
+            </Panel>
+          ),
+        },
+      ]}
+    />
+  );
+}
+
+/** Floor 2, strategies: the six reading markers, practice on referents, and "I finished". */
+export function Floor2({ session, base, done }: FloorProps) {
+  const save = useRecordAttempt(session);
+  // The button is the gate to floor 3: pressing it saves a passed attempt and nothing else.
+  const finish = () => save.mutate({ unitId: UNIT_ID, activityId: "floor2", level: 1, score: 100, correct: 1, total: 1, topics: {} });
+  const finished = done || save.isSuccess;
+  return (
+    <>
+      <Tabs
+        steps
+        tabs={[
+          {
+            label: stepLabel(1, c("steps.learn")),
+            content: (
+              <Panel title={c("f2.learnTitle")}>
+                <p>{c("f2.learnIntro")}</p>
+                {STRATEGIES.map((s, i) => (
+                  <Panel key={i} tint={s.tint} title={s.title}>
+                    <small className="sub">{c("f2.strategy", { n: i + 1 })}</small>
+                    <p>{s.body}</p>
+                    {s.example && <Html className="b5-example" html={s.example} />}
+                  </Panel>
+                ))}
+              </Panel>
+            ),
+          },
+          {
+            label: stepLabel(2, c("steps.practice")),
+            content: (
+              <Panel title={c("f2.practiceTitle")}>
+                <blockquote className="b5-quote">{REFERENT_TEXT}</blockquote>
+                {REFERENT_REVEALS.map((r) => (
+                  <Reveal key={r.q} item={r} />
+                ))}
+              </Panel>
+            ),
+          },
+        ]}
+      />
+      <Panel title={c("f2.finishTitle")}>
+        {finished ? (
+          <>
+            <Note title={c("f2.finishedTitle")}>{c("f2.finished")}</Note>
+            <div className="footer">
+              <Link className="btn primary" to={`${base}?level=2`}>
+                {c("f2.toFloor3")}
+              </Link>
+            </div>
+          </>
+        ) : (
+          <>
+            <p>{c("f2.finishIntro")}</p>
+            <button type="button" className="btn primary" disabled={save.isPending} onClick={finish}>
+              {c("f2.finishButton")}
+            </button>
+            {save.isError && <p className="sub">{c("finish.saveFailed")}</p>}
+          </>
+        )}
+      </Panel>
+    </>
+  );
+}
+
+/** Floor 3, reading: the song, rhymes, questions on the song, then the pass quiz. */
+export function Floor3({ session, base }: FloorProps) {
+  return (
+    <Tabs
+      steps
+      tabs={[
+        {
+          label: stepLabel(1, c("steps.learn")),
+          content: (
+            <Panel title={head(1, "learn")}>
+              <Tabs
+                tabs={[
+                  {
+                    label: c("f3.tabSong"),
+                    content: (
+                      <Panel title={c("f3.songTitle")}>
+                        <p>{c("f3.songIntro")}</p>
+                        <YouTube video={SONG_VIDEO} />
+                      </Panel>
+                    ),
+                  },
+                  { label: c("f3.tabLesson"), content: <Html className="b5-lesson" html={FLOOR3_LESSON_HTML} /> },
+                  {
+                    label: c("f3.tabLyrics"),
+                    content: (
+                      <Panel title={c("f3.lyricsTitle")}>
+                        <p className="sub">{c("f3.lyricsBy")}</p>
+                        <Lyrics />
+                      </Panel>
+                    ),
+                  },
+                  {
+                    label: c("f3.tabRhymes"),
+                    content: (
+                      <Panel title={c("f3.rhymesTitle")}>
+                        <p className="sub">{c("f3.rhymesSub")}</p>
+                        <Html className="b5-lesson" html={RHYME_LESSON_HTML} />
+                        <Reveal item={RHYME_REVEAL} />
+                        <Html html={c("f3.rhymesVideos")} />
+                        {RHYME_VIDEOS.map((v) => (
+                          <YouTube key={v.youtubeId} video={v} />
+                        ))}
+                      </Panel>
+                    ),
+                  },
+                ]}
+              />
+            </Panel>
+          ),
+        },
+        {
+          label: stepLabel(2, c("steps.practice")),
+          content: (
+            <Panel title={c("f3.practiceTitle")}>
+              {SONG_REVEALS.map((r) => (
+                <Reveal key={r.q} item={r} />
+              ))}
+            </Panel>
+          ),
+        },
+        {
+          label: stepLabel(3, c("steps.pass")),
+          content: (
+            <Panel title={c("f3.passTitle")}>
+              <p>{c("f3.passIntro")}</p>
+              <div className="acts">
+                <TaskCard id="pass3" session={session} base={base} />
+              </div>
+            </Panel>
+          ),
+        },
+      ]}
+    />
+  );
+}
+
+/** A list of things to tick off. The ticks stay on this screen only. */
+function Checklist({ items }: { items: string[] }) {
+  const [ticked, setTicked] = useState<Set<number>>(new Set());
+  return (
+    <ul className="b5-checklist">
+      {items.map((item, i) => (
+        <li key={i}>
+          <label>
+            <input
+              type="checkbox"
+              checked={ticked.has(i)}
+              onChange={() =>
+                setTicked((old) => {
+                  const next = new Set(old);
+                  if (!next.delete(i)) next.add(i);
+                  return next;
+                })
+              }
+            />{" "}
+            {item}
+          </label>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Floor 4, writing: what a travel journal is, the child's own journal, and the group task. */
+export function Floor4({ session, base }: FloorProps) {
+  return (
+    <>
+      <Tabs
+        steps
+        tabs={[
+          {
+            label: stepLabel(1, c("steps.learn")),
+            content: (
+              <Panel title={c("f4.learnTitle")}>
+                <p>{c("f4.learnBody")}</p>
+              </Panel>
+            ),
+          },
+          {
+            label: stepLabel(2, c("steps.journal")),
+            content: (
+              <Panel title={c("f4.journalTitle")}>
+                <p>{c("f4.journalIntro")}</p>
+                <div className="acts">
+                  <TaskCard id="journal" session={session} base={base} />
+                </div>
+              </Panel>
+            ),
+          },
+          {
+            label: stepLabel(3, c("steps.group")),
+            content: (
+              <Panel title={c("f4.groupTitle")}>
+                <p>{c("f4.groupIntro")}</p>
+                <h4>{c("f4.rolesTitle")}</h4>
+                <ul className="b5-roles">
+                  {GROUP_ROLES.map((r) => (
+                    <li key={r.name}>
+                      <b>
+                        {r.emoji} {r.name}
+                      </b>
+                      <span>{r.desc}</span>
+                    </li>
+                  ))}
+                </ul>
+                <h4>{c("f4.stepsTitle")}</h4>
+                <ol>
+                  {GROUP_STEPS.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ol>
+                <p className="sub">{c("f4.stepsMark")}</p>
+                <Checklist items={GROUP_STEPS.map((_, i) => c("f4.stepN", { n: i + 1 }))} />
+                <h4>{c("f4.startersTitle")}</h4>
+                <p className="sub">{c("f4.startersSub")}</p>
+                <ul className="chips">
+                  {SENTENCE_STARTERS.map((s) => (
+                    <li key={s} className="chip">
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+                <h4>{c("f4.checklistTitle")}</h4>
+                <p className="sub">{c("f4.checklistSub")}</p>
+                <Checklist items={GROUP_CHECKLIST} />
+                <p className="sub">{c("f4.notSaved")}</p>
+                <h4>{c("f4.rubricTitle")}</h4>
+                <p>{c("f4.rubricIntro")}</p>
+                <div className="table-wrap">
+                  <table className="b5-table">
+                    <thead>
+                      <tr>
+                        <th />
+                        <th>{c("f4.rubricOk")}</th>
+                        <th>{c("f4.rubricGood")}</th>
+                        <th>{c("f4.rubricGreat")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {GROUP_RUBRIC.map((r) => (
+                        <tr key={r.what}>
+                          <th>{r.what}</th>
+                          <td>{r.ok}</td>
+                          <td>{r.good}</td>
+                          <td>{r.great}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="tip blue">
+                  <b>{c("f4.tipTitle")}</b> {c("f4.tip")}
+                </div>
+              </Panel>
+            ),
+          },
+        ]}
+      />
+      <p className="sub" style={{ textAlign: "center" }}>
+        {c("f4.theEnd")}
+      </p>
+    </>
+  );
+}
