@@ -353,6 +353,21 @@ function Checklist({ items }: { items: string[] }) {
   );
 }
 
+/** The group's names, one per role, as on the author's page. Typed names stay on this screen only. */
+function GroupNames() {
+  const [names, setNames] = useState<string[]>(["", "", "", ""]);
+  return (
+    <div className="b5-names">
+      {names.map((name, i) => (
+        <label key={i} className="field">
+          <span>{c("f4.member", { n: i + 1, role: GROUP_ROLES[i].name })}</span>
+          <input className="text" dir="auto" autoComplete="off" value={name} onChange={(e) => setNames((old) => old.map((v, k) => (k === i ? e.target.value : v)))} />
+        </label>
+      ))}
+    </div>
+  );
+}
+
 /** Floor 4, writing: what a travel journal is, the child's own journal, and the group task. */
 export function Floor4({ session, base }: FloorProps) {
   return (
@@ -395,6 +410,7 @@ export function Floor4({ session, base }: FloorProps) {
             content: (
               <Panel title={c("f4.groupTitle")}>
                 <p>{c("f4.groupIntro")}</p>
+                <p className="sub">{c("f4.rolesSub")}</p>
                 <h4>{c("f4.rolesTitle")}</h4>
                 <ul className="b5-roles">
                   {GROUP_ROLES.map((r) => (
@@ -406,6 +422,8 @@ export function Floor4({ session, base }: FloorProps) {
                     </li>
                   ))}
                 </ul>
+                <GroupNames />
+                <p className="sub">{c("f4.stepsSub")}</p>
                 <h4>{c("f4.stepsTitle")}</h4>
                 <ol>
                   {GROUP_STEPS.map((s) => (
@@ -414,8 +432,8 @@ export function Floor4({ session, base }: FloorProps) {
                 </ol>
                 <p className="sub">{c("f4.stepsMark")}</p>
                 <Checklist items={GROUP_STEPS.map((_, i) => c("f4.stepN", { n: i + 1 }))} />
-                <h4>{c("f4.startersTitle")}</h4>
                 <p className="sub">{c("f4.startersSub")}</p>
+                <h4>{c("f4.startersTitle")}</h4>
                 <ul className="chips">
                   {SENTENCE_STARTERS.map((s) => (
                     <li key={s} className="chip">
@@ -423,10 +441,11 @@ export function Floor4({ session, base }: FloorProps) {
                     </li>
                   ))}
                 </ul>
-                <h4>{c("f4.checklistTitle")}</h4>
                 <p className="sub">{c("f4.checklistSub")}</p>
+                <h4>{c("f4.checklistTitle")}</h4>
                 <Checklist items={GROUP_CHECKLIST} />
                 <p className="sub">{c("f4.notSaved")}</p>
+                <p className="sub">{c("f4.rubricSub")}</p>
                 <h4>{c("f4.rubricTitle")}</h4>
                 <p>{c("f4.rubricIntro")}</p>
                 <div className="table-wrap">

@@ -642,3 +642,4 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .b5-tl-item.picked{background:#fff8cc;border-color:#f0d06a}
 .b5-tl-badge{flex:none;display:grid;place-items:center;inline-size:30px;block-size:30px;border-radius:50%;background:#f0d06a;font-weight:700}
 .b5-project{background:#f6f2ff;border-radius:14px;padding:10px 14px;margin-block:10px}.b5-project-tag{font-weight:700;margin:0 0 8px}
+.b5-names{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-block:8px}
