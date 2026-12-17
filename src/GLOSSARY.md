@@ -7,7 +7,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 
 | Term | Meaning | In code |
 | --- | --- | --- |
-| **Subject** | A school subject (Hebrew). Groups units; a student sees a subject when at least one of its units is on for their class. Its name is UI chrome. | `SubjectDef`, `SUBJECTS` |
+| **Subject** | A school subject (Hebrew), or the learning buildings ("קומות"), which hold the buildings. Groups units; a student sees a subject when at least one of its units is on for their class. Its name is UI chrome. | `SubjectDef`, `SUBJECTS` |
 | **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far, all grade 4 Hebrew: nouns, connectives, persons, tenses and the imperative, referents, and building 5. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
 | **Unit registry** | The catalogue of subjects and units. Lives in code, because a unit is code. | `src/units/registry.ts` |
 | **Class unit** | A unit switched on for a class by its teacher. A new class starts with every unit of its grade on. | `ClassUnit`, `useClassUnits` |

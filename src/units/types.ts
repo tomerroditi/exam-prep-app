@@ -10,6 +10,8 @@ export interface SubjectDef {
   icon: string;
   bg: string;
   color: string;
+  /** How the subject's tile counts its units, when not "N units" (`studentHome.unitCount`). */
+  countKey?: string;
 }
 
 export interface UnitPagesProps {

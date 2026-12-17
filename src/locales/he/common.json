@@ -40,7 +40,8 @@
     "soundShortOff": "מושתק"
   },
   "subjects": {
-    "hebrew-language": "עברית"
+    "hebrew-language": "עברית",
+    "buildings": "קומות"
   },
   "welcome": {
     "tagline": "משחקים, לומדים ועולים רמה!",
@@ -119,6 +120,9 @@
     "unitCount_one": "יחידת לימוד אחת",
     "unitCount_two": "{{count}} יחידות לימוד",
     "unitCount_other": "{{count}} יחידות לימוד",
+    "buildingCount_one": "בניין אחד",
+    "buildingCount_two": "{{count}} בניינים",
+    "buildingCount_other": "{{count}} בניינים",
     "finish": "סיום"
   },
   "mascot": {

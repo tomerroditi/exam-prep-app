@@ -40,7 +40,8 @@
     "soundShortOff": "Muted"
   },
   "subjects": {
-    "hebrew-language": "Hebrew"
+    "hebrew-language": "Hebrew",
+    "buildings": "Floors"
   },
   "welcome": {
     "tagline": "Play, learn and level up!",
@@ -118,6 +119,8 @@
     "unitDone": "🏆 You finished this unit! Keep playing to improve",
     "unitCount_one": "{{count}} unit",
     "unitCount_other": "{{count}} units",
+    "buildingCount_one": "{{count}} building",
+    "buildingCount_other": "{{count}} buildings",
     "finish": "Finish"
   },
   "mascot": {

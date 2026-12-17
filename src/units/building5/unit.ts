@@ -7,7 +7,7 @@ import { RULES } from "./rules";
 /** Building 5 (בניין 5: מטיילים עם יורם טהרלב), grade 4: four floors, each opened by the one below. Its screens load on demand. */
 export const building5Unit: UnitDef = {
   id: UNIT_ID,
-  subjectId: "hebrew-language",
+  subjectId: "buildings",
   grade: 4,
   icon: "🏢",
   bg: "#fce2cf",

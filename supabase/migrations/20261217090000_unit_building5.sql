@@ -1,10 +1,11 @@
 -- The fifth unit: building 5 (בניין 5: מטיילים עם יורם טהרלב), grade 4. Four floors of
--- language, reading strategies, reading comprehension and writing.
+-- language, reading strategies, reading comprehension and writing. Its subject is the
+-- learning buildings (קומות), shown to students next to Hebrew.
 -- The unit itself is code (src/units/building5, docs/adr/0001); attempts and class units point at
 -- this row. No access rule changes: `units` stays read-only for everyone signed in.
 -- Additive only.
 
-insert into public.units (id, subject, grade, default_locale) values ('he-building5-grade4', 'hebrew-language', 4, 'he');
+insert into public.units (id, subject, grade, default_locale) values ('he-building5-grade4', 'buildings', 4, 'he');
 insert into public.unit_translations (unit_id, locale, title, description)
 values ('he-building5-grade4', 'he', 'בניין 5: מטיילים עם יורם טהרלב', 'ארבע קומות של לשון, אסטרטגיות, הבנת הנקרא וכתיבה');
 

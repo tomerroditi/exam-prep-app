@@ -58,7 +58,8 @@ child.
 - A unit may be a **building**: its levels are floors with names of their own ("קומה 2"), each
   floor has its own tasks, and one gate task per floor opens the next (a pass quiz at 85, a
   "finished" button, a full journal). Its home is a map of the floors. A building offers no
-  bonus games: a floor is not a difficulty level. Building 5 is as on the author's site, with its
+  bonus games: a floor is not a difficulty level. Buildings have a subject of their own,
+  "קומות", next to Hebrew on the student's home. Building 5 is as on the author's site, with its
   credits: her presentation as an in-app slideshow, her printables (worksheet, travel journal)
   and the timeline activity and sheet credited to Lior Shaham. Her lesson video waits until it is
   on YouTube (raw video files are not served). The printables and pictures ship with the unit's

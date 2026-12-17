@@ -11,7 +11,11 @@ import type { SubjectDef, UnitDef } from "./types";
 
 export type { SubjectDef, UnitDef } from "./types";
 
-export const SUBJECTS: SubjectDef[] = [{ id: "hebrew-language", icon: "📚", bg: "#eadfff", color: "#a78bfa" }];
+export const SUBJECTS: SubjectDef[] = [
+  { id: "hebrew-language", icon: "📚", bg: "#eadfff", color: "#a78bfa" },
+  // The learning buildings (בנייני למידה): units whose levels are floors.
+  { id: "buildings", icon: "🏢", bg: "#fce2cf", color: "#f0bc8f", countKey: "studentHome.buildingCount" },
+];
 
 /** Every unit that can be played. A unit also needs its `units` row in a migration. */
 export const UNITS: UnitDef[] = [nounsUnit, connectivesUnit, personsUnit, referentsUnit, building5Unit];
