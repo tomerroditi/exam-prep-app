@@ -83,3 +83,75 @@ describe("school requests in the demo store", () => {
     expect(await code(store.requestNewSchool("Elm School", ""))).toBe("not_allowed");
   });
 });
+
+/** An approved teacher with one class of three students, signed in. */
+async function classOfThree() {
+  const { store, teacherId, asAdmin, asTeacher } = await adminAndTeacher();
+  await asAdmin();
+  const [demo] = await store.listSchools();
+  await asTeacher();
+  await store.requestSchool(demo.id);
+  await asAdmin();
+  await store.setTeacherStatus(teacherId, "approved");
+  await asTeacher();
+  const classRoom = await store.createClass(4, 1, []);
+  const [a, b, c] = await store.addStudents(classRoom.id, ["Dana", "Noa", "Omer"]);
+  return { store, classId: classRoom.id, a, b, c, asAdmin, asTeacher };
+}
+
+const rosterOf = async (store: ReturnType<typeof createLocalStore>, classId: string) =>
+  (await store.listRoster(classId)).map((e) => e.student);
+
+describe("editing many students at once in the demo store", () => {
+  it("removes the chosen students and keeps the rest", async () => {
+    const { store, classId, a, b, c } = await classOfThree();
+    await store.removeStudents([a.id, c.id]);
+    expect((await rosterOf(store, classId)).map((s) => s.id)).toEqual([b.id]);
+  });
+
+  it("gives every chosen student a new code and leaves the others alone", async () => {
+    const { store, classId, a, b, c } = await classOfThree();
+    await store.regenerateStudentCodes([a.id, b.id]);
+    const after = await rosterOf(store, classId);
+    const codeOf = (id: string) => after.find((s) => s.id === id)?.code;
+    expect(codeOf(a.id)).not.toBe(a.code);
+    expect(codeOf(b.id)).not.toBe(b.code);
+    expect(codeOf(c.id)).toBe(c.code);
+  });
+
+  it("renames several students in one save, tidying the spaces", async () => {
+    const { store, classId, a, b, c } = await classOfThree();
+    await store.renameStudents([
+      { studentId: a.id, displayName: "  Dana   Levi " },
+      { studentId: c.id, displayName: "Omer K" },
+    ]);
+    const names = Object.fromEntries((await rosterOf(store, classId)).map((s) => [s.id, s.displayName]));
+    expect(names).toEqual({ [a.id]: "Dana Levi", [b.id]: "Noa", [c.id]: "Omer K" });
+  });
+
+  it("adds a pasted numbered list as clean names", async () => {
+    const { store, classId } = await classOfThree();
+    const added = await store.addStudents(classId, ["1. Yael Shemesh", "2) Avi Bar.", "  - ", "3"]);
+    expect(added.map((s) => s.displayName)).toEqual(["Yael Shemesh", "Avi Bar"]);
+  });
+
+  it("cleans renamed names the same way", async () => {
+    const { store, classId, a } = await classOfThree();
+    await store.renameStudents([{ studentId: a.id, displayName: "4. Dana Levi." }]);
+    expect((await rosterOf(store, classId)).find((s) => s.id === a.id)?.displayName).toBe("Dana Levi");
+  });
+
+  it("refuses a blank name and changes nothing", async () => {
+    const { store, classId, a, b } = await classOfThree();
+    expect(await code(store.renameStudents([{ studentId: a.id, displayName: "Dana L" }, { studentId: b.id, displayName: "   " }]))).toBe("not_allowed");
+    expect((await rosterOf(store, classId)).map((s) => s.displayName).sort()).toEqual(["Dana", "Noa", "Omer"]);
+  });
+
+  it("refuses students of a class the teacher does not own", async () => {
+    const { store, a, asAdmin } = await classOfThree();
+    await asAdmin();
+    expect(await code(store.removeStudents([a.id]))).not.toBe("ok");
+    expect(await code(store.regenerateStudentCodes([a.id]))).not.toBe("ok");
+    expect(await code(store.renameStudents([{ studentId: a.id, displayName: "X" }]))).not.toBe("ok");
+  });
+});
