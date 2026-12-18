@@ -8,7 +8,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | Term | Meaning | In code |
 | --- | --- | --- |
 | **Subject** | A school subject (Hebrew), or the learning buildings ("קומות"), which hold the buildings. Groups units; a student sees a subject when at least one of its units is on for their class. Its name is UI chrome. | `SubjectDef`, `SUBJECTS` |
-| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far, all grade 4 Hebrew: nouns, connectives, persons, tenses and the imperative, referents, and building 5. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
+| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far, all grade 4 Hebrew: nouns, connectives, persons, tenses and the imperative, referents, building 4 and building 5. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
 | **Unit registry** | The catalogue of subjects and units. Lives in code, because a unit is code. | `src/units/registry.ts` |
 | **Class unit** | A unit switched on for a class by its teacher. A new class starts with every unit of its grade on. | `ClassUnit`, `useClassUnits` |
 | **Activity** | One playable task inside a unit: a quiz type or a game. | `ActivityDef`, `ACTIVITIES`, `KitActivity` |
@@ -103,7 +103,7 @@ A child is compared only with themself, and nothing is stored to reward them (`d
 | **One-level unit** | A unit without difficulty levels. Its home has no level picker, its album no level stickers, and it is finished when the activities its rules count are passed. | `levelCount: 1` |
 | **Memory game** | Turn two cards over and find the pairs; fewer tries, higher score. Two units share it. | `MemoryGame` |
 | **Referent** | A word that points back at something already said (מאזכר): a pronoun, a possessive ending, a demonstrative, a synonym, a number word. | `src/units/referents/` |
-| **Building** | A unit whose levels are floors (קומות), each with its own steps and tasks; a floor opens when the one below it is finished. Building 5 is the first. A building brings its content, floor pages and strings; the map, floor tabs, pass quiz, writing form, "I finished" button and widgets come from the shared building template, which follows the author's spec "מפרט בניין הקומות, תבנית לבניין חדש". | `src/units/kit/building/`, `BuildingDef`, `useBuilding`, `src/units/building5/` |
+| **Building** | A unit whose levels are floors (קומות), each with its own steps and tasks; a floor opens when the one below it is finished. Buildings 4 and 5 so far. A building brings its content, floor pages and strings; the map, floor tabs, pass quiz, writing form, "I finished" button and widgets come from the shared building template, which follows the author's spec "מפרט בניין הקומות, תבנית לבניין חדש". | `src/units/kit/building/`, `BuildingDef`, `useBuilding`, `src/units/building5/` |
 | **Floor** | One level of a building: lesson, practice and a gate. Shown as "קומה N", not easy, medium or hard. | `levelName`, `FLOORS` |
 | **Gate** | The one task that finishes a floor and opens the next: a pass quiz (פיץ מעבר, 85 and up), the floor 2 "finished" button, or a full travel journal. | `FLOOR_GATES` |
 | **Pass quiz** | A floor's pass test (פיץ מעבר): ten questions on one page, a second try for a wrong answer, 10 points each. | `PassQuiz`, `pass1`, `pass3` |

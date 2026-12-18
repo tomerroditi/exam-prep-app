@@ -52,8 +52,8 @@ child.
 - A student sees a subject when at least one of its units is on for their class.
 - Unlock-all, the switch that opens every level, is per class and unit.
 - Units written so far: Hebrew nouns, Hebrew connectives (מילות קישור), persons, tenses and the
-  imperative (גופים, זמנים וציווי), referents (מאזכרים), and building 5 (בניין 5: מטיילים עם
-  יורם טהרלב). The last four were standalone pages by the same author. A port is a real unit: typed content kept verbatim, activities that save
+  imperative (גופים, זמנים וציווי), referents (מאזכרים), building 4 (בניין 4: היכרות עם יורם
+  טהרלב) and building 5 (בניין 5: מטיילים עם יורם טהרלב). The last five were standalone pages by the same author. A port is a real unit: typed content kept verbatim, activities that save
   attempts and tally topics, no third-party requests.
 - A unit may be a **building**: its levels are floors with names of their own ("קומה 2"), each
   floor has its own tasks, and one gate task per floor opens the next (a pass quiz at 85, a
@@ -66,6 +66,11 @@ child.
   and the timeline activity and sheet credited to Lior Shaham. Her lesson video waits until it is
   on YouTube (raw video files are not served). The printables and pictures ship with the unit's
   pages for now (`src/content/building5/media/`) and move to R2 once media is served from there.
+  Building 4 follows the same template (`src/units/kit/building/`): its referents game is the
+  referents unit, Lior Shaham's three printables (the "about me" card, the song's task cards, the
+  bird research sheets) ship with it and carry her credit, and its two lesson videos wait for
+  YouTube like building 5's. The author's optional photo of the story is left out: nothing on a
+  child's page takes pictures.
   Unlike her spec's "nothing is saved", the author chose to keep scores: each attempt saves its
   score for the teacher's progress page, while text a child types and group names stay unsaved.
 - A unit may have one level. It then has no level picker: its home shows how many of its

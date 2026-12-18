@@ -661,3 +661,10 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .b5 .b5-tl-item:disabled:not(.picked){opacity:.55}
 .b5 .b5-tl-badge{background:#3c3c6e;color:#fff;inline-size:32px;block-size:32px;border-radius:999px}
 .b5 .b5-q legend{float:inline-start;inline-size:100%;padding:0;margin-block-end:8px}.b5 .b5-q legend+*{clear:both}
+/* Buildings 4 and on: the author's example box, check marks and bird chips (as on her sites). */
+.b5 .b5-example{background:#fff;border:2px dashed rgba(60,60,110,.2);border-radius:12px;padding:10px 14px;margin-block-start:8px;line-height:2}
+.b5 .b5-ok{color:#2f9e5f;font-weight:700}
+.b5 .b5-no{color:#d94f4f;font-weight:700}
+.b5 .b5-starters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px;padding:0;list-style:none}
+.b5 .b5-starter{background:#fff0a0;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600}
+.b5 .b5-ws-row{margin-block-end:14px}
