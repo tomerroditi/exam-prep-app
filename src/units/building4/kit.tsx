@@ -4,13 +4,14 @@ import { CONTENT_DIR, CONTENT_LOCALE, PASS_LASHON, PASS_SHIR, STORY_FIELDS, UNIT
 import { c, cList } from "../../content/building4/strings";
 import FieldsForm from "../kit/building/FieldsForm";
 import PassQuiz from "../kit/building/PassQuiz";
+import { LyricsFold } from "../kit/building/widgets";
 import type { ActivityProps, UnitKit } from "../kit/types";
 import { SplitPossessive, TapReferents } from "./activities/Sheets";
 import { ACTIVITIES, type ActivityId } from "./config";
 import { RULES } from "./rules";
 
 const Pass1 = (props: ActivityProps) => <PassQuiz {...props} questions={PASS_LASHON} passKey="pass.pass1" failKey="pass.fail1" />;
-const Pass3 = (props: ActivityProps) => <PassQuiz {...props} questions={PASS_SHIR} passKey="pass.pass3" failKey="pass.fail3" withLyrics />;
+const Pass3 = (props: ActivityProps) => <PassQuiz {...props} questions={PASS_SHIR} passKey="pass.pass3" failKey="pass.fail3" fold={() => <LyricsFold />} />;
 const Story = (props: ActivityProps) => <FieldsForm {...props} fields={STORY_FIELDS} topic="story" />;
 
 // "floor2" is not played: it is the button at the end of floor 2 (pages/Floors.tsx).

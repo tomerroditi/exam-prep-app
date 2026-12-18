@@ -53,7 +53,8 @@ child.
 - Unlock-all, the switch that opens every level, is per class and unit.
 - Units written so far: Hebrew nouns, Hebrew connectives (מילות קישור), persons, tenses and the
   imperative (גופים, זמנים וציווי), referents (מאזכרים), building 4 (בניין 4: היכרות עם יורם
-  טהרלב) and building 5 (בניין 5: מטיילים עם יורם טהרלב). The last five were standalone pages by the same author. A port is a real unit: typed content kept verbatim, activities that save
+  טהרלב), building 5 (בניין 5: מטיילים עם יורם טהרלב) and the Hanukkah building (בניין חנוכה —
+  יחידת חגים). The last six were standalone pages by the same author. A port is a real unit: typed content kept verbatim, activities that save
   attempts and tally topics, no third-party requests.
 - A unit may be a **building**: its levels are floors with names of their own ("קומה 2"), each
   floor has its own tasks, and one gate task per floor opens the next (a pass quiz at 85, a
@@ -71,6 +72,10 @@ child.
   bird research sheets) ship with it and carry her credit, and its two lesson videos wait for
   YouTube like building 5's. The author's optional photo of the story is left out: nothing on a
   child's page takes pictures.
+  The Hanukkah building is on the same template. Its practice sits on the floor pages as on her
+  site (worksheets, multiple-choice questions on the four texts, a "pick two", order games), and
+  each check saves an attempt with its topics without leaving the page (`kit/building/Practice.tsx`).
+  Its texts (a comic with her four pictures, a notice, an article, a story) are all hers.
   Unlike her spec's "nothing is saved", the author chose to keep scores: each attempt saves its
   score for the teacher's progress page, while text a child types and group names stay unsaved.
 - A unit may have one level. It then has no level picker: its home shows how many of its

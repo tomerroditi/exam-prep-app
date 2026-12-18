@@ -1,10 +1,10 @@
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 import type { TopicTally } from "../../../data/types";
 import { usePlayFx } from "../../../rewards/PlayFx";
 import type { ActivityProps } from "../types";
 import { record } from "../util";
 import { useBuilding } from "./context";
-import { LyricsFold, Note } from "./widgets";
+import { Note } from "./widgets";
 
 /** A multiple-choice question of a pass quiz: `correct` is the index of the right option. */
 export interface PassQuestion {
@@ -24,9 +24,10 @@ const TRIES = 2;
  * A pass quiz (פיץ מעבר), as on the author's site: every question on one page, checked
  * together. A wrong answer may be changed once; after two wrong tries the right answer is shown.
  * Each right answer at the end is worth 10 points, and the building's pass mark (85 in the author's
- * buildings) opens the next floor.
+ * buildings) opens the next floor. `fold` (the song, the texts) is shown above the questions (`first`) and
+ * again after every third one, as on the author's site.
  */
-export default function PassQuiz({ questions, passKey, failKey, withLyrics, onFinish }: ActivityProps & { questions: PassQuestion[]; passKey: string; failKey: string; withLyrics?: boolean }) {
+export default function PassQuiz({ questions, passKey, failKey, fold, onFinish }: ActivityProps & { questions: PassQuestion[]; passKey: string; failKey: string; fold?: (first: boolean) => ReactNode }) {
   const { c, rules } = useBuilding().kit;
   const PASS = rules.pass;
   const cheer = usePlayFx();
@@ -61,7 +62,7 @@ export default function PassQuiz({ questions, passKey, failKey, withLyrics, onFi
   return (
     <div className="card b5-quiz">
       <p>{c("pass.intro")}</p>
-      {withLyrics && <LyricsFold />}
+      {fold?.(true)}
       {questions.map((q, i) => (
         <Fragment key={i}>
           <fieldset className="b5-q">
@@ -88,7 +89,7 @@ export default function PassQuiz({ questions, passKey, failKey, withLyrics, onFi
               </p>
             )}
           </fieldset>
-          {withLyrics && i % 3 === 2 && i < questions.length - 1 && <LyricsFold />}
+          {fold && i % 3 === 2 && i < questions.length - 1 && fold(false)}
         </Fragment>
       ))}
       {!allLocked ? (
