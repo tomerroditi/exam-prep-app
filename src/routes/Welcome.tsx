@@ -294,7 +294,7 @@ export default function Welcome() {
         {tab === "student" ? (
           <Mascot className="stack" mood="encouraging" size={88} say={t("mascot.welcome", { mascot: t("mascot.name") })} />
         ) : (
-          <AppLogo />
+          <AppLogo size={72} />
         )}
         <h1>{t("appName")}</h1>
         <p className="sub">{t(tab === "student" ? "welcome.tagline" : "welcome.teacherTagline")}</p>

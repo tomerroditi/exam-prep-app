@@ -339,7 +339,7 @@ textarea.text{min-block-size:120px;resize:vertical}
 .sidenav{position:sticky;inset-block-start:18px;max-block-size:calc(100vh - 36px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 4px 0 var(--shadow)}
 .brand{font-family:var(--font-head);font-size:18px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-block-size:44px;padding-inline:6px}
 .brand .authLogo{margin:0}
-.brand .authLogo svg{inline-size:60%;block-size:60%}
+.brand .authLogo svg{inline-size:86%;block-size:86%}
 .side-nav{display:flex;flex-direction:column;gap:2px;flex:1}
 .side-link{display:flex;align-items:center;gap:10px;min-block-size:44px;padding:6px 10px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:500}
 .side-link:hover{background:#fff4e0}
@@ -516,8 +516,8 @@ a.act{display:block;text-decoration:none;color:inherit}
 /* Sign-in page: the same Playground look as the rest of the app, kept roomy and quiet. */
 .welcome{max-width:440px;margin-inline:auto;padding-block-start:28px;text-align:center}
 .authHead{display:flex;flex-direction:column;align-items:center;gap:6px;margin-block-end:22px}
-.authLogo{display:grid;place-items:center;inline-size:56px;block-size:56px;margin-block-end:8px;border-radius:var(--radius-s);background:var(--primary);color:var(--on-primary);box-shadow:0 4px 0 var(--primary-strong)}
-.authLogo svg{inline-size:30px;block-size:30px}
+.authLogo{display:grid;place-items:center;inline-size:56px;block-size:56px;margin-block-end:8px;border-radius:var(--radius-s);background:var(--surface);box-shadow:0 4px 0 var(--line),0 6px 16px rgba(43,45,92,.08)}
+.authLogo svg{inline-size:86%;block-size:86%}
 .welcome h1{font-size:30px;color:var(--ink)}
 .welcome .sub{color:var(--muted);font-size:15px;margin:0}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;margin-block-end:16px;background:var(--surface);border-radius:var(--radius-s);box-shadow:0 4px 0 var(--shadow)}
@@ -555,7 +555,7 @@ body:has(.welcome,.legalPage) footer .link:hover{text-decoration:underline}
 .legalPage{max-width:680px;margin-inline:auto;padding-block-start:20px}
 .legalPage .brand{display:inline-flex;align-items:center;gap:10px;min-block-size:44px;margin-block-end:16px;color:var(--ink);font-family:var(--font-head);font-size:19px;text-decoration:none}
 .legalPage .brand .authLogo{margin:0}
-.legalPage .brand .authLogo svg{inline-size:60%;block-size:60%}
+.legalPage .brand .authLogo svg{inline-size:86%;block-size:86%}
 .legalPage .card{padding:32px 28px;font-size:16px;line-height:1.7}
 .legalPage h1{font-size:30px;color:var(--ink)}
 .legalPage .sub{margin-block:4px 20px;color:var(--muted);font-size:14px}
