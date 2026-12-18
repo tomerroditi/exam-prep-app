@@ -47,10 +47,10 @@ export function TapReferents({ onFinish }: ActivityProps) {
       <Html html={c("f1.aTask")} />
       <p className="sub">{c("tapr.intro")}</p>
       {rows.map((r, ri) => (
-        <div key={ri} className="b5-ws-row">
-          <p>
-            <b>{c("tapr.row", { n: ri + 1 })}</b>
-          </p>
+        <div key={ri} className={`b5-tap-row${checked ? (rowOk[ri] ? " is-ok" : " is-off") : ""}`} role="group" aria-label={c("tapr.row", { n: ri + 1 })}>
+          <span className="b5-qnum" aria-hidden="true">
+            {ri + 1}
+          </span>
           <div className="b5-words">
             {r.words.map((w, wi) => {
               const on = picked.has(key(ri, wi));
