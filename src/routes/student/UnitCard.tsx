@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMyProgress } from "../../app/session";
+import { levelLabel } from "../../app/labels";
 import { Content } from "../../components/ui";
 import type { Session } from "../../data";
 import { isUnlocked, passedCount } from "../../domain/progress";
@@ -25,7 +26,7 @@ export default function UnitCard({ session, unit, unlockAll }: { session: Sessio
       ? Array.from({ length: need }, (_, i) => ({ state: i < done ? "done" : i === done ? "here" : "open", label: "" }))
       : perLevel.map((n, level) => {
           const open = isUnlocked(progress, level, unit.rules, unlockAll);
-          return { state: n >= need ? "done" : level === current && open ? "here" : open ? "open" : "locked", label: t(`levels.${level}`) };
+          return { state: n >= need ? "done" : level === current && open ? "here" : open ? "open" : "locked", label: levelLabel(t, level, unit.levelName) };
         });
   return (
     <Link to={`/unit/${unit.id}`} className="act wide unit" style={{ ["--c" as string]: unit.color, ["--bg" as string]: unit.bg }}>

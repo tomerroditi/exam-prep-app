@@ -2,6 +2,11 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import he from "./locales/he/common.json";
 import en from "./locales/en/common.json";
+import building4He from "./content/building4/strings.he.json";
+import hanukkahHe from "./content/hanukkah/strings.he.json";
+import { HOLIDAY_RESOURCES } from "./content/holidays/strings";
+import tnufaHe from "./content/tnufa/strings.he.json";
+import building5He from "./content/building5/strings.he.json";
 import connectivesHe from "./content/connectives/strings.he.json";
 import nounsHe from "./content/nouns/strings.he.json";
 import personsHe from "./content/persons/strings.he.json";
@@ -32,7 +37,7 @@ function applyLocale(locale: string) {
 void i18n.use(initReactI18next).init({
   // `common` is UI chrome, translated per locale. The other namespaces are unit content: each
   // exists only in its content language and is read through c() in content/<unit>/strings.ts.
-  resources: { he: { common: he, nouns: nounsHe, connectives: connectivesHe, persons: personsHe, referents: referentsHe }, en: { common: en } },
+  resources: { he: { common: he, nouns: nounsHe, connectives: connectivesHe, persons: personsHe, referents: referentsHe, building4: building4He, building5: building5He, hanukkah: hanukkahHe, ...HOLIDAY_RESOURCES, tnufa: tnufaHe }, en: { common: en } },
   lng: initialLocale(),
   fallbackLng: "en",
   defaultNS: "common",

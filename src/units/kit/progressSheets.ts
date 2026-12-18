@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { levelLabel } from "../../app/labels";
 import type { Cell, Sheet } from "../../components/xlsx";
 import type { RosterEntry } from "../../data";
 import { averageBest, buildProgress, passedCount, starsFor, strongTopics, weakTopics } from "../../domain/progress";
@@ -13,8 +14,8 @@ import type { UnitKit } from "./types";
 export function progressSheets(kit: UnitKit, roster: RosterEntry[], unlockAll: boolean, t: TFunction, ui: { rtl: boolean; dateLocale: string }): Sheet[] {
   const { c, rules } = kit;
   const levels = Array.from({ length: rules.levelCount }, (_, i) => i);
-  const levelNames = levels.map((i) => t(`levels.${i}`, { lng: kit.locale }));
-  const uiLevel = (level: number) => t(`levels.${level}`);
+  const levelNames = levels.map((i) => levelLabel(t, i, kit.levelName, kit.locale));
+  const uiLevel = (level: number) => levelLabel(t, level, kit.levelName);
   const scored = kit.activities.filter((a) => rules.scoredIds.includes(a.id));
   const topicNames = (topics: string[]) => topics.map((topic) => c(`topics.${topic}`)).join(", ");
 

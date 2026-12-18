@@ -7,8 +7,8 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 
 | Term | Meaning | In code |
 | --- | --- | --- |
-| **Subject** | A school subject (Hebrew). Groups units; a student sees a subject when at least one of its units is on for their class. Its name is UI chrome. | `SubjectDef`, `SUBJECTS` |
-| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far, all grade 4 Hebrew: nouns, connectives, persons, tenses and the imperative, and referents. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
+| **Subject** | A school subject (Hebrew), or the learning buildings ("קומות"), which hold the buildings. Groups units; a student sees a subject when at least one of its units is on for their class. Its name is UI chrome. | `SubjectDef`, `SUBJECTS` |
+| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far, all grade 4 Hebrew: nouns, connectives, persons, tenses and the imperative, referents, building 4, building 5, the Hanukkah building and nineteen more holiday buildings. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
 | **Unit registry** | The catalogue of subjects and units. Lives in code, because a unit is code. | `src/units/registry.ts` |
 | **Class unit** | A unit switched on for a class by its teacher. A new class starts with every unit of its grade on. | `ClassUnit`, `useClassUnits` |
 | **Activity** | One playable task inside a unit: a quiz type or a game. | `ActivityDef`, `ACTIVITIES`, `KitActivity` |
@@ -103,6 +103,16 @@ A child is compared only with themself, and nothing is stored to reward them (`d
 | **One-level unit** | A unit without difficulty levels. Its home has no level picker, its album no level stickers, and it is finished when the activities its rules count are passed. | `levelCount: 1` |
 | **Memory game** | Turn two cards over and find the pairs; fewer tries, higher score. Two units share it. | `MemoryGame` |
 | **Referent** | A word that points back at something already said (מאזכר): a pronoun, a possessive ending, a demonstrative, a synonym, a number word. | `src/units/referents/` |
+| **Building** | A unit whose levels are floors (קומות), each with its own steps and tasks; a floor opens when the one below it is finished. Buildings 4, 5, Hanukkah and the other holiday units so far. A building brings its content, floor pages and strings; the map, floor tabs, pass quiz, writing form, "I finished" button and widgets come from the shared building template, which follows the author's spec "מפרט בניין הקומות, תבנית לבניין חדש". | `src/units/kit/building/`, `BuildingDef`, `useBuilding`, `src/units/building5/` |
+| **Floor** | One level of a building: lesson, practice and a gate. Shown as "קומה N", not easy, medium or hard. | `levelName`, `FLOORS` |
+| **Gate** | The one task that finishes a floor and opens the next: a pass quiz (פיץ מעבר, 85 and up), the floor 2 "finished" button, or a full travel journal. | `FLOOR_GATES` |
+| **Holiday unit** | A building for one holiday of the school year (חגים ומועדים, its own subject `holidays`), on the template the author used for all of them: four floors, the same gates, pages given as data (runs of her HTML between interactive blocks) and shown by one renderer. | `src/units/kit/holiday/`, `HolidayContent`, `Block`, `HOLIDAY_UNITS` |
+| **Exam bank** | The Tnufa exam bank (מאגר מבחני תנופה, its own subject `tnufa`): twelve practice exams in the shape of the national reading test, each of four texts and 22 questions worth 100 points, passed at 85. | `src/units/tnufa/`, `Exam`, `EXAMS`, `examId` |
+| **Language section** | The language questions (לשון) that go with one exam, by area (spelling, word structure, noun, verb, pronouns, vocabulary); saved as an attempt of their own, not counted for finishing the bank. | `lashonId`, `LashonItem`, `LASHON_AREAS` |
+| **Simulation** | The bank's timed full exam (מבחן סימולציה), 90 minutes, saved as an attempt that does not count for finishing. | `SimPage`, `SIM`, `SIM_ID` |
+| **Strategy** | A reading strategy the author tags each exam question with (מילות הוראה, גלוי וסמוי…); a question's answer is tallied under its strategy. | `STRATEGIES`, `StrategyBadge` |
+| **Page practice** | Practice on a building's floor page (a worksheet, a few multiple-choice questions, a "pick two", an order game): each check saves an attempt of its task, with its topics, without the play screen. | `ChoiceSheet`, `PracticeMC`, `MultiSelect`, `OrderGame` |
+| **Pass quiz** | A floor's pass test (פיץ מעבר): ten questions on one page, a second try for a wrong answer, 10 points each. | `PassQuiz`, `pass1`, `pass3` |
 | **Part** | One of the three sections of the referents worksheet (א׳, ב׳, ג׳). Passing all three finishes the unit. | `PARTS` |
 | **Passage round** | The reading activity two units share: choose the word for each slot of a passage, answer questions about it, check everything at once. | `PassageRound` |
 | **Person** | Who does the action (גוף): first (the speaker, מדבר), second (the one spoken to, נוכח), third (the one spoken about, נסתר), each singular or plural. | `Pronoun`, `PRON`, `GUF`, `GTERM` |

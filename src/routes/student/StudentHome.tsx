@@ -57,7 +57,7 @@ export default function StudentHome({ session }: { session: Session }) {
                   {subject.icon}
                 </span>
                 <h3>{t(`subjects.${subject.id}`)}</h3>
-                <p>{t("studentHome.unitCount", { count: units.length })}</p>
+                <p>{t(subject.countKey ?? "studentHome.unitCount", { count: units.length })}</p>
               </Link>
             ))}
           </div>

@@ -40,7 +40,10 @@
     "soundShortOff": "מושתק"
   },
   "subjects": {
-    "hebrew-language": "עברית"
+    "hebrew-language": "עברית",
+    "buildings": "קומות",
+    "holidays": "חגים ומועדים",
+    "tnufa": "מבחני תנופה"
   },
   "welcome": {
     "tagline": "משחקים, לומדים ועולים רמה!",
@@ -119,6 +122,9 @@
     "unitCount_one": "יחידת לימוד אחת",
     "unitCount_two": "{{count}} יחידות לימוד",
     "unitCount_other": "{{count}} יחידות לימוד",
+    "buildingCount_one": "בניין אחד",
+    "buildingCount_two": "{{count}} בניינים",
+    "buildingCount_other": "{{count}} בניינים",
     "finish": "סיום"
   },
   "mascot": {
@@ -158,7 +164,9 @@
     "continue": "ממשיכים! 🚀",
     "levelOpen": {
       "title": "רמה חדשה נפתחה!",
-      "body": "הרמה \"{{level}}\" מחכה לך"
+      "body": "הרמה \"{{level}}\" מחכה לך",
+      "titleOwn": "פתחת את: {{level}}!",
+      "bodyOwn": "{{level}} מחכה לך"
     },
     "unitDone": {
       "title": "סיימת את כל היחידה! 🏆",
@@ -199,7 +207,9 @@
     },
     "level": {
       "name": "רמה {{level}}",
-      "hint": "מסיימים את הרמה \"{{level}}\""
+      "hint": "מסיימים את הרמה \"{{level}}\"",
+      "nameOwn": "{{level}}",
+      "hintOwn": "מסיימים את {{level}}"
     },
     "allTasks": {
       "name": "כל המשימות",

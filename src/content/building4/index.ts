@@ -1,0 +1,103 @@
+// Typed access to building 4 (בניין למידה 4: היכרות עם יורם טהרלב), Hebrew, grade 4.
+// The raw files are a verbatim port; this file is the only place that knows their shapes.
+import type { Field } from "../../units/kit/building/FieldsForm";
+import type { PassQuestion } from "../../units/kit/building/PassQuiz";
+import type { RevealItem, Stanza } from "../../units/kit/building/types";
+import * as raw from "./data.raw";
+import * as lessons from "./lessons.raw";
+import buildingPicture from "./media/building.webp";
+import researchPdf from "./media/daf-heker.pdf";
+import songCardsPdf from "./media/kartisiyot-shir.pdf";
+import aboutMePicture from "./media/odotay.webp";
+
+export const UNIT_ID = "he-building4-grade4";
+/** Language the unit's teaching content is written in, independent of the UI locale. */
+export const CONTENT_LOCALE = "he";
+export const CONTENT_DIR = "rtl";
+
+/** What an answer practises: what is tallied and reported to the teacher. */
+export type Topic = "referent" | "possessive" | "demonstrative" | "synonym" | "number" | "agreement" | "detail" | "personification" | "story";
+
+// The topic of each pass-quiz question, in order. The questions themselves are the author's.
+const LASHON_TOPICS: Topic[] = ["referent", "referent", "possessive", "possessive", "demonstrative", "synonym", "number", "agreement", "referent", "referent"];
+const SHIR_TOPICS: Topic[] = ["detail", "detail", "detail", "personification", "personification", "referent", "referent", "detail", "synonym", "synonym"];
+const withTopics = (qs: { q: string; options: string[]; correct: number }[], topics: Topic[]): PassQuestion[] => qs.map((q, i) => ({ ...q, topic: topics[i] }));
+
+export const PASS_LASHON = withTopics(raw.TEST_LASHON, LASHON_TOPICS);
+export const PASS_SHIR = withTopics(raw.TEST_SHIR, SHIR_TOPICS);
+
+/** Floor 1, part A: mark the referents in each sentence. */
+export const WS_A = raw.WS_A as { sentence: string; targets: string[] }[];
+/** Floor 1, part B: write the bold word as two words. */
+export const WS_B = raw.WS_B as { word: string; hint: string; answer: string }[];
+/** Floor 1, part C: the Palmach passage and what each word refers to. */
+export const WS_C_PASSAGE = raw.WS_C_PASSAGE;
+export const WS_C: RevealItem[] = raw.WS_C;
+export const EXTEND_A: RevealItem = lessons.EXTEND_A;
+export const EXTEND_C: RevealItem = lessons.EXTEND_C;
+
+/** Same answer, ignoring extra spaces and Hebrew vowel marks, as on the author's worksheet. */
+export const sameAnswer = (typed: string, answer: string) => {
+  const norm = (s: string) => s.trim().replace(/\s+/g, " ").replace(/[\u0591-\u05C7]/g, "");
+  return norm(typed) === norm(answer);
+};
+
+/** The words of a sentence, each with its punctuation-free form for checking. */
+export const words = (sentence: string) => sentence.split(/\s+/).map((w) => ({ w, clean: w.replace(/[,.!?:;״"]/g, "") }));
+/**
+ * The word is one of the sentence's referents. A referent may carry a one-letter prefix in the
+ * sentence: the author lists "חדרו" for "בכניסה לחדרו".
+ */
+export const isTarget = (clean: string, targets: string[]) => targets.some((t) => clean === t || (clean.length === t.length + 1 && clean.endsWith(t) && "ובכלמשה".includes(clean[0])));
+
+export const LYRICS = raw.LYRICS as Stanza[];
+export const STANZA_EXPLAINER = raw.STANZA_EXPLAINER;
+
+/**
+ * Puts each part of a lesson that starts with `tag` in a pastel card of its own, as the author's
+ * design asks ("every concept in its own pastel card"). The words are untouched.
+ */
+function asCards(html: string, tag: "h3" | "h4", tints: string[]): string {
+  let n = 0;
+  return html
+    .split(new RegExp(`(?=<${tag}>)`))
+    .map((part) => (part.trimStart().startsWith(`<${tag}>`) ? `<section class="b5-ecard ${tints[n++ % tints.length]}">${part}</section>` : part))
+    .join("");
+}
+/** Lesson parts as HTML (trusted unit content). */
+export const FLOOR1_LESSON_HTML = asCards(lessons.FLOOR1_LESSON, "h3", ["blue", "yellow", "purple", "peach", "green", "pink"]);
+export const MARKERS_HTML = asCards(lessons.MARKERS, "h4", ["peach", "green"]);
+export const STRATEGY_HTML = asCards(lessons.STRATEGY, "h4", ["yellow", "blue"]);
+export const Q1_PARTS_HTML = lessons.Q1_PARTS;
+export const Q2_PARTS_HTML = lessons.Q2_PARTS;
+export const KETA_TAHARLEV = raw.KETA_TAHARLEV;
+export const PERSONIFICATION_REVEAL: RevealItem = lessons.PERSONIFICATION_REVEAL;
+export const Q1_REVEALS: RevealItem[] = lessons.Q1_REVEALS;
+export const Q2_REVEALS: RevealItem[] = lessons.Q2_REVEALS;
+
+/** Floor 3: questions on the song, and the simpler version (ש׳) the teacher may send a child to. */
+export const SONG_REVEALS: RevealItem[] = raw.SHIR_QUESTIONS;
+export const SONG_REVEALS_EASY: RevealItem[] = raw.SHIR_QUESTIONS_EASY;
+
+/** Floor 4. */
+export const BIRDS = raw.BIRDS as string[];
+export const RESEARCH_ROLES = raw.RESEARCH_ROLES as { emoji: string; name: string; desc: string }[];
+export const STORY_STRUCTURE = raw.STORY_STRUCTURE as { title: string; body: string }[];
+export const PEER_RUBRIC = raw.PEER_RUBRIC as string[];
+export const PEER_FEEDBACK = raw.PEER_FEEDBACK as string[];
+export const STORY_FIELDS = raw.YOMAN_FIELDS as Field[];
+
+/**
+ * The building's printables and pictures, served with the unit's pages (downloaded only when
+ * shown or opened). They move to R2 once media is served from there (docs/overview.md).
+ */
+export const MEDIA = {
+  /** The building illustration on the map. © Almog Ezra. */
+  building: buildingPicture,
+  /** Floor 3, step 0: the "about me" card on Yoram Taharlev, to cut and paste. © Lior Shaham. */
+  aboutMe: aboutMePicture,
+  /** Floor 3: the task cards on the song, in two levels. © Lior Shaham. */
+  songCards: songCardsPdf,
+  /** Floor 4: the research sheets, one per migrating bird. © Lior Shaham. */
+  research: researchPdf,
+};

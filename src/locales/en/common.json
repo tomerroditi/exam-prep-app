@@ -40,7 +40,10 @@
     "soundShortOff": "Muted"
   },
   "subjects": {
-    "hebrew-language": "Hebrew"
+    "hebrew-language": "Hebrew",
+    "buildings": "Floors",
+    "holidays": "Holidays",
+    "tnufa": "Tnufa tests"
   },
   "welcome": {
     "tagline": "Play, learn and level up!",
@@ -118,6 +121,8 @@
     "unitDone": "🏆 You finished this unit! Keep playing to improve",
     "unitCount_one": "{{count}} unit",
     "unitCount_other": "{{count}} units",
+    "buildingCount_one": "{{count}} building",
+    "buildingCount_other": "{{count}} buildings",
     "finish": "Finish"
   },
   "mascot": {
@@ -156,7 +161,9 @@
     "continue": "Let's go! 🚀",
     "levelOpen": {
       "title": "A new level is open!",
-      "body": "The \"{{level}}\" level is waiting for you"
+      "body": "The \"{{level}}\" level is waiting for you",
+      "titleOwn": "Open now: {{level}}!",
+      "bodyOwn": "{{level}} is waiting for you"
     },
     "unitDone": {
       "title": "You finished the whole unit! 🏆",
@@ -196,7 +203,9 @@
     },
     "level": {
       "name": "Level: {{level}}",
-      "hint": "Finish the \"{{level}}\" level"
+      "hint": "Finish the \"{{level}}\" level",
+      "nameOwn": "{{level}}",
+      "hintOwn": "Finish {{level}}"
     },
     "allTasks": {
       "name": "Every task",
