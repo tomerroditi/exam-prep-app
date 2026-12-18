@@ -8,15 +8,21 @@ import type { Ad, ComicPanel, Paragraphs } from "../types";
 
 const COLORS = ["orange", "green", "yellow"] as const;
 
-/** The markers: a toggle, the colours and the eraser. `sticky` keeps it at the top of the screen. */
+/** The markers: a toggle, the colours and the eraser. `sticky` keeps it open, at the top of the screen. */
 export function MarkerBar({ sticky = false }: { sticky?: boolean }) {
   const { tool, setTool } = useBank();
-  const [open, setOpen] = useState(false);
+  // The page's bar is always open, so a child sees at once that the words can be marked.
+  const [shown, setOpen] = useState(false);
+  const open = sticky || shown;
   return (
     <div className={`b5-marker-bar${sticky ? " is-sticky" : ""}`}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {c("marker.toggle")} {open ? "▲" : "▼"}
-      </button>
+      {sticky ? (
+        <span className="tn-marker-label">{c("marker.toggle")}</span>
+      ) : (
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {c("marker.toggle")} {open ? "▲" : "▼"}
+        </button>
+      )}
       {open && (
         <>
           {COLORS.map((key) => (
