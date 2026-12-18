@@ -85,6 +85,15 @@ child.
   renderer (`src/units/kit/holiday/`), with one page module each so a child downloads only the
   holiday they open. Her family-day story order game showed only half of its six steps on her
   site (`(i*2+1)%n` repeats when n is even); it uses the seeded mix of her later holiday pages.
+  The Tnufa exam bank (מאגר מבחני תנופה) is a subject of its own: one unit with her twelve
+  practice exams for the national Tnufa reading test, a 90-minute simulation, a language section
+  per exam, a text booklet per exam and a four-week plan, all hers (`src/content/tnufa/`, generated
+  from her site's source). One renderer (`src/units/tnufa/`) shows every exam. Each exam, language
+  section and the simulation saves an attempt; the bank is finished when all twelve exams pass at
+  85. Open answers are checked in the browser for her key points and never saved. Her answer keys
+  and answer sheets show only in the teacher's preview. On her site the right option was almost
+  always the first, so options show in a fixed mixed order; markers in the texts are not kept
+  after leaving the page. One fix to her data, documented in `src/content/tnufa/index.ts`.
 - A unit may have one level. It then has no level picker: its home shows how many of its
   activities are passed, and finishing it means passing the activities its rules count. Scored
   activities the rules do not count are extra games: saved and shown to the teacher, under

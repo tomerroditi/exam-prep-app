@@ -690,3 +690,68 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .b5 .b5-qtable-blank{color:#9aa5bd}
 .b5 .b5-ms-row{display:flex;flex-wrap:wrap;gap:8px;margin-block-end:10px}
 .b5 .b5-order .b5-tl-item{justify-content:center;text-align:center}
+/* The Tnufa exam bank (מאגר מבחני תנופה), from the author's site. */
+.b5 .tn-hero{background:linear-gradient(135deg,#4b3a80 0%,#2e2e52 52%,#2c5f8a 100%);border-radius:22px;padding:40px 22px 30px;text-align:center;color:#fff;box-shadow:0 16px 38px rgba(46,46,82,.3);margin-block-end:20px}
+.b5 .tn-hero .tn-kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:3px;color:rgba(255,255,255,.7)}
+.b5 .tn-hero h1{margin:14px 0 0;font-size:clamp(30px,5.4vw,52px);font-weight:900;line-height:1.1;color:#fff}
+.b5 .tn-hero .tn-rule{inline-size:96px;block-size:5px;border-radius:3px;background:linear-gradient(90deg,#7fc4e8,#b39ddb);margin:20px auto 0}
+.b5 .tn-hero p{margin:18px auto 0;max-inline-size:720px;font-size:clamp(15px,1.7vw,19px);line-height:1.55;color:rgba(255,255,255,.94)}
+.b5 .tn-hero .tn-credit{font-size:14px;font-weight:700;color:rgba(255,255,255,.86)}
+.b5 .b5-card{border-radius:16px;padding:12px 16px;margin:10px 0;color:#2e2e5c}
+.b5 .b5-mini-teal{background:#dff0f2;border-inline-start:6px solid #5fb3bf}.b5 .b5-mini-pink{background:#fce7f0;border-inline-start:6px solid #ec9bb8}
+.b5 .b5-mini-orange{background:#fdebdd;border-inline-start:6px solid #e8925c}.b5 .b5-mini-yellow{background:#fff6d9;border-inline-start:6px solid #efc94c}
+.b5 .b5-cardtitle{font-weight:700;font-size:19px;color:#2e2e5c;margin:0 0 6px}
+.b5 .b5-project-links{display:flex;flex-wrap:wrap;gap:10px;margin-block:8px}
+.b5 .tn-section-label{margin:0;font-size:13px;font-weight:700;letter-spacing:1px;color:#6b6b8a}
+.b5 .b5-textband{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;color:#fff;margin:2px 0 12px}
+.b5 .b5-textband-n{display:inline-flex;align-items:center;justify-content:center;inline-size:38px;block-size:38px;border-radius:999px;background:rgba(255,255,255,.22);font-weight:700;font-size:18px;flex:0 0 auto}
+.b5 .b5-textband-kind{display:block;font-size:12.5px;letter-spacing:.4px;opacity:.85}
+.b5 .b5-textband-title{margin:2px 0 0;font-size:19px;font-weight:700;line-height:1.2}
+.b5 .b5-quiz-q{background:#eaf3fb;border-radius:16px;padding:14px 16px;border-inline-start:6px solid #b39ddb;margin-block-end:14px}
+.b5 .b5-qnum{display:inline-flex;align-items:center;justify-content:center;inline-size:34px;block-size:34px;border-radius:999px;background:#2e2e52;color:#fff;font-weight:700;font-size:16px;margin-block-end:6px}
+.b5 .tn-points{opacity:.7}
+.b5 .tn-badge{margin:2px 0 6px;font-size:13.5px;background:var(--soft);border-inline-start:4px solid var(--strong);border-radius:8px;padding:5px 10px;display:inline-block}
+.b5 .tn-badge strong{color:var(--strong)}
+.b5 .tn-strategy{margin:0 0 14px;padding:8px 12px;background:var(--soft);border-inline-start:5px solid var(--strong);border-radius:10px}
+.b5 .tn-strategy b{display:block;margin:0 0 3px;font-size:16.5px;color:var(--strong)}
+.b5 .tn-check{display:flex;align-items:center;gap:10px;min-block-size:44px;margin:2px 0;cursor:pointer}
+.b5 .tn-check input{inline-size:22px;block-size:22px}
+.b5 .tn-fill{line-height:2.4}
+.b5 .tn-fill input{inline-size:150px;max-inline-size:60vw;padding:4px 6px;border:0;border-block-end:2px solid #5b4a86;background:transparent;font:inherit;min-block-size:40px}
+.b5 select.tn-select{font-size:15px;padding:6px;min-block-size:44px}
+.b5 .tn-order-row{display:flex;align-items:center;gap:10px;margin-block:6px}.b5 .tn-order-row select{inline-size:auto;flex:0 0 auto}
+.b5 .b5-marker-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
+.b5 .b5-marker-bar button{cursor:pointer;border:2px solid #d8d3ea;background:#fff;border-radius:10px;padding:4px 12px;font:inherit;font-size:14px;font-weight:700;min-block-size:44px}
+.b5 .b5-marker-bar button[aria-pressed=true]{border:3px solid #2e2e52}
+.b5 .b5-mark{cursor:pointer;border-radius:4px;padding:0 1px;-webkit-tap-highlight-color:transparent}
+.b5 .b5-mark.orange{background:#ffd9b3}.b5 .b5-mark.green{background:#c8efd4}.b5 .b5-mark.yellow{background:#fff3a8}
+.b5 .b5-poster{border:3px solid #2e2e52;border-radius:16px;overflow:hidden;background:#fff;max-inline-size:640px}
+.b5 .b5-poster-band{background:#2e2e52;color:#fff;padding:14px 16px 16px}
+.b5 .b5-poster-org{font-size:12.5px;letter-spacing:.4px;opacity:.85;display:block;margin-block-end:6px}
+.b5 .b5-poster-title{margin:0 0 8px;font-size:26px;line-height:1.15;font-weight:700}
+.b5 .b5-poster-sub{margin:0;font-size:15px;line-height:1.5;opacity:.95}
+.b5 .b5-poster-when{display:flex;gap:10px;flex-wrap:wrap;padding:12px 16px;background:#fff3d6;border-block:2px solid #f0dca8}
+.b5 .b5-poster-when>div{flex:1 1 180px}
+.b5 .b5-poster-when b{display:block;font-size:12.5px;color:#8a6d00;margin-block-end:2px}
+.b5 .b5-poster-when span{font-size:15.5px;font-weight:700;color:#2e2e52}
+.b5 .b5-poster-list{margin:12px 0 0;padding-inline:34px 16px;list-style:disc}
+.b5 .b5-poster-list li{margin:4px 0;font-size:15.5px}
+.b5 .b5-poster-box{margin:12px 16px;padding:12px 14px;border:2px dashed #b9a7e0;border-radius:12px;background:#f7f4ff}
+.b5 .b5-poster-box-title{margin:0 0 8px;font-weight:700;font-size:15px;color:#4b3b7a}
+.b5 .b5-poster-row{margin:4px 0;font-size:15px}
+.b5 .b5-poster-foot{margin:0;padding:10px 16px 14px;font-size:13px;color:#5a5a7a;border-block-start:1px solid #e6e2f2}
+.b5 .tn-guf{inline-size:100%;border-collapse:separate;border-spacing:6px;margin:10px 0;text-align:center}
+.b5 .tn-guf th,.b5 .tn-guf td{border-radius:10px;padding:8px 6px;font-size:14px;color:var(--strong);background:var(--soft)}
+.b5 .tn-guf td{font-weight:700;font-size:15px}
+.b5 .tn-timer{font-size:20px;font-weight:700}
+.b5 .key-title{font-size:26px;line-height:1.2;margin:4px 0 2px;color:#2e2e5c}
+.b5 .key-sub{margin:0 0 14px;font-size:15px;color:#5a5a7a}
+.b5 .key-sec{margin:0 0 16px}.b5 .key-sec-title{font-size:19px;margin:0 0 6px;color:#2e2e5c;break-after:avoid}
+.b5 .key-table{inline-size:100%;border-collapse:collapse;font-size:14px;background:#fff}
+.b5 .key-table th,.b5 .key-table td{border:1px solid #d6d6e4;padding:5px 8px;text-align:start;vertical-align:top}
+.b5 .key-table th{background:#eef2fa;font-weight:700}
+.b5 .key-table tr{break-inside:avoid}
+.b5 .key-n{inline-size:46px;text-align:center;white-space:nowrap}.b5 .key-kind{inline-size:96px}
+.b5 .key-extra{color:#4a4a6a;font-size:13px}
+.b5 .key-foot{margin-block-start:10px;font-size:13px;color:#5a5a7a}
+@media print{.b5 .b5-marker-bar,.b5 .no-print{display:none}}

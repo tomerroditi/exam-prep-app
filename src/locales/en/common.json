@@ -42,7 +42,8 @@
   "subjects": {
     "hebrew-language": "Hebrew",
     "buildings": "Floors",
-    "holidays": "Holidays"
+    "holidays": "Holidays",
+    "tnufa": "Tnufa tests"
   },
   "welcome": {
     "tagline": "Play, learn and level up!",

@@ -10,12 +10,15 @@ import { HOLIDAY_UNITS } from "./holidays/catalogue";
 import { nounsUnit } from "./nouns/unit";
 import { personsUnit } from "./persons/unit";
 import { referentsUnit } from "./referents/unit";
+import { tnufaUnit } from "./tnufa/unit";
 import type { SubjectDef, UnitDef } from "./types";
 
 export type { SubjectDef, UnitDef } from "./types";
 
 export const SUBJECTS: SubjectDef[] = [
   { id: "hebrew-language", icon: "📚", bg: "#eadfff", color: "#a78bfa" },
+  // Practice for the national Tnufa reading test (מבחני תנופה): the author's exam bank.
+  { id: "tnufa", icon: "📝", bg: "#e5dcf8", color: "#baa7e9" },
   // The learning buildings (בנייני למידה): units whose levels are floors.
   { id: "buildings", icon: "🏢", bg: "#fce2cf", color: "#f0bc8f", countKey: "studentHome.buildingCount" },
   // The holidays of the school year (חגים ומועדים): buildings on one template, one per holiday.
@@ -23,7 +26,7 @@ export const SUBJECTS: SubjectDef[] = [
 ];
 
 /** Every unit that can be played. A unit also needs its `units` row in a migration. */
-export const UNITS: UnitDef[] = [nounsUnit, connectivesUnit, personsUnit, referentsUnit, building4Unit, building5Unit, hanukkahUnit, ...HOLIDAY_UNITS];
+export const UNITS: UnitDef[] = [nounsUnit, connectivesUnit, personsUnit, referentsUnit, building4Unit, building5Unit, hanukkahUnit, ...HOLIDAY_UNITS, tnufaUnit];
 
 export const unitById = (id: string): UnitDef | undefined => UNITS.find((u) => u.id === id);
 export const subjectById = (id: string): SubjectDef | undefined => SUBJECTS.find((s) => s.id === id);
