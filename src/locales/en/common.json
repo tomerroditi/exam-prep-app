@@ -41,7 +41,8 @@
   },
   "subjects": {
     "hebrew-language": "Hebrew",
-    "buildings": "Floors"
+    "buildings": "Floors",
+    "holidays": "Holidays"
   },
   "welcome": {
     "tagline": "Play, learn and level up!",

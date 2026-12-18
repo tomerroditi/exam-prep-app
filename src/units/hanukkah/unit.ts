@@ -7,7 +7,7 @@ import { RULES } from "./rules";
 /** The Hanukkah building (בניין חנוכה — יחידת חגים), grade 4: four floors, each opened by the one below. Its screens load on demand. */
 export const hanukkahUnit: UnitDef = {
   id: UNIT_ID,
-  subjectId: "buildings",
+  subjectId: "holidays",
   grade: 4,
   icon: "🕎",
   bg: "#fde2ec",

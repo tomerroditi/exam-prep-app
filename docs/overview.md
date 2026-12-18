@@ -53,8 +53,8 @@ child.
 - Unlock-all, the switch that opens every level, is per class and unit.
 - Units written so far: Hebrew nouns, Hebrew connectives (מילות קישור), persons, tenses and the
   imperative (גופים, זמנים וציווי), referents (מאזכרים), building 4 (בניין 4: היכרות עם יורם
-  טהרלב), building 5 (בניין 5: מטיילים עם יורם טהרלב) and the Hanukkah building (בניין חנוכה —
-  יחידת חגים). The last six were standalone pages by the same author. A port is a real unit: typed content kept verbatim, activities that save
+  טהרלב), building 5 (בניין 5: מטיילים עם יורם טהרלב), the Hanukkah building (בניין חנוכה —
+  יחידת חגים) and nineteen more holiday buildings. The last six were standalone pages by the same author. A port is a real unit: typed content kept verbatim, activities that save
   attempts and tally topics, no third-party requests.
 - A unit may be a **building**: its levels are floors with names of their own ("קומה 2"), each
   floor has its own tasks, and one gate task per floor opens the next (a pass quiz at 85, a
@@ -78,6 +78,13 @@ child.
   Its texts (a comic with her four pictures, a notice, an article, a story) are all hers.
   Unlike her spec's "nothing is saved", the author chose to keep scores: each attempt saves its
   score for the teacher's progress page, while text a child types and group names stay unsaved.
+  The holidays of the school year (חגים ומועדים) are a subject of their own, next to "קומות":
+  the Hanukkah building and nineteen more, one per holiday, in the order of her site (Hebrew
+  language day through Ben-Gurion day). She wrote the nineteen on one template, so they are data
+  (`src/content/holidays/<holiday>/`, generated verbatim from her site's source) shown by one
+  renderer (`src/units/kit/holiday/`), with one page module each so a child downloads only the
+  holiday they open. Her family-day story order game showed only half of its six steps on her
+  site (`(i*2+1)%n` repeats when n is even); it uses the seeded mix of her later holiday pages.
 - A unit may have one level. It then has no level picker: its home shows how many of its
   activities are passed, and finishing it means passing the activities its rules count. Scored
   activities the rules do not count are extra games: saved and shown to the teacher, under

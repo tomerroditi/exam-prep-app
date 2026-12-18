@@ -261,15 +261,15 @@ export function MultiSelect({ item, topic, ...props }: PracticeProps & { item: M
 
 /**
  * An order game: the child taps the steps from first to last, then checks. `items` are in the right
- * order; they are shown mixed the way the author's site mixes them. The score is how many steps
- * were in their place.
+ * order; they are shown mixed the way the author's site mixes them (`shown`, or her first
+ * buildings' stride). The score is how many steps were in their place.
  */
-export function OrderGame({ items, success, fail, topic, ...props }: PracticeProps & { items: string[]; success: string; fail: string; topic: string }) {
+export function OrderGame({ items, success, fail, topic, shown: mixed, ...props }: PracticeProps & { items: string[]; success: string; fail: string; topic: string; shown?: number[] }) {
   const { c } = useBuilding().kit;
   const cheer = usePlayFx();
   const check = useSaveCheck(props);
   const n = items.length;
-  const shown = useRef(items.map((_, i) => (i * 2 + 1) % n)).current;
+  const shown = useRef(mixed ?? items.map((_, i) => (i * 2 + 1) % n)).current;
   const [picked, setPicked] = useState<number[]>([]);
   const [checked, setChecked] = useState(false);
   const inPlace = picked.filter((idx, pos) => idx === pos).length;
