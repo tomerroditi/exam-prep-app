@@ -1,12 +1,19 @@
 import { Fragment, useRef, useState } from "react";
-import type { PassQuestion, Topic } from "../../../content/building5";
-import { c } from "../../../content/building5/strings";
 import type { TopicTally } from "../../../data/types";
 import { usePlayFx } from "../../../rewards/PlayFx";
-import type { ActivityProps } from "../../kit/types";
-import { record } from "../../kit/util";
-import { PASS } from "../config";
-import { LyricsFold, Note } from "../pages/widgets";
+import type { ActivityProps } from "../types";
+import { record } from "../util";
+import { useBuilding } from "./context";
+import { LyricsFold, Note } from "./widgets";
+
+/** A multiple-choice question of a pass quiz: `correct` is the index of the right option. */
+export interface PassQuestion {
+  q: string;
+  options: string[];
+  correct: number;
+  /** What the question practises: tallied for the teacher. */
+  topic: string;
+}
 
 /** Points per right answer: ten questions make 100. */
 const POINTS = 10;
@@ -16,14 +23,17 @@ const TRIES = 2;
 /**
  * A pass quiz (פיץ מעבר), as on the author's site: every question on one page, checked
  * together. A wrong answer may be changed once; after two wrong tries the right answer is shown.
- * Each right answer at the end is worth 10 points, and 85 opens the next floor.
+ * Each right answer at the end is worth 10 points, and the building's pass mark (85 in the author's
+ * buildings) opens the next floor.
  */
 export default function PassQuiz({ questions, passKey, failKey, withLyrics, onFinish }: ActivityProps & { questions: PassQuestion[]; passKey: string; failKey: string; withLyrics?: boolean }) {
+  const { c, rules } = useBuilding().kit;
+  const PASS = rules.pass;
   const cheer = usePlayFx();
   const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null));
   const [tries, setTries] = useState<number[]>(() => questions.map(() => 0));
   const [locked, setLocked] = useState<boolean[]>(() => questions.map(() => false));
-  const tally = useRef<Partial<Record<Topic, TopicTally>>>({});
+  const tally = useRef<Record<string, TopicTally>>({});
 
   const answered = answers.filter((a) => a !== null).length;
   const right = questions.filter((q, i) => answers[i] === q.correct).length;

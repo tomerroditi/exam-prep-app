@@ -21,7 +21,7 @@ import type { TopicTally } from "../../../data/types";
 import { usePlayFx } from "../../../rewards/PlayFx";
 import type { ActivityProps } from "../../kit/types";
 import { record } from "../../kit/util";
-import { HintReveal, Note } from "../pages/widgets";
+import { HintReveal, Note } from "../../kit/building/widgets";
 
 // Floor 1's practice, as on the author's worksheet: the child answers every row, presses
 // "check", sees what was right, then goes on to the summary, where the score is saved.

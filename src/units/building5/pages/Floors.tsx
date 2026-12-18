@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { useRecordAttempt } from "../../../app/session";
 import { Html } from "../../../components/ui";
-import type { Session } from "../../../data";
 import {
   FLOOR1_LESSON_HTML,
   FLOOR3_LESSON_HTML,
@@ -21,18 +19,12 @@ import {
   SONG_REVEALS,
   SONG_VIDEO,
   STRATEGIES,
-  UNIT_ID,
 } from "../../../content/building5";
 import { c } from "../../../content/building5/strings";
 import { NOUNS_GAME_PATH, WORKSHEET } from "../config";
-import { Lyrics, Note, Panel, PrintLink, Reveal, Slideshow, Tabs, TaskCard, VideoButton, stepLabel } from "./widgets";
-
-export interface FloorProps {
-  session: Session;
-  base: string;
-  /** The child has finished this floor already. */
-  done: boolean;
-}
+import { FinishFloor } from "../../kit/building/FinishFloor";
+import type { FloorProps } from "../../kit/building/types";
+import { Checklist, Lyrics, Note, Panel, PrintLink, Reveal, Slideshow, StepLabel, Tabs, TaskCard, VideoButton } from "../../kit/building/widgets";
 
 const head = (n: number, name: string) => c("steps.head", { n, name: c(`steps.${name}`) });
 
@@ -43,7 +35,7 @@ export function Floor1({ session, base }: FloorProps) {
       steps
       tabs={[
         {
-          label: stepLabel(1, c("steps.learn")),
+          label: <StepLabel n={1} name={c("steps.learn")} />,
           content: (
             <Panel title={head(1, "learn")}>
               <Tabs
@@ -82,7 +74,7 @@ export function Floor1({ session, base }: FloorProps) {
           ),
         },
         {
-          label: stepLabel(2, c("steps.practice")),
+          label: <StepLabel n={2} name={c("steps.practice")} />,
           content: (
             <Panel title={head(2, "practice")}>
               <Tabs
@@ -135,7 +127,7 @@ export function Floor1({ session, base }: FloorProps) {
           ),
         },
         {
-          label: stepLabel(3, c("steps.pass")),
+          label: <StepLabel n={3} name={c("steps.pass")} />,
           content: (
             <Panel title={c("f1.passTitle")}>
               <p>{c("f1.passIntro")}</p>
@@ -152,17 +144,13 @@ export function Floor1({ session, base }: FloorProps) {
 
 /** Floor 2, strategies: the six reading markers, practice on referents, and "I finished". */
 export function Floor2({ session, base, done }: FloorProps) {
-  const save = useRecordAttempt(session);
-  // The button is the gate to floor 3: pressing it saves a passed attempt and nothing else.
-  const finish = () => save.mutate({ unitId: UNIT_ID, activityId: "floor2", level: 1, score: 100, correct: 1, total: 1, topics: {} });
-  const finished = done || save.isSuccess;
   return (
     <>
       <Tabs
         steps
         tabs={[
           {
-            label: stepLabel(1, c("steps.learn")),
+            label: <StepLabel n={1} name={c("steps.learn")} />,
             content: (
               <Panel title={c("f2.learnTitle")}>
                 <p>{c("f2.learnIntro")}</p>
@@ -177,7 +165,7 @@ export function Floor2({ session, base, done }: FloorProps) {
             ),
           },
           {
-            label: stepLabel(2, c("steps.practice")),
+            label: <StepLabel n={2} name={c("steps.practice")} />,
             content: (
               <Tabs
                 tabs={[
@@ -226,26 +214,7 @@ export function Floor2({ session, base, done }: FloorProps) {
           },
         ]}
       />
-      <Panel title={c("f2.finishTitle")}>
-        {finished ? (
-          <>
-            <Note title={c("f2.finishedTitle")}>{c("f2.finished")}</Note>
-            <div className="footer">
-              <Link className="btn primary" to={`${base}?level=2`}>
-                {c("f2.toFloor3")}
-              </Link>
-            </div>
-          </>
-        ) : (
-          <>
-            <p>{c("f2.finishIntro")}</p>
-            <button type="button" className="btn primary" disabled={save.isPending} onClick={finish}>
-              {c("f2.finishButton")}
-            </button>
-            {save.isError && <p className="sub">{c("finish.saveFailed")}</p>}
-          </>
-        )}
-      </Panel>
+      <FinishFloor id="floor2" strings="f2" session={session} base={base} done={done} />
     </>
   );
 }
@@ -257,7 +226,7 @@ export function Floor3({ session, base }: FloorProps) {
       steps
       tabs={[
         {
-          label: stepLabel(1, c("steps.learn")),
+          label: <StepLabel n={1} name={c("steps.learn")} />,
           content: (
             <Panel title={head(1, "learn")}>
               <Tabs
@@ -301,7 +270,7 @@ export function Floor3({ session, base }: FloorProps) {
           ),
         },
         {
-          label: stepLabel(2, c("steps.practice")),
+          label: <StepLabel n={2} name={c("steps.practice")} />,
           content: (
             <Panel title={c("f3.practiceTitle")}>
               {SONG_REVEALS.map((r) => (
@@ -311,7 +280,7 @@ export function Floor3({ session, base }: FloorProps) {
           ),
         },
         {
-          label: stepLabel(3, c("steps.pass")),
+          label: <StepLabel n={3} name={c("steps.pass")} />,
           content: (
             <Panel title={c("f3.passTitle")}>
               <p>{c("f3.passIntro")}</p>
@@ -323,33 +292,6 @@ export function Floor3({ session, base }: FloorProps) {
         },
       ]}
     />
-  );
-}
-
-/** A list of things to tick off. The ticks stay on this screen only. */
-function Checklist({ items }: { items: string[] }) {
-  const [ticked, setTicked] = useState<Set<number>>(new Set());
-  return (
-    <ul className="b5-checklist">
-      {items.map((item, i) => (
-        <li key={i}>
-          <label>
-            <input
-              type="checkbox"
-              checked={ticked.has(i)}
-              onChange={() =>
-                setTicked((old) => {
-                  const next = new Set(old);
-                  if (!next.delete(i)) next.add(i);
-                  return next;
-                })
-              }
-            />{" "}
-            {item}
-          </label>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -376,7 +318,7 @@ export function Floor4({ session, base }: FloorProps) {
         steps
         tabs={[
           {
-            label: stepLabel(1, c("steps.learn")),
+            label: <StepLabel n={1} name={c("steps.learn")} />,
             content: (
               <Panel title={c("f4.learnTitle")}>
                 <p>{c("f4.learnBody")}</p>
@@ -384,7 +326,7 @@ export function Floor4({ session, base }: FloorProps) {
             ),
           },
           {
-            label: stepLabel(2, c("steps.journal")),
+            label: <StepLabel n={2} name={c("steps.journal")} />,
             content: (
               <>
                 <Panel title={c("f4.printTitle")}>
@@ -406,7 +348,7 @@ export function Floor4({ session, base }: FloorProps) {
             ),
           },
           {
-            label: stepLabel(3, c("steps.group")),
+            label: <StepLabel n={3} name={c("steps.group")} />,
             content: (
               <Panel title={c("f4.groupTitle")}>
                 <p>{c("f4.groupIntro")}</p>

@@ -1,27 +1,24 @@
-import type { ComponentType } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMyProgress } from "../../../app/session";
 import { Content } from "../../../components/ui";
-import { CONTENT_DIR, CONTENT_LOCALE, MEDIA, UNIT_ID } from "../../../content/building5";
-import { c } from "../../../content/building5/strings";
 import { isUnlocked, passedCount } from "../../../domain/progress";
 import type { UnitPagesProps } from "../../types";
-import { LEVEL_COUNT } from "../config";
-import { RULES } from "../rules";
-import { Floor1, Floor2, Floor3, Floor4, type FloorProps } from "./Floors";
-
-const FLOORS: ComponentType<FloorProps>[] = [Floor1, Floor2, Floor3, Floor4];
+import { useBuilding } from "./context";
 
 /**
- * The building: a map of its four floors, floor 1 first as on the author's site, and each floor's page. The open floor
+ * A building: a map of its four floors, floor 1 first as on the author's site, and each floor's page. The open floor
  * is in the address (`?level=`), so the kit's play screen comes back to the floor it was opened
  * from. A floor opens when the one below it is finished.
  */
 export default function BuildingHome({ session, base, unlockAll }: UnitPagesProps) {
   const { t } = useTranslation();
+  const def = useBuilding();
+  const { c, rules: RULES, locale: CONTENT_LOCALE, dir: CONTENT_DIR } = def.kit;
+  const FLOORS = def.floors;
+  const LEVEL_COUNT = RULES.levelCount;
   const [params, setParams] = useSearchParams();
-  const { progress, isPending } = useMyProgress(session, UNIT_ID, RULES);
+  const { progress, isPending } = useMyProgress(session, def.kit.id, RULES);
   if (isPending) return <p className="sub">{t("common.loading")}</p>;
 
   const floors = Array.from({ length: LEVEL_COUNT }, (_, i) => i);
@@ -65,7 +62,7 @@ export default function BuildingHome({ session, base, unlockAll }: UnitPagesProp
         </div>
       </div>
       <figure className="b5-figure b5-picture">
-        <img src={MEDIA.building} alt={c("unit.pictureAlt")} width={800} height={653} />
+        <img src={def.picture.src} alt={c("unit.pictureAlt")} width={def.picture.width} height={def.picture.height} />
         <figcaption className="sub">{c("unit.pictureCaption")}</figcaption>
       </figure>
       <nav className="b5-building" aria-label={c("floors.mapLabel")}>

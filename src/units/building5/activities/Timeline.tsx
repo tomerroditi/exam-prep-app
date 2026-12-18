@@ -3,7 +3,7 @@ import { TIMELINE, TIMELINE_SHOWN } from "../../../content/building5";
 import { c } from "../../../content/building5/strings";
 import { usePlayFx } from "../../../rewards/PlayFx";
 import type { ActivityProps } from "../../kit/types";
-import { Note } from "../pages/widgets";
+import { Note } from "../../kit/building/widgets";
 
 /**
  * Floor 2: put Yoram Taharlev's life in order, as on the author's site. The events come from

@@ -4,10 +4,11 @@ import { useTranslation } from "react-i18next";
 import { useMyProgress } from "../../../app/session";
 import { Html } from "../../../components/ui";
 import type { Session } from "../../../data";
-import { LYRICS, STANZA_EXPLAINER, UNIT_ID, type Reveal as RevealItem, type Video } from "../../../content/building5";
-import { c } from "../../../content/building5/strings";
-import { activity, type ActivityId } from "../config";
-import { RULES } from "../rules";
+import { buildingActivity, useBuilding } from "./context";
+import type { RevealItem, Video } from "./types";
+
+/** The building's content strings. */
+const useC = () => useBuilding().kit.c;
 
 /** A tab row: the floor's steps, or the parts of one step. Only the open tab's content is shown. */
 export function Tabs({ tabs, steps }: { tabs: { label: ReactNode; content: ReactNode }[]; steps?: boolean }) {
@@ -30,11 +31,14 @@ export function Tabs({ tabs, steps }: { tabs: { label: ReactNode; content: React
 }
 
 /** A step's tab label: "שלב 2" over its name. */
-export const stepLabel = (n: number, name: string) => (
-  <>
-    <small>{c("steps.label", { n })}</small> <b>{name}</b>
-  </>
-);
+export function StepLabel({ n, name }: { n: number; name: string }) {
+  const c = useC();
+  return (
+    <>
+      <small>{c("steps.label", { n })}</small> <b>{name}</b>
+    </>
+  );
+}
 
 /** A card inside a step, with its heading. */
 export function Panel({ title, children, tint }: { title?: ReactNode; children: ReactNode; tint?: string }) {
@@ -61,6 +65,7 @@ export function Note({ title, children, tone = "note" }: { title: ReactNode; chi
  * stays on the screen and is never saved or sent.
  */
 export function Reveal({ item }: { item: RevealItem }) {
+  const c = useC();
   const [mine, setMine] = useState("");
   const [open, setOpen] = useState(false);
   return (
@@ -93,6 +98,7 @@ export function Reveal({ item }: { item: RevealItem }) {
 
 /** A hint the child can open: "show me an answer". */
 export function HintReveal({ item }: { item: RevealItem }) {
+  const c = useC();
   const [open, setOpen] = useState(false);
   return (
     <div className="b5-reveal">
@@ -125,10 +131,12 @@ export function VideoButton({ video }: { video: Video }) {
 
 /** The song, verse by verse. */
 export function Lyrics() {
+  const lyrics = useBuilding().lyrics;
+  if (!lyrics) return null;
   return (
     <div className="b5-lyrics">
-      <p className="b5-stanza-explainer">💡 {STANZA_EXPLAINER}</p>
-      {LYRICS.map((s, i) => (
+      <p className="b5-stanza-explainer">💡 {lyrics.explainer}</p>
+      {lyrics.stanzas.map((s, i) => (
         <div key={i} className={`b5-stanza ${s.kind}`}>
           <span className="b5-stanza-label">
             {s.kind === "chorus" ? "🎵" : "🎶"} {s.label}
@@ -144,20 +152,24 @@ export function Lyrics() {
 
 /** The song in a fold, next to the questions about it. */
 export function LyricsFold() {
+  const c = useC();
   return (
     <details className="b5-fold">
-      <summary>{c("f3.showLyrics")}</summary>
+      <summary>{c("lyrics.show")}</summary>
       <Lyrics />
     </details>
   );
 }
 
 /** A task the child plays for a saved score: opens the kit's play screen, shows the best so far. */
-export function TaskCard({ id, session, base }: { id: ActivityId; session: Session; base: string }) {
+export function TaskCard({ id, session, base }: { id: string; session: Session; base: string }) {
+  const def = useBuilding();
+  const c = def.kit.c;
+  const RULES = def.kit.rules;
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { progress } = useMyProgress(session, UNIT_ID, RULES);
-  const a = activity(id);
+  const { progress } = useMyProgress(session, def.kit.id, RULES);
+  const a = buildingActivity(def, id);
   const best = progress.best[a.floor][a.id];
   const done = best !== undefined && best >= RULES.pass;
   return (
@@ -189,22 +201,23 @@ export function TaskCard({ id, session, base }: { id: ActivityId; session: Sessi
 
 /** The author's presentation, one slide at a time, with buttons to page through it. */
 export function Slideshow({ slides, after }: { slides: string[]; after?: ReactNode }) {
+  const c = useC();
   const [i, setI] = useState(0);
   const last = slides.length - 1;
   return (
     <div className="b5-slides">
       <Html className="b5-slidebox" html={slides[i]} />
-      {slides[i].includes("b5-sans") && <p className="sub">{c("f1.slidesTap")}</p>}
+      {slides[i].includes("b5-sans") && <p className="sub">{c("slides.tap")}</p>}
       {i === last && after}
       <div className="b5-slidenav">
         <button type="button" className="btn" disabled={i === 0} onClick={() => setI(i - 1)}>
-          {c("f1.slidePrev")}
+          {c("slides.prev")}
         </button>
         <span className="sub" aria-live="polite">
-          {c("f1.slideN", { n: i + 1, total: slides.length })}
+          {c("slides.n", { n: i + 1, total: slides.length })}
         </span>
         <button type="button" className="btn primary" disabled={i === last} onClick={() => setI(i + 1)}>
-          {c("f1.slideNext")}
+          {c("slides.next")}
         </button>
       </div>
     </div>
@@ -217,5 +230,32 @@ export function PrintLink({ href, children, primary }: { href: string; children:
     <a className={`btn ${primary ? "primary" : ""}`} href={href} target="_blank" rel="noopener">
       {children}
     </a>
+  );
+}
+
+/** A list of things to tick off. The ticks stay on this screen only. */
+export function Checklist({ items }: { items: string[] }) {
+  const [ticked, setTicked] = useState<Set<number>>(new Set());
+  return (
+    <ul className="b5-checklist">
+      {items.map((item, i) => (
+        <li key={i}>
+          <label>
+            <input
+              type="checkbox"
+              checked={ticked.has(i)}
+              onChange={() =>
+                setTicked((old) => {
+                  const next = new Set(old);
+                  if (!next.delete(i)) next.add(i);
+                  return next;
+                })
+              }
+            />{" "}
+            {item}
+          </label>
+        </li>
+      ))}
+    </ul>
   );
 }

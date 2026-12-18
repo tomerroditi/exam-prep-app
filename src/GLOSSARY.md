@@ -103,7 +103,7 @@ A child is compared only with themself, and nothing is stored to reward them (`d
 | **One-level unit** | A unit without difficulty levels. Its home has no level picker, its album no level stickers, and it is finished when the activities its rules count are passed. | `levelCount: 1` |
 | **Memory game** | Turn two cards over and find the pairs; fewer tries, higher score. Two units share it. | `MemoryGame` |
 | **Referent** | A word that points back at something already said (מאזכר): a pronoun, a possessive ending, a demonstrative, a synonym, a number word. | `src/units/referents/` |
-| **Building** | A unit whose levels are floors (קומות), each with its own steps and tasks; a floor opens when the one below it is finished. Building 5 is the first. | `src/units/building5/`, `levelName` |
+| **Building** | A unit whose levels are floors (קומות), each with its own steps and tasks; a floor opens when the one below it is finished. Building 5 is the first. A building brings its content, floor pages and strings; the map, floor tabs, pass quiz, writing form, "I finished" button and widgets come from the shared building template, which follows the author's spec "מפרט בניין הקומות, תבנית לבניין חדש". | `src/units/kit/building/`, `BuildingDef`, `useBuilding`, `src/units/building5/` |
 | **Floor** | One level of a building: lesson, practice and a gate. Shown as "קומה N", not easy, medium or hard. | `levelName`, `FLOORS` |
 | **Gate** | The one task that finishes a floor and opens the next: a pass quiz (פיץ מעבר, 85 and up), the floor 2 "finished" button, or a full travel journal. | `FLOOR_GATES` |
 | **Pass quiz** | A floor's pass test (פיץ מעבר): ten questions on one page, a second try for a wrong answer, 10 points each. | `PassQuiz`, `pass1`, `pass3` |

@@ -1,16 +1,22 @@
 import { useState } from "react";
-import { JOURNAL_FIELDS } from "../../../content/building5";
-import { c } from "../../../content/building5/strings";
 import { usePlayFx } from "../../../rewards/PlayFx";
-import type { ActivityProps } from "../../kit/types";
-import { Note } from "../pages/widgets";
+import type { ActivityProps } from "../types";
+import { useBuilding } from "./context";
+import { Note } from "./widgets";
+
+export interface Field {
+  key: string;
+  label: string;
+  hint: string;
+}
 
 /**
- * Floor 4: the travel journal. The child fills in eight parts and checks that none is empty.
- * What they write stays on this screen and is never saved: the saved attempt says only how many
- * parts were filled, and a full journal finishes the floor.
+ * A floor 4 writing form (a travel journal, a story): the child fills in every part and checks
+ * that none is empty. What they write stays on this screen and is never saved: the saved attempt
+ * says only how many parts were filled, and a full form finishes the floor.
  */
-export default function Journal({ onFinish }: ActivityProps) {
+export default function FieldsForm({ fields: JOURNAL_FIELDS, topic, onFinish }: ActivityProps & { fields: Field[]; topic: string }) {
+  const { c } = useBuilding().kit;
   const cheer = usePlayFx();
   const [values, setValues] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState(false);
@@ -20,8 +26,8 @@ export default function Journal({ onFinish }: ActivityProps) {
     <div className="card b5-sheet">
       {JOURNAL_FIELDS.map((f) => (
         <div key={f.key} className="field">
-          <label htmlFor={`b5-j-${f.key}`}>{c("journal.fieldLabel", { label: f.label, hint: f.hint })}</label>
-          <textarea id={`b5-j-${f.key}`} className="text" dir="auto" disabled={checked} value={values[f.key] ?? ""} onChange={(e) => setValues((old) => ({ ...old, [f.key]: e.target.value }))} />
+          <label htmlFor={`bld-f-${f.key}`}>{c("journal.fieldLabel", { label: f.label, hint: f.hint })}</label>
+          <textarea id={`bld-f-${f.key}`} className="text" dir="auto" disabled={checked} value={values[f.key] ?? ""} onChange={(e) => setValues((old) => ({ ...old, [f.key]: e.target.value }))} />
         </div>
       ))}
       {!checked ? (
@@ -40,7 +46,7 @@ export default function Journal({ onFinish }: ActivityProps) {
         <>
           <Note title={c("journal.full")}>{c("journal.fullBody")}</Note>
           <div className="footer">
-            <button type="button" className="btn primary" onClick={() => onFinish({ correct: filled, total: JOURNAL_FIELDS.length, topics: { journal: { ok: 1, bad: 0 } } })}>
+            <button type="button" className="btn primary" onClick={() => onFinish({ correct: filled, total: JOURNAL_FIELDS.length, topics: { [topic]: { ok: 1, bad: 0 } } })}>
               {c("check.toSummary")}
             </button>
           </div>
