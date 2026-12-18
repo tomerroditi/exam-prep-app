@@ -8,15 +8,20 @@ import { STRATEGIES, STRATEGY_COLORS } from "../../../content/tnufa";
 import { c } from "../../../content/tnufa/strings";
 import { Note } from "../../kit/building/widgets";
 import { useSheet } from "../context";
+import { Marked } from "./Texts";
 import { fillGood, mixedOrder, norm, OPEN_MIN, orderGood, rubricScore, scoreMulti, scoreOpen, tableGood } from "../scoring";
 import type { FillItem, Item, McItem, MultiItem, OpenItem, OrderItem, TableItem } from "../types";
 
+/** A question's number and wording; the wording can be marked, like the texts. */
 function QHead({ n, q, worth }: { n: string; q: string; worth?: number }) {
+  const { id } = useSheet();
   return (
     <div style={{ marginBlock: "6px 10px" }}>
       <span className="b5-qnum">{n}</span>
       <p>
-        <strong>{q}</strong> {worth ? <span className="tn-points">{c("item.points", { n: worth })}</span> : null}
+        <strong>
+          <Marked text={q} k={`${id}:q:${n}`} />
+        </strong> {worth ? <span className="tn-points">{c("item.points", { n: worth })}</span> : null}
       </p>
     </div>
   );

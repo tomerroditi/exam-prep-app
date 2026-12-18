@@ -17,6 +17,9 @@ interface Bank {
   savedBest: Record<string, number>;
   marks: Record<string, string>;
   toggleMark: (key: string, tool: string) => void;
+  /** The marker in hand (a colour or the eraser), the same for the texts and the questions. */
+  tool: string;
+  setTool: (tool: string) => void;
 }
 
 const BankContext = createContext<Bank | null>(null);
@@ -25,6 +28,7 @@ export function BankProvider({ session, base, children }: { session: Session; ba
   const [sheets, setSheets] = useState<Record<string, Sheet>>({});
   const [marks, setMarks] = useState<Record<string, string>>({});
   const [savedBest] = useState<Record<string, number>>({});
+  const [tool, setTool] = useState("yellow");
   const value = useMemo<Bank>(
     () => ({
       session,
@@ -41,8 +45,10 @@ export function BankProvider({ session, base, children }: { session: Session; ba
           else next[key] = tool;
           return next;
         }),
+      tool,
+      setTool,
     }),
-    [session, base, sheets, savedBest, marks],
+    [session, base, sheets, savedBest, marks, tool],
   );
   return <BankContext.Provider value={value}>{children}</BankContext.Provider>;
 }

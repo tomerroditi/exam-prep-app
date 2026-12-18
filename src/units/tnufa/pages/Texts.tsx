@@ -1,16 +1,19 @@
 // The four kinds of text of an exam (a comic, a notice, an article, a story), with the author's
-// markers: tap a word to colour it. The colours stay only while the bank is open.
-import { Fragment, useState, type ReactNode } from "react";
+// markers: tap a word to colour it. The colours stay only while the bank is open. On an exam page
+// one marker bar stays at the top of the screen, and the questions can be marked too.
+import { createContext, Fragment, useContext, useState, type ReactNode } from "react";
 import { c } from "../../../content/tnufa/strings";
 import { useBank } from "../context";
 import type { Ad, ComicPanel, Paragraphs } from "../types";
 
 const COLORS = ["orange", "green", "yellow"] as const;
 
-function MarkerBar({ tool, setTool }: { tool: string; setTool: (t: string) => void }) {
+/** The markers: a toggle, the colours and the eraser. `sticky` keeps it at the top of the screen. */
+export function MarkerBar({ sticky = false }: { sticky?: boolean }) {
+  const { tool, setTool } = useBank();
   const [open, setOpen] = useState(false);
   return (
-    <div className="b5-marker-bar">
+    <div className={`b5-marker-bar${sticky ? " is-sticky" : ""}`}>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
         {c("marker.toggle")} {open ? "▲" : "▼"}
       </button>
@@ -24,15 +27,29 @@ function MarkerBar({ tool, setTool }: { tool: string; setTool: (t: string) => vo
           <button type="button" aria-pressed={tool === "erase"} onClick={() => setTool("erase")}>
             {c("marker.erase")}
           </button>
+          {sticky && <p className="sub">{c("marker.questions")}</p>}
         </>
       )}
     </div>
   );
 }
 
+// Whether the page shows its own marker bar, so a text does not show one of its own.
+const PageBar = createContext(false);
+
+/** An exam page's markers: one bar at the top of the screen for its texts and questions. */
+export function MarkerPage({ children }: { children: ReactNode }) {
+  return (
+    <PageBar.Provider value={true}>
+      <MarkerBar sticky />
+      {children}
+    </PageBar.Provider>
+  );
+}
+
 /** A run of text whose words can be marked. `k` names the run, so each word has a key of its own. */
-function Marked({ text, k, tool }: { text: string; k: string; tool: string }) {
-  const { marks, toggleMark } = useBank();
+export function Marked({ text, k }: { text: string; k: string; tool?: string }) {
+  const { marks, toggleMark, tool } = useBank();
   return (
     <>
       {text.split(/(\s+)/).map((tok, i) => {
@@ -48,12 +65,13 @@ function Marked({ text, k, tool }: { text: string; k: string; tool: string }) {
   );
 }
 
-/** Markers for one text: its own bar and tool. */
+/** Markers for one text: its own bar, unless the page has one. */
 function Markable({ children }: { children: (tool: string) => ReactNode }) {
-  const [tool, setTool] = useState("yellow");
+  const { tool } = useBank();
+  const pageBar = useContext(PageBar);
   return (
     <div>
-      <MarkerBar tool={tool} setTool={setTool} />
+      {!pageBar && <MarkerBar />}
       {children(tool)}
     </div>
   );
