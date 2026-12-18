@@ -17,7 +17,7 @@ import { SheetProvider, useBank, useSheet } from "../context";
 import { totals } from "../scoring";
 import type { Exam, Item, Section, TextKey } from "../types";
 import { ItemView, StrategyStrip } from "./Items";
-import { BAND, MarkableAd, MarkableParagraphs, MarkedComic, TextBand, TextToggle } from "./Texts";
+import { BAND, MarkableAd, MarkerPage, MarkableParagraphs, MarkedComic, TextBand, TextToggle } from "./Texts";
 
 /** The points of the marked answers (45) and of the written ones (55), as the author's summary names them. */
 const MARKED_WORTH = 45;
@@ -231,6 +231,7 @@ export function ExamPage() {
           {c("exam.toBookletFull")}
         </Link>
       </div>
+      <MarkerPage>
       <SheetProvider value={examId(exam.n)}>
         {exam.sections.map((s, i) => (
           <TextSection key={s.key} exam={exam} section={s} index={i} />
@@ -241,6 +242,7 @@ export function ExamPage() {
       <SheetProvider value={lashonId(exam.n)}>
         <LashonSection exam={exam} />
       </SheetProvider>
+      </MarkerPage>
       <p className="sub" style={{ textAlign: "center" }}>
         {c("exam.theEnd")}
       </p>
@@ -302,6 +304,7 @@ export function SimPage() {
       <Timer />
       <Note title={c("sim.builtTitle")}>{c("sim.built")}</Note>
       <StrategyStrip />
+      <MarkerPage>
       <SheetProvider value={SIM_ID}>
         {SIM.sections.map((s, i) => (
           <TextSection key={s.key} exam={SIM} section={s} index={i} />
@@ -309,6 +312,7 @@ export function SimPage() {
         <Summary exam={SIM} activityId={SIM_ID} sim />
       </SheetProvider>
       <BackToBank />
+      </MarkerPage>
       <p className="sub" style={{ textAlign: "center" }}>
         {c("sim.theEnd")}
       </p>

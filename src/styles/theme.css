@@ -768,3 +768,6 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .b5 .b5-words .tok.sel{background:#ffe86b;border-block-end-color:#e0b800}
 .b5 .b5-words .tok.right{background:#c9f7d4;border-block-end-color:var(--ok-edge)}
 .b5 .b5-words .tok.wrong{background:var(--bad-soft);border-block-end-color:var(--bad-edge)}
+/* An exam page's one marker bar stays at the top of the screen while the child scrolls. */
+.b5 .b5-marker-bar.is-sticky{position:sticky;inset-block-start:0;z-index:5;background:#fffdf7;border:2px solid var(--line);border-radius:16px;padding:6px 10px;box-shadow:0 4px 10px rgba(46,46,82,.08)}
+.b5 .b5-marker-bar.is-sticky .sub{flex-basis:100%;margin:0}
