@@ -755,3 +755,16 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .b5 .key-extra{color:#4a4a6a;font-size:13px}
 .b5 .key-foot{margin-block-start:10px;font-size:13px;color:#5a5a7a}
 @media print{.b5 .b5-marker-bar,.b5 .no-print{display:none}}
+
+/* Tap-the-words worksheets (buildings 4 and 5): each sentence in a card of its own, its words
+   read as one sentence; a tapped word is highlighted, as with a marker on paper. */
+.b5 .b5-tap-row{display:block;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-block-end:12px}
+.b5 .b5-tap-row .b5-qnum{inline-size:30px;block-size:30px;font-size:15px;margin:0 0 4px}
+.b5 .b5-tap-row.is-ok{border-color:var(--ok-edge);background:#f2fcf4}
+.b5 .b5-tap-row.is-off{border-color:#f59e0b;background:#fffaf0}
+.b5 .b5-tap-row > .b5-words{margin:0}
+.b5 .b5-words{gap:2px 0;align-items:center}
+.b5 .b5-words .tok{min-block-size:44px;padding:4px 6px;margin:0;border:none;border-radius:10px;background:transparent;border-block-end:2px dotted #e6dccb;font-size:22px;line-height:1.4}
+.b5 .b5-words .tok.sel{background:#ffe86b;border-block-end-color:#e0b800}
+.b5 .b5-words .tok.right{background:#c9f7d4;border-block-end-color:var(--ok-edge)}
+.b5 .b5-words .tok.wrong{background:var(--bad-soft);border-block-end-color:var(--bad-edge)}
