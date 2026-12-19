@@ -1,0 +1,22 @@
+import { lazy } from "react";
+import { CONTENT_DIR, CONTENT_LOCALE, UNIT_ID } from "../../content/tnufa/meta";
+import { c } from "../../content/tnufa/strings";
+import type { UnitDef } from "../types";
+import { RULES } from "./config";
+
+/** The Tnufa exam bank (מאגר מבחני תנופה), grade 4: twelve exams, a simulation and a plan. Its screens load on demand. */
+export const tnufaUnit: UnitDef = {
+  id: UNIT_ID,
+  subjectId: "tnufa",
+  grade: 4,
+  icon: "📝",
+  bg: "#e5dcf8",
+  color: "#baa7e9",
+  title: () => c("unit.title"),
+  subtitle: () => c("unit.subtitle"),
+  contentLocale: CONTENT_LOCALE,
+  contentDir: CONTENT_DIR,
+  rules: RULES,
+  Pages: lazy(() => import("./pages/BankPages")),
+  ClassProgress: lazy(() => import("./pages/ClassProgress")),
+};

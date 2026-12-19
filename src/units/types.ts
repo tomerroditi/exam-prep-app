@@ -10,6 +10,8 @@ export interface SubjectDef {
   icon: string;
   bg: string;
   color: string;
+  /** How the subject's tile counts its units, when not "N units" (`studentHome.unitCount`). */
+  countKey?: string;
 }
 
 export interface UnitPagesProps {
@@ -45,6 +47,8 @@ export interface UnitDef {
   contentLocale: string;
   contentDir: "rtl" | "ltr";
   rules: ProgressRules;
+  /** The unit's own name for a level, in the content language ("קומה 2"), when it is not easy, medium or hard. */
+  levelName?: (level: number) => string;
   /** The unit's own screens. Lazy: a child downloads only the unit they open. */
   Pages: LazyExoticComponent<ComponentType<UnitPagesProps>>;
   /** The teacher's progress table for one class in this unit. */
