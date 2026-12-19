@@ -777,3 +777,5 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .b5 .b5-q legend b{font-weight:800;background:#fff3a8;border-radius:6px;padding:0 4px}
 /* A comic panel without its picture (one still to come) shows its number above its text. */
 .b5 .b5-cpanel-artwrap:not(:has(img)) .b5-cpanel-num{position:static;margin:10px 10px 0}
+/* An example under a writing part: quiet, so it reads as help and not as the answer. */
+.b5 .tn-example{margin:2px 0 6px;font-style:italic;border-inline-start:3px solid #c8b6f3;padding-inline-start:8px}

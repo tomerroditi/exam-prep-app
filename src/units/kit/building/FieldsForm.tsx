@@ -8,6 +8,8 @@ export interface Field {
   key: string;
   label: string;
   hint: string;
+  /** An example answer shown under the part, for the child to write their own like it. */
+  example?: string;
 }
 
 /**
@@ -27,6 +29,7 @@ export default function FieldsForm({ fields: JOURNAL_FIELDS, topic, onFinish }: 
       {JOURNAL_FIELDS.map((f) => (
         <div key={f.key} className="field">
           <label htmlFor={`bld-f-${f.key}`}>{c("journal.fieldLabel", { label: f.label, hint: f.hint })}</label>
+          {f.example && <p className="sub tn-example">{c("journal.example", { text: f.example })}</p>}
           <textarea id={`bld-f-${f.key}`} className="text" dir="auto" disabled={checked} value={values[f.key] ?? ""} onChange={(e) => setValues((old) => ({ ...old, [f.key]: e.target.value }))} />
         </div>
       ))}

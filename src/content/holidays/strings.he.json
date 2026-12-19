@@ -87,7 +87,8 @@
     "missing_other": "עוד {{count}} חלקים מחכים לכם",
     "missingList": "חסר: {{list}}",
     "back": "חזרה למילוי",
-    "fieldLabel": "{{label}} — {{hint}}"
+    "fieldLabel": "{{label}} — {{hint}}",
+    "example": "לדוגמה: {{text}}"
   },
   "finish": {
     "msg90": "מדהים! שולטים בחומר.",
