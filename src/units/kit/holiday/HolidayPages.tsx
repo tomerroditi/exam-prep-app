@@ -14,8 +14,9 @@ import type { UnitClassProgressProps, UnitPagesProps } from "../../types";
 import { holidayRules, type HolidayStrings } from "./unit";
 import type { Block, HolidayContent, Step } from "./types";
 
-/** The unit's HTML with its comic pictures in place. */
-const withMedia = (html: string, media: Record<string, string>) => html.replace(/src="@(\w+)"/g, (all, name: string) => (media[name] ? `src="${media[name]}"` : all));
+/** The unit's HTML with its comic pictures in place. A picture the unit does not have is left out. */
+const withMedia = (html: string, media: Record<string, string>) =>
+  html.replace(/<img([^>]*?)src="@(\w+)"([^>]*)>/g, (_all, before: string, name: string, after: string) => (media[name] ? `<img${before}src="${media[name]}"${after}>` : ""));
 
 function Blocks({ blocks, content, floor }: { blocks: Block[]; content: HolidayContent; floor: FloorProps }) {
   const { session, base } = floor;

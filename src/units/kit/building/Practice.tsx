@@ -5,6 +5,7 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePreview, useRecordAttempt } from "../../../app/session";
+import { Html } from "../../../components/ui";
 import type { Session } from "../../../data";
 import type { TopicTally } from "../../../data/types";
 import { usePlayFx } from "../../../rewards/PlayFx";
@@ -88,7 +89,10 @@ export function ChoiceSheet({ rows, options, topic, ...props }: PracticeProps & 
     <div className="b5-sheet">
       {rows.map((r) => (
         <fieldset key={r.key} className="b5-q b5-ws-row">
-          <legend>{r.label}</legend>
+          {/* The author's labels may bold a word (<b>); they are repo content, never user input. */}
+          <legend>
+            <Html as="span" html={r.label} />
+          </legend>
           <div className={`opts ${options.length === 3 ? "one" : ""}`}>
             {options.map((o) => (
               <button
