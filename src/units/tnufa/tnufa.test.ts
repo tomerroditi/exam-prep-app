@@ -62,6 +62,13 @@ describe("the Tnufa exam bank", () => {
     expect(WEEKS).toHaveLength(4);
   });
 
+  it("carries the author's two approved fixes", () => {
+    const q3 = itemsOf(EXAMS[0]).find((i) => i.n === "3");
+    expect(q3?.q).toContain("בשתיים־שלוש");
+    const q17 = itemsOf(EXAMS[9]).find((i) => i.n === "17");
+    expect(q17?.kind === "order" && q17.order).toEqual([4, 1, 2, 5, 3]);
+  });
+
   it("names every activity and every topic it tallies", () => {
     const acts = strings.acts as Record<string, { n: string }>;
     for (const a of ACTIVITIES) expect(acts[a.id]?.n).toBeTruthy();
