@@ -2,6 +2,7 @@
 // pages.raw.ts is a verbatim port of the author's site; this file is the only place that reads it.
 import type { HolidayContent } from "../../../units/kit/holiday/types";
 import building from "./media/building.webp";
+import { FLOOR4, WRITING } from "./floor4";
 import * as raw from "./pages.raw";
 
 export const CONTENT: HolidayContent = {
@@ -10,10 +11,11 @@ export const CONTENT: HolidayContent = {
   // The author's site showed the Hanukkah comic's pictures here, which do not match this comic's
   // story (a word map in class). The panels show their text until pictures of their own come.
   media: {},
-  floors: raw.FLOORS,
+  // Floor 4 is the author's rewrite (floor4.ts); floors 1–3 are her site's.
+  floors: [...raw.FLOORS.slice(0, 3), FLOOR4],
   texts: raw.TEXTS,
   pass1: raw.PASS1,
   pass3: raw.PASS3,
-  writing: raw.WRITING,
+  writing: WRITING,
   activities: raw.ACTIVITIES,
 };
