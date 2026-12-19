@@ -773,3 +773,7 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .b5 .b5-marker-bar.is-sticky .sub{flex-basis:100%;margin:0;font-size:14px}
 .b5 .b5-marker-bar.is-sticky button{padding:4px 10px}
 .b5 .tn-marker-label{font-weight:700;font-size:15px}
+/* A word the author bolds in a question stands out from the question's own bold. */
+.b5 .b5-q legend b{font-weight:800;background:#fff3a8;border-radius:6px;padding:0 4px}
+/* A comic panel without its picture (one still to come) shows its number above its text. */
+.b5 .b5-cpanel-artwrap:not(:has(img)) .b5-cpanel-num{position:static;margin:10px 10px 0}
