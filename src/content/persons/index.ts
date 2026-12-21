@@ -28,11 +28,17 @@ export interface VerbForms {
   imp: Record<number, string>;
 }
 export interface Verb {
-  /** Root letters. */
-  r: string;
+  /** The level the verb is practised at (0 easy, 1 medium, 2 hard). */
+  l: number;
+  /** Root letters (absent for a verb whose forms are written out in full). */
+  r?: string;
+  /** Verb pattern: absent for פעל, p פיעל, h הפעיל, t התפעל, x forms written out in full. */
+  k?: "p" | "h" | "t" | "x";
   inf: string;
   /** The rest of the sentence after the verb. */
   o: string;
+  /** The rest of a negative imperative ("אל תזרוק אבנים!"). */
+  no: string;
   f: VerbForms;
 }
 export interface TenseInfo {
@@ -57,8 +63,41 @@ export const NAMES = raw.NAMES as unknown as Record<number, string[]>;
 export const ALL_IDX = raw.ALL_IDX as unknown as number[];
 /** Pronouns with one present form: without אני and אנחנו, which fit both genders. */
 export const PRES_IDX = raw.PRES_IDX as unknown as number[];
-/** One passage per level, with `[[answer|distractor|distractor]]` where each verb goes. */
-export const READ = raw.READ as unknown as { t: string; p: string; q: { q: string; a: string; d: string[] }[] }[];
+/** Three passages per level, with `[[answer|distractor|distractor]]` where each verb goes. */
+export const READ = raw.READ as unknown as { t: string; p: string; q: { q: string; a: string; d: string[] }[] }[][];
+
+/**
+ * A question as the author's generators build it: head, body and explanation are HTML (trusted
+ * repo content), `one` asks for one column, `letters` for big letters, `tdots` for tense colour dots.
+ */
+export interface RawQuestion {
+  topic?: Topic;
+  head: string;
+  body: string;
+  opts: string[];
+  ans: string;
+  after: string;
+  one?: boolean;
+  letters?: boolean;
+  tdots?: boolean;
+  /** The monster's sentence, with the mistake marked. */
+  say?: string;
+}
+export type QuizId = "who" | "tense" | "fill" | "command" | "tf";
+/** The author's question generators, one per quiz, plus the monster's and the race's questions. */
+export const GEN = raw.GEN as unknown as Record<QuizId, (level: number) => RawQuestion[]> & {
+  fix: (level: number, count: number) => RawQuestion[];
+  race: (level: number, count: number) => RawQuestion[];
+};
+/** The author's content for the five games. */
+export const GAME = raw.GAME as unknown as {
+  mons: [string, string, string];
+  /** The escape room's four locks: the quiz each draws from, and its topic. */
+  locks: [QuizId, Topic][];
+  fish: (level: number) => { title: string; goal: string; how: string; help: string; list: { w: string; ok: boolean; lab: string }[] }[];
+  wheelLabels: string[];
+  wheel: (level: number) => { g: number; chips: [string, string][]; q: RawQuestion }[];
+};
 
 const help = rawHelp as unknown as Record<Topic, () => string>;
 /** Explanation HTML for a topic. Trusted repo content; render only through <Html>. */

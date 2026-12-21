@@ -49,7 +49,7 @@ export default function Learn({ base }: { base: string }) {
                 <p style={{ margin: 0 }}>{c("learn.tableIntro")}</p>
                 <div className="chips">
                   {VERBS.map((v, i) => (
-                    <button key={v.r} type="button" className={`chip pick ${i === verbIndex ? "on" : ""}`} aria-pressed={i === verbIndex} onClick={() => setVerbIndex(i)}>
+                    <button key={v.inf} type="button" className={`chip pick ${i === verbIndex ? "on" : ""}`} aria-pressed={i === verbIndex} onClick={() => setVerbIndex(i)}>
                       {v.inf}
                     </button>
                   ))}

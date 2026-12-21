@@ -1,79 +1,34 @@
-import { Html } from "../../components/ui";
-import { COMPLETE, IS_REFERENT, JOIN, NUMBER, SYNONYM, type BlankItem, type Topic } from "../../content/referents";
-import { c } from "../../content/referents/strings";
+// The referents unit's questions are the author's own generators (`src/content/referents`), run as
+// she wrote them; this file only hands them to the kit.
+import { GAME, GEN, type QuizId, type RawQuestion, type Topic } from "../../content/referents";
+import type { ArcadeConfig } from "../kit/arcade/types";
+import { fromAuthor } from "../kit/rawQuestion";
 import type { Question as KitQuestion } from "../kit/types";
-import { mixRound, shuffle } from "../kit/util";
-import { ROUND, type QuizId } from "./config";
+import { mixRound } from "../kit/util";
+import { ACTIVITIES } from "./config";
 
 /** A question of this unit: its topic is one of the unit's own. */
 export type Question = KitQuestion & { topic: Topic };
 
-const hl = (word: string) => `<span class="hl">${word}</span>`;
-const smallSentence = (html: string) => `<div class="sentence" style="font-size:19px;margin:6px 0">${html}</div>`;
+const QUIZZES: QuizId[] = ["fill", "isit", "syn", "num", "join"];
+const topicOf = (id: string) => (ACTIVITIES.find((a) => a.id === id)?.topic ?? "match") as Topic;
+const adapt = (q: RawQuestion, topic: Topic) => fromAuthor(q, topic) as Question;
 
-/** Choose the word that goes in the sentence's gap. The explanation shows the sentence complete. */
-function blankQuestion(id: QuizId, topic: Topic, item: BlankItem, mixOptions: boolean): Question {
-  const [before, after] = item.s.split("{}");
-  const ans = item.o[item.a];
-  return {
-    topic,
-    key: `${id}:${item.s}`,
-    head: c(`q.${id}Head`),
-    body: (
-      <div className="sentence">
-        {before}
-        <span className="blank">?</span>
-        {after}
-      </div>
-    ),
-    opts: mixOptions ? shuffle(item.o) : item.o,
-    ans,
-    optsClass: "three",
-    after: smallSentence(before + hl(ans) + after) + item.why,
-  };
+export const GENERATORS = Object.fromEntries(QUIZZES.map((id) => [id, (L: number) => GEN[id](L).map((q) => adapt(q, topicOf(id)))])) as Record<QuizId, (L: number) => Question[]>;
+export const isQuizId = (id: string): id is QuizId => (QUIZZES as string[]).includes(id);
+
+/** A round that mixes the five question kinds, without asking the same thing twice. */
+export function mixedQuestions(level: number, count: number): Question[] {
+  return mixRound(QUIZZES.map((id) => GENERATORS[id](level)), count);
 }
 
-const BANKS: Record<QuizId, () => Question[]> = {
-  // The options keep the order they were written in: הוא, היא, הם.
-  complete: () => COMPLETE.map((item) => blankQuestion("complete", "agree", item, false)),
-  isref: () =>
-    IS_REFERENT.map((item) => ({
-      topic: "spot",
-      key: `isref:${item.s}`,
-      head: c("q.isrefHead"),
-      body: <Html className="sentence" html={item.s.replace(/\{(.+?)\}/, hl("$1"))} />,
-      opts: [c("q.isrefYes"), c("q.isrefNo")],
-      ans: c(item.y ? "q.isrefYes" : "q.isrefNo"),
-      after: item.why,
-    })),
-  synonym: () => SYNONYM.map((item) => blankQuestion("synonym", "synonym", item, true)),
-  number: () => NUMBER.map((item) => blankQuestion("number", "number", item, true)),
-  join: () =>
-    JOIN.map((item) => ({
-      topic: "possessive",
-      key: `join:${item.w}`,
-      head: c("q.joinHead"),
-      body: (
-        <div className="bigword" style={{ fontSize: 30 }}>
-          {item.w} = ?
-        </div>
-      ),
-      opts: shuffle(item.o),
-      ans: item.o[item.a],
-      optsClass: "three",
-      after: `${item.w} = <b>${item.o[item.a]}</b>`,
-    })),
+/** The five games, with this unit's questions. */
+export const referentsArcade: ArcadeConfig = {
+  monsters: GAME.mons,
+  fix: (L, n) => GEN.fix(L, n).map((q) => ({ ...adapt(q, "match"), say: q.say ?? "" })),
+  race: (L, n) => GEN.race(L, n).map((q) => adapt(q, "match")),
+  fish: (L) => GAME.fish(L),
+  wheelLabels: GAME.wheelLabels,
+  wheel: (L) => GAME.wheel(L).map((s) => ({ ...s, q: adapt(s.q, "match") })),
+  locks: GAME.locks.map(([id, topic]) => (L: number) => GEN[id](L).map((q) => adapt(q, topic))) as ArcadeConfig["locks"],
 };
-
-/** A round of one extra game: eight of its questions, in a new order every time. */
-export const GENERATORS = Object.fromEntries((Object.keys(BANKS) as QuizId[]).map((id) => [id, () => shuffle(BANKS[id]()).slice(0, ROUND)])) as Record<QuizId, () => Question[]>;
-
-export const isQuizId = (id: string): id is QuizId => id in BANKS;
-
-/** A round that mixes the five question kinds, for the bonus games. The unit has no levels. */
-export function mixedQuestions(_level: number, count: number): Question[] {
-  return mixRound(
-    (Object.keys(BANKS) as QuizId[]).map((id) => shuffle(BANKS[id]())),
-    count,
-  );
-}

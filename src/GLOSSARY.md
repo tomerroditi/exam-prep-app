@@ -15,6 +15,9 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Unit kit** | The screens most units share, written once: unit home, play frame and result, quiz, class progress, bonus games. A unit hands the kit its content, activities and rules. | `UnitKit`, `KitPages`, `src/units/kit/` |
 | **Mixed round** | A round that takes the same number of questions from each of a unit's question kinds, never the same word or sentence twice. Used by bonus games and the surprise boxes. | `mixRound`, `UnitKit.mixedQuestions` |
 | **Game** | An activity with arcade mechanics (balloons, rabbits, baskets, memory, boxes). | `game: true` |
+| **Arcade games** | The author's five games, shared by the persons, connectives and referents units: the monster fight, fishing, the spaceship race, the wheel and the escape room. A unit hands them its own questions. | `ArcadeGame`, `ArcadeConfig`, `src/units/kit/arcade/` |
+| **Author question** | A question as the author's own generators build it (HTML body and explanation), turned into a kit question. | `RawQuestion`, `fromAuthor` |
+| **Passage in turn** | Reading passages shown one after another, starting at a random one; kept in memory only. | `nextInTurn` |
 | **Quiz** | An activity made of multiple-choice questions from a generator. | `Quiz`, `GENERATORS` |
 | **Level** | Difficulty within a unit: 0 easy, 1 medium, 2 hard. | `level` |
 | **Round** | One play-through of one activity at one level, start to result screen. | `round` |
