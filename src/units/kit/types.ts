@@ -45,6 +45,8 @@ export interface Question {
   /** The word or sentence being asked about; used to avoid repeats in mixed rounds. */
   key: string;
   head: string;
+  /** The head is trusted HTML (the author's own markup), not plain text. */
+  headHtml?: boolean;
   body: ReactNode;
   opts: string[];
   ans: string;

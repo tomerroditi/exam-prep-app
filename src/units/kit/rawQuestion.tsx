@@ -19,7 +19,7 @@ export interface AuthorQuestion {
   letters?: boolean;
 }
 
-/** Turns one of the author's questions into the kit's: the body is rendered as trusted HTML. */
+/** Turns one of the author's questions into the kit's: the head (when it has markup) and the body are rendered as trusted HTML. */
 export function fromAuthor<T extends AuthorQuestion>(q: T, topic: string, label?: (opt: string) => ReactNode): Question & Omit<T, keyof AuthorQuestion> {
   const { topic: own, head, body, opts, ans, after, one, letters, ...rest } = q;
   return {
@@ -27,6 +27,8 @@ export function fromAuthor<T extends AuthorQuestion>(q: T, topic: string, label?
     topic: own ?? topic,
     key: `${head}|${body}|${ans}`,
     head,
+    // Her heads are HTML at times (a highlighted root, a word kept on one line).
+    headHtml: head.includes("<"),
     body: body ? <Html html={body} /> : <div style={{ blockSize: 12 }} />,
     opts,
     ans,

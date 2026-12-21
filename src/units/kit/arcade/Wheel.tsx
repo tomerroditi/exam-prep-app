@@ -12,8 +12,11 @@ const COLORS = ["#ff8fae", "#a78bfa", "#6cc4f0", "#7fd796", "#f2c94c", "#ffa66b"
 export default function Wheel({ config, level, onFinish, onHelp }: ActivityProps & { config: ArcadeConfig }) {
   const { c } = useKit();
   const later = useTimers();
-  const [plan] = useState(() => config.wheel(level));
-  const labels = config.wheelLabels;
+  // Labels first: a unit whose labels change by level picks them, then asks about the same ones.
+  const [{ labels, plan }] = useState(() => {
+    const labels = typeof config.wheelLabels === "function" ? config.wheelLabels(level) : config.wheelLabels;
+    return { labels, plan: config.wheel(level) };
+  });
   const seg = 360 / labels.length;
   const [i, setI] = useState(0);
   const [rot, setRot] = useState(0);

@@ -166,7 +166,7 @@ describe("the persons games", () => {
   it("stops the wheel on a pronoun and asks for its form", () => {
     for (const level of LEVELS)
       for (const spin of personsArcade.wheel(level)) {
-        expect(personsArcade.wheelLabels[spin.g]).toBe(spin.chips[0][0]);
+        expect((personsArcade.wheelLabels as string[])[spin.g]).toBe(spin.chips[0][0]);
         valid(spin.q);
       }
   });
