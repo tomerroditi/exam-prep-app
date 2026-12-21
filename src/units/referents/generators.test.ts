@@ -1,119 +1,116 @@
-import { describe, expect, it, vi } from "vitest";
-import { COMPLETE, IS_REFERENT, JOIN, MARK, NUMBER, PAIRS, PASSAGE, PASSAGE_ITEMS, PASSAGE_OPTIONS, SPLIT, STORIES, SYNONYM, WHO, clean, sameTwoWords } from "../../content/referents";
-import type { Attempt } from "../../data/types";
-import { allLevelsPassed, buildProgress, passedCount } from "../../domain/progress";
-import { ACTIVITIES, PARTS, ROUND } from "./config";
-import { GENERATORS, mixedQuestions } from "./generators";
+import { describe, expect, it } from "vitest";
+import { BANK, MARK, READ, cleanW, memoryScore, possessives, refIdx, sameTwoWords, strip } from "../../content/referents";
+import { LEVEL_COUNT } from "./config";
+import { GENERATORS, mixedQuestions, referentsArcade } from "./generators";
 import { RULES } from "./rules";
 
-// The strings module starts i18n, which needs a browser. The questions only need distinct texts.
-vi.mock("../../content/referents/strings", () => ({ c: (key: string) => key, cList: () => [] }));
-
-const QUIZZES = ["complete", "isref", "synonym", "number", "join"] as const;
+const LEVELS = Array.from({ length: LEVEL_COUNT }, (_, i) => i);
+const QUIZZES = ["fill", "isit", "syn", "num", "join"] as const;
+const rounds = (id: (typeof QUIZZES)[number], level: number) => Array.from({ length: 30 }, () => GENERATORS[id](level));
+const valid = (q: { opts: string[]; ans: string; after: string }) => {
+  expect(q.opts).toContain(q.ans);
+  expect(q.opts.length).toBeGreaterThanOrEqual(2);
+  expect(new Set(q.opts).size).toBe(q.opts.length);
+  expect(q.opts.join() + q.after).not.toContain("undefined");
+};
 
 describe("the referents content", () => {
-  it("marks, in every sentence of part A, words that are in the sentence", () => {
-    expect(MARK).toHaveLength(10);
-    for (const q of MARK) {
-      const words = q.s.split(" ").map(clean);
-      expect(q.t.length).toBeGreaterThan(0);
-      for (const referent of q.t) expect(words).toContain(referent);
-    }
-  });
-
-  it("accepts a part B answer with or without the leading ה, and nothing else", () => {
-    expect(SPLIT).toHaveLength(7);
-    expect(sameTwoWords("הכדור שלו", "  כדור   שלו ")).toBe(true);
-    expect(sameTwoWords("הכדור שלו", "הכדור שלה")).toBe(false);
-    expect(sameTwoWords("הכדור שלו", "כדורו")).toBe(false);
-    const classroom = SPLIT.find((q) => q.w === "כיתתן")!;
-    expect([classroom.a, ...(classroom.alt ?? [])].some((a) => sameTwoWords(a, "הכתה שלהן"))).toBe(true);
-  });
-
-  it("asks, in part C, about words that are marked in the passage, in the order they appear", () => {
-    const marked = [...PASSAGE.matchAll(/\[(.+?)\]/g)].map((m) => m[1]);
-    expect(PASSAGE_ITEMS.map((item) => item.w)).toEqual(marked);
-    for (const item of PASSAGE_ITEMS) {
-      expect(PASSAGE_OPTIONS[item.a]).toBeTruthy();
-      expect(PASSAGE).toContain(item.ref);
-    }
-  });
-
-  it("points, in 'who is it?', at words of the sentence other than the referent", () => {
-    for (const q of WHO) {
-      const words = q.s.split(" ");
-      expect(q.m).toBeLessThan(words.length);
-      expect(q.a.length).toBeGreaterThan(0);
-      for (const k of q.a) {
-        expect(k).toBeLessThan(words.length);
-        expect(k).not.toBe(q.m);
+  it("finds, in the first sentence, the word each referent means", () => {
+    for (const level of LEVELS) {
+      expect(BANK[level].length).toBeGreaterThan(7);
+      for (const item of BANK[level]) {
+        expect(item[1]).toMatch(/\{.+?\}/);
+        expect(refIdx(item).length).toBeGreaterThan(0);
       }
     }
   });
 
-  it("has one gap and a right answer among different options in every gap sentence", () => {
-    for (const item of [...COMPLETE, ...SYNONYM, ...NUMBER]) {
-      expect(item.s.split("{}")).toHaveLength(2);
-      expect(item.o[item.a]).toBeTruthy();
-      expect(new Set(item.o).size).toBe(item.o.length);
-    }
-    for (const item of JOIN) expect(new Set(item.o).size).toBe(3);
-    for (const item of IS_REFERENT) expect(item.s.match(/\{.+?\}/g)).toHaveLength(1);
+  it("marks referents that are in their sentence", () => {
+    for (const level of LEVELS)
+      for (const [sentence, referents] of MARK[level]) {
+        const words = sentence.split(" ").map(cleanW);
+        for (const r of referents.split(",")) expect(words).toContain(strip(r.trim()));
+      }
   });
 
-  it("has eight memory pairs and stories with three different choices in every gap", () => {
-    expect(PAIRS).toHaveLength(8);
-    expect(new Set(PAIRS.flat()).size).toBe(16);
-    for (const story of STORIES) {
-      const gaps = [...story.p.matchAll(/\[\[(.+?)\]\]/g)];
-      expect(gaps.length).toBeGreaterThan(0);
-      for (const [, gap] of gaps) expect(new Set(gap.split("|")).size).toBe(3);
+  it("has two passages with slots and questions at every level", () => {
+    for (const level of LEVELS) {
+      expect(READ[level]).toHaveLength(2);
+      for (const passage of READ[level]) {
+        expect(passage.p).toMatch(/\[\[.+?\|.+?\]\]/);
+        expect(passage.q.length).toBeGreaterThan(0);
+      }
     }
+  });
+
+  it("splits possessives into two words, and accepts the answer without the article", () => {
+    for (const level of LEVELS) {
+      const pairs = possessives(level, 6);
+      expect(pairs).toHaveLength(6);
+      for (const p of pairs) expect(p.full.split(" ")).toHaveLength(2);
+    }
+    expect(sameTwoWords("  הכובע   שלו ", "כובע שלו")).toBe(true);
+    expect(sameTwoWords("הכובע שלה", "הכובע שלו")).toBe(false);
+  });
+
+  it("scores the memory game by its tries, between 40 and 100", () => {
+    expect(memoryScore(6)).toBe(100);
+    expect(memoryScore(14)).toBe(80);
+    expect(memoryScore(40)).toBe(40);
   });
 });
 
 describe("the referents questions", () => {
-  it("builds rounds of eight whose answer is one of the different options", () => {
-    for (const id of QUIZZES)
-      for (let n = 0; n < 20; n++) {
-        const round = GENERATORS[id]();
-        expect(round).toHaveLength(ROUND);
-        expect(new Set(round.map((q) => q.key)).size).toBe(ROUND);
-        for (const q of round) {
-          expect(q.opts).toContain(q.ans);
-          expect(new Set(q.opts).size).toBe(q.opts.length);
-          expect(q.after).not.toContain("undefined");
+  it("builds rounds whose answer is one of its different options", () => {
+    for (const level of LEVELS)
+      for (const id of QUIZZES)
+        for (const round of rounds(id, level)) {
+          expect(round.length).toBeGreaterThan(0);
+          round.forEach(valid);
         }
-      }
   });
 
   it("mixes a bonus round of the size asked, without a repeat", () => {
-    for (const count of [9, 10])
-      for (let n = 0; n < 20; n++) {
-        const round = mixedQuestions(0, count);
-        expect(round).toHaveLength(count);
-        expect(new Set(round.map((q) => q.key)).size).toBe(count);
-      }
+    for (const level of LEVELS) {
+      const round = mixedQuestions(level, 10);
+      expect(round).toHaveLength(10);
+      expect(new Set(round.map((q) => q.key)).size).toBe(10);
+    }
+  });
+
+  it("counts fifteen scored activities, three to open a level, and greys repeats", () => {
+    expect(RULES.scoredIds).toHaveLength(15);
+    expect(RULES.need).toBe(3);
+    expect(RULES.stars).toEqual([6, 9]);
+    expect(RULES.blockRepeats).toBe(true);
   });
 });
 
-describe("the referents rules", () => {
-  let n = 0;
-  const attempt = (activityId: string, score: number): Attempt => ({ id: String(++n), studentId: "s", unitId: "u", activityId, level: 0, score, correct: 0, total: 0, topics: {}, createdAt: "2026-01-01T00:00:00Z" });
-
-  it("has one level, finished by the three parts of the worksheet", () => {
-    expect(RULES.levelCount).toBe(1);
-    expect(RULES.scoredIds).toEqual(["mark", "split", "passage"]);
-    expect(RULES.need).toBe(3);
-    expect(allLevelsPassed(buildProgress(PARTS.map((id) => attempt(id, 70)), RULES), RULES)).toBe(true);
+describe("the referents games", () => {
+  it("gives the monster mistakes to fix and the race questions", () => {
+    for (const level of LEVELS)
+      for (let n = 0; n < 10; n++) {
+        for (const q of referentsArcade.fix(level, 14)) {
+          valid(q);
+          expect(q.say).toContain("bad-w");
+        }
+        const race = referentsArcade.race(level, 14);
+        expect(race.length).toBeGreaterThanOrEqual(10);
+        race.forEach(valid);
+      }
   });
 
-  it("saves the extra games without counting them toward finishing", () => {
-    const games = ACTIVITIES.filter((a) => a.scored && !PARTS.includes(a.id));
-    expect(games).toHaveLength(8);
-    const p = buildProgress(games.map((a) => attempt(a.id, 100)), RULES);
-    expect(passedCount(p, 0, RULES)).toBe(0);
-    expect(allLevelsPassed(p, RULES)).toBe(false);
-    expect(p.best[0].memory).toBe(100);
+  it("fills three fishing rounds with fish to catch", () => {
+    for (const level of LEVELS) {
+      const fish = referentsArcade.fish(level);
+      expect(fish).toHaveLength(3);
+      for (const round of fish) expect(round.list.some((f) => f.ok)).toBe(true);
+    }
+  });
+
+  it("asks a question for each spin of the wheel, and has four locks", () => {
+    for (const level of LEVELS) for (const spin of referentsArcade.wheel(level)) valid(spin.q);
+    expect(referentsArcade.locks).toHaveLength(4);
+    for (const level of LEVELS) for (const lock of referentsArcade.locks) lock(level).forEach(valid);
   });
 });

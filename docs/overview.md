@@ -140,6 +140,16 @@ Decided on 12 December 2026, in this order. Each step is one pull request.
    an answer: it is checked in the browser and never saved, only right or wrong is. The page's
    code also held free-writing tasks ("write a sentence of your own") that its menu no longer
    reached; they are not ported, and the app does not save text a child writes.
+7. **The author's new versions** of persons, connectives and referents (December 2026). Each now
+   has three levels, her lesson, her question kinds and her five games (the monster fight,
+   fishing, the spaceship race, the wheel and the escape room, shared in `src/units/kit/arcade/`).
+   Her generators run as she wrote them (`*.raw.ts`) and `fromAuthor` hands their questions to
+   the kit. A task passed at an easier level is greyed at the harder ones, as on her pages.
+   Referents replaced its one-level worksheet with these; attempts of its old activities stay
+   in the database but no longer show. Left out, as with the earlier ports: her name-and-class
+   sign-in, her saving on the device, the results form and the WhatsApp report (the class's
+   progress page replaces them), Google Fonts, and the avatar collection (new stored state about
+   a child).
 
 ## Architecture
 

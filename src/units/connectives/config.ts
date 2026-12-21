@@ -1,8 +1,8 @@
 import type { Category } from "../../content/connectives";
 import type { KitActivity } from "../kit/types";
 
-export type ActivityId = "learn" | "fill" | "classify" | "relation" | "tf" | "read";
-export type QuizId = "fill" | "classify" | "relation" | "tf";
+export type ActivityId = "learn" | "monster" | "fishing" | "race" | "wheel" | "escape" | "fill" | "classify" | "relation" | "tf" | "read";
+export type { QuizId } from "../../content/connectives";
 
 export interface ActivityDef extends KitActivity {
   id: ActivityId;
@@ -10,7 +10,12 @@ export interface ActivityDef extends KitActivity {
 }
 
 export const ACTIVITIES: ActivityDef[] = [
-  { id: "learn", icon: "📖", bg: "#fff0a8", color: "#f2c94c", scored: false },
+  { id: "learn", icon: "📖", bg: "#fff0a8", color: "#f2c94c", scored: false, wide: true },
+  { id: "monster", icon: "👾", bg: "#eadfff", color: "#a78bfa", scored: true, game: true, wide: true },
+  { id: "fishing", icon: "🎣", bg: "#d4f1ff", color: "#6cc4f0", scored: true, game: true },
+  { id: "race", icon: "🚀", bg: "#dfe0ff", color: "#8f8bea", scored: true, game: true },
+  { id: "wheel", icon: "🎡", bg: "#ffe9f0", color: "#f59ab8", scored: true, game: true },
+  { id: "escape", icon: "🔐", bg: "#ffe0cc", color: "#ffa66b", scored: true, game: true },
   { id: "fill", icon: "✏️", bg: "#d4f1ff", color: "#6cc4f0", scored: true },
   { id: "classify", icon: "🧺", bg: "#eadfff", color: "#a78bfa", scored: true },
   { id: "relation", icon: "🔗", bg: "#ffe0cc", color: "#ffa66b", scored: true },
