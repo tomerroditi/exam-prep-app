@@ -12,6 +12,7 @@ import { personsUnit } from "./persons/unit";
 import { referentsUnit } from "./referents/unit";
 import { rootsUnit } from "./roots/unit";
 import { homonymsUnit } from "./homonyms/unit";
+import { numbersUnit } from "./numbers/unit";
 import { tnufaUnit } from "./tnufa/unit";
 import type { SubjectDef, UnitDef } from "./types";
 
@@ -28,7 +29,7 @@ export const SUBJECTS: SubjectDef[] = [
 ];
 
 /** Every unit that can be played. A unit also needs its `units` row in a migration. */
-export const UNITS: UnitDef[] = [nounsUnit, connectivesUnit, personsUnit, referentsUnit, rootsUnit, homonymsUnit, building4Unit, building5Unit, hanukkahUnit, ...HOLIDAY_UNITS, tnufaUnit];
+export const UNITS: UnitDef[] = [nounsUnit, connectivesUnit, personsUnit, referentsUnit, rootsUnit, homonymsUnit, numbersUnit, building4Unit, building5Unit, hanukkahUnit, ...HOLIDAY_UNITS, tnufaUnit];
 
 export const unitById = (id: string): UnitDef | undefined => UNITS.find((u) => u.id === id);
 export const subjectById = (id: string): SubjectDef | undefined => SUBJECTS.find((s) => s.id === id);

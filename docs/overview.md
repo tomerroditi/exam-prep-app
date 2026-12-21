@@ -160,6 +160,10 @@ Decided on 12 December 2026, in this order. Each step is one pull request.
    with its own lesson: her question kinds, the five shared games (the wheel twice), and two
    games of her own (the doors and the mailboxes) with the memory game. Left out as before: her
    sign-in, saving, results form, WhatsApp report, avatars and Google Fonts.
+10. **The number name** (שם המספר). Built. Three levels and thirteen scored tasks: her lesson,
+    her question kinds (counting a picture, the animals' queue, a sentence to complete, masculine
+    or feminine, what a number is for), the five shared games, her number trains and the memory
+    game. Left out as before.
 
 ## Architecture
 

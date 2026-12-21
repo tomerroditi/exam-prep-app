@@ -853,12 +853,17 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 
 /* A heading inside the task list, where a unit splits its tasks into parts (`KitActivity.section`). */
 .acts>.act-sec{grid-column:1/-1;margin-block-start:14px;padding:10px 16px;background:#fff;border-radius:18px;border-inline-start:8px solid #7c5cff;box-shadow:0 4px 0 #e6daf7}.act-sec h2{margin:0}.act-sec p{margin:2px 0 0}
-/* Homonyms unit (מילים הומוגרפיות והומופוניות): the author's doors and mailboxes. Prefixed hm- where a name could meet another unit's. */
+/* The author's two-choice games (`PickRound`): doors, mailboxes, trains. Then her homonyms unit's own names (hm-). */
 .trk{background:#fff;border-radius:12px;padding:6px 12px}
 .nq,.bigword.nq{font-family:var(--font-body);font-weight:600}.mt td.nq{font-size:20px}
-.hm-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.hm-pk{border:none;font:inherit;color:#2b2d5c;padding:12px 8px 16px;display:flex;flex-direction:column;align-items:center;gap:4px;min-block-size:44px;transition:transform .2s}.hm-pk .pz{font-size:46px;line-height:1.2}.hm-pk b{font-size:29px;line-height:1.5}.hm-pk small{font-size:15px;line-height:1.35}
-.hm-picks.doors .hm-pk{border-radius:90px 90px 14px 14px;background:linear-gradient(#ffcf9e,#f5a55a);box-shadow:0 6px 0 #b9702e;padding-block-start:26px}.hm-picks.boxes .hm-pk{border-radius:22px 22px 12px 12px;background:linear-gradient(#9fdcff,#5fb8ef);box-shadow:0 6px 0 #2f86bd}
-.hm-pk.yes{outline:5px solid #22a35a;transform:scale(1.03)}.hm-pk.nope{outline:5px solid #ef4b5f;opacity:.75}.hm-pk:disabled{cursor:default}
+.pk-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.pk{border:none;font:inherit;color:#2b2d5c;padding:12px 8px 16px;display:flex;flex-direction:column;align-items:center;gap:4px;min-block-size:44px;transition:transform .2s}.pk .pz{font-size:46px;line-height:1.2}.pk b{font-size:29px;line-height:1.5}.pk small{font-size:15px;line-height:1.35}
+.pk-row.doors .pk{border-radius:90px 90px 14px 14px;background:linear-gradient(#ffcf9e,#f5a55a);box-shadow:0 6px 0 #b9702e;padding-block-start:26px}.pk-row.boxes .pk{border-radius:22px 22px 12px 12px;background:linear-gradient(#9fdcff,#5fb8ef);box-shadow:0 6px 0 #2f86bd}
+.pk.yes{outline:5px solid #22a35a;transform:scale(1.03)}.pk.nope{outline:5px solid #ef4b5f;opacity:.75}.pk:disabled{cursor:default}
 .hm-letter{background:#fffdf4;border:2px dashed #e4c98b;border-radius:14px;padding:16px;margin-block-start:10px;font-size:21px;line-height:1.7}
-@media(prefers-reduced-motion:reduce){.hm-pk{transition:none}.hm-pk.yes{transform:none}}
-.hm-face{display:contents}
+@media(prefers-reduced-motion:reduce){.pk{transition:none}.pk.yes{transform:none}}
+.pk-face{display:contents}
+.pk-row.trains .pk{border-radius:16px 34px 12px 12px;background:linear-gradient(#ffd7a8,#ffb066);box-shadow:0 6px 0 #c9762b}.pk-row.trains .pk+.pk{background:linear-gradient(#c9e9ff,#86c9f5);box-shadow:0 6px 0 #3f8fc4}.pk-row.trains .pk b{font-size:23px}
+/* Numbers unit (שם המספר): her lesson's tables, the counting picture and the animals' queue. Prefixed nm- where a name could meet another unit's. */
+#lrM .mt td,#lrF .mt td{font-size:19px}.ref-kinds.one{grid-template-columns:1fr;margin-block-start:10px}.nm-num{font-style:normal;display:inline-flex;width:30px;height:30px;border-radius:50%;background:#7c5cff;color:#fff;align-items:center;justify-content:center;margin-inline-end:4px}.hh{color:#e11d48;font-size:1.12em}
+.nm-pic{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;background:#f3fbff;border:3px solid #cfe8f7;border-radius:18px;padding:14px;margin:10px 0;font-size:42px;line-height:1.2}.nm-pic.many{font-size:32px;gap:4px 10px;max-width:320px;margin-inline:auto}
+.nm-line{display:flex;flex-wrap:wrap;gap:8px;background:#f1fbf0;border-radius:18px;padding:12px;margin:10px 0}.nm-line>b{flex-basis:100%;font-size:15px}.nm-line span{display:flex;flex-direction:column;align-items:center;font-size:33px;line-height:1.2;min-width:56px}.nm-line small{font-size:13px}

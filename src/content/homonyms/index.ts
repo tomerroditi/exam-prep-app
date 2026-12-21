@@ -1,5 +1,6 @@
 // Typed access to the "homonyms" unit content (Hebrew, grade 4): מילים הומוגרפיות והומופוניות.
 // The raw file is a verbatim port; this file is the only place that knows its shapes.
+import type { PickStep } from "../../units/kit/PickRound";
 import * as raw from "./data.raw";
 
 export const UNIT_ID = "he-homonyms-grade4";
@@ -23,13 +24,6 @@ export interface RawQuestion {
 }
 export type QuizId = "mean" | "twin" | "twinP" | "write" | "kind" | "nm" | "gw";
 
-/** One step of the doors or the mailboxes: the sentence (HTML), two doors or boxes, and the explanation. */
-export interface PickStep {
-  cls: "doors" | "boxes";
-  top: string;
-  opts: { ok: boolean; html: string }[];
-  after: string;
-}
 
 /** Four passages per level, with `[[answer|distractor]]` where a word is chosen. */
 export const READ = raw.READ as unknown as { t: string; p: string; q: { q: string; a: string; d: string[] }[] }[][];
@@ -52,7 +46,7 @@ export const GAME = raw.GAME as unknown as {
   wheel: (level: number, kind: WheelKind) => { g: number; chips: [string, string][]; q: RawQuestion }[];
 };
 
-/** A round of the doors (which reading) and of the mailboxes (which spelling). */
+/** A round of the doors (the kit's two-choice game) (which reading) and of the mailboxes (which spelling). */
 export const doorsRound = raw.doorsRound as unknown as (level: number) => PickStep[];
 export const mailRound = raw.mailRound as unknown as (level: number) => PickStep[];
 /** The treasures behind the right doors, in a new order each round. */
