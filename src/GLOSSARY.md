@@ -8,17 +8,19 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | Term | Meaning | In code |
 | --- | --- | --- |
 | **Subject** | A school subject (Hebrew), or the learning buildings ("קומות"), which hold the buildings. Groups units; a student sees a subject when at least one of its units is on for their class. Its name is UI chrome. | `SubjectDef`, `SUBJECTS` |
-| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far, all grade 4 Hebrew: nouns, connectives, persons, tenses and the imperative, referents, roots and word families, building 4, building 5, the Hanukkah building and nineteen more holiday buildings. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
+| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far, all grade 4 Hebrew: nouns, connectives, persons, tenses and the imperative, referents, roots and word families, homographs and homophones, building 4, building 5, the Hanukkah building and nineteen more holiday buildings. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
 | **Unit registry** | The catalogue of subjects and units. Lives in code, because a unit is code. | `src/units/registry.ts` |
 | **Class unit** | A unit switched on for a class by its teacher. A new class starts with every unit of its grade on. | `ClassUnit`, `useClassUnits` |
 | **Activity** | One playable task inside a unit: a quiz type or a game. | `ActivityDef`, `ACTIVITIES`, `KitActivity` |
 | **Unit kit** | The screens most units share, written once: unit home, play frame and result, quiz, class progress, bonus games. A unit hands the kit its content, activities and rules. | `UnitKit`, `KitPages`, `src/units/kit/` |
 | **Mixed round** | A round that takes the same number of questions from each of a unit's question kinds, never the same word or sentence twice. Used by bonus games and the surprise boxes. | `mixRound`, `UnitKit.mixedQuestions` |
 | **Game** | An activity with arcade mechanics (balloons, rabbits, baskets, memory, boxes). | `game: true` |
-| **Arcade games** | The author's five games, shared by the persons, connectives and referents units: the monster fight, fishing, the spaceship race, the wheel and the escape room. A unit hands them its own questions; the roots unit's wheel changes its roots by level. | `ArcadeGame`, `ArcadeConfig`, `src/units/kit/arcade/` |
+| **Arcade games** | The author's five games, shared by the persons, connectives and referents units: the monster fight, fishing, the spaceship race, the wheel and the escape room. A unit hands them its own questions; the roots unit's wheel changes its roots by level, and the homonyms unit plays the wheel twice (how a homograph is read, what a homophone means). | `ArcadeGame`, `ArcadeConfig`, `src/units/kit/arcade/` |
 | **Author question** | A question as the author's own generators build it (HTML body and explanation), turned into a kit question. | `RawQuestion`, `fromAuthor` |
 | **Passage in turn** | Reading passages shown one after another, starting at a random one; kept in memory only. | `nextInTurn` |
-| **Opening screen** | Before a task in the roots unit: how it is played and what to remember, as the author's page shows it. | `Intro`, `acts.<id>.how`, `acts.<id>.rule` |
+| **Opening screen** | Before a task in the roots and homonyms units: how it is played and what to remember, as the author's page shows it. | `Intro`, `acts.<id>.how`, `acts.<id>.rule` |
+| **Task list part** | A heading inside a unit's task list (homographs, homophones, both together), where the author splits her tasks into parts. | `KitActivity.section`, `sections.<id>` |
+| **Lesson** | A unit's explanation page, not scored. A unit with more than one names each lesson as a task (`lesson: true`) and opens it with `?lesson=<id>`. | `KitActivity.lesson`, `UnitKit.Learn` |
 | **Quiz** | An activity made of multiple-choice questions from a generator. | `Quiz`, `GENERATORS` |
 | **Level** | Difficulty within a unit: 0 easy, 1 medium, 2 hard. | `level` |
 | **Round** | One play-through of one activity at one level, start to result screen. | `round` |
