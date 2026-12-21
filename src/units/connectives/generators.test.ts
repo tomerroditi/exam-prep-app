@@ -136,7 +136,7 @@ describe("the connectives games", () => {
     for (const level of LEVELS)
       for (let n = 0; n < 20; n++)
         for (const spin of connectivesArcade.wheel(level)) {
-          expect(connectivesArcade.wheelLabels[spin.g]).toBe(spin.chips[0][0]);
+          expect((connectivesArcade.wheelLabels as string[])[spin.g]).toBe(spin.chips[0][0]);
           valid(spin.q);
         }
   });

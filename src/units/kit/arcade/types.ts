@@ -1,5 +1,5 @@
 // The author's five shared games (monster, fishing, race, wheel, escape room). They are the same
-// games in the referents, persons and connectives units; each unit hands them its own questions.
+// games in the referents, persons, connectives and roots units; each unit hands them its own questions.
 import type { Question } from "../types";
 
 /** A monster question: what the monster says, with the mistake marked (`.bad-w`), as HTML. */
@@ -38,7 +38,8 @@ export interface ArcadeConfig {
   fix: (level: number, count: number) => MonsterQuestion[];
   race: (level: number, count: number) => Question[];
   fish: (level: number) => FishRound[];
-  wheelLabels: string[];
+  /** The wheel's segments, the same at every level or chosen per level (read before `wheel`). */
+  wheelLabels: string[] | ((level: number) => string[]);
   wheel: (level: number) => WheelSpin[];
   /** The four locks of the escape room: each draws its questions from one of the unit's quizzes. */
   locks: [(level: number) => Question[], (level: number) => Question[], (level: number) => Question[], (level: number) => Question[]];

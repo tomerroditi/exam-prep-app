@@ -814,3 +814,39 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 /* Referents: the typed answer in "split into two words". */
 .ref-input{display:block;inline-size:100%;min-block-size:52px;margin-block-start:12px;padding:10px 14px;border:2px solid #d9cfff;border-radius:14px;font:inherit;font-size:22px;text-align:center;background:#fff}
 .ref-input:focus{outline:3px solid #a78bfa;outline-offset:1px}
+
+/* Roots unit (שורשים ומשפחות מילים): the author's own games. Prefixed rt- so they do not meet other units' names. */
+.rl{color:#6d28d9;font-weight:700}
+.big3{font-size:25px}
+.rt-prompt{font-weight:700;margin:6px 0 10px}
+.rt-after{margin-block-start:6px}
+.rt-review,.rt-rule{text-align:start;margin-block-start:10px}
+.rt-hunt{font-size:20px;line-height:2.1;margin-block-end:14px}
+.rt-hw{border:none;background:none;font:inherit;color:var(--ink);padding:3px 4px;border-radius:9px;line-height:1.5;min-block-size:44px}
+.rt-hw.on{background:#ffe066}.rt-hw.yes{background:#c9f5d5;color:#15803d;font-weight:700}.rt-hw.miss{outline:3px dashed #22a35a;font-weight:700}.rt-hw.nope{background:#ffd5db;color:#b91c1c}
+.rt-hw:disabled{color:inherit;cursor:default}
+.rt-gap{display:inline-block;min-inline-size:76px;min-block-size:44px;padding:0 10px;border:2px dashed #a78bfa;border-radius:12px;background:#f7f3ff;font:inherit;font-weight:700;color:#6d28d9;line-height:1.5}
+.rt-gap.full{border-style:solid}.rt-gap.yes{background:#dcfce7;border-color:#22a35a;color:#15803d}.rt-gap.nope{background:#ffe1e5;border-color:#ef4b5f;color:#b91c1c}
+.rt-tiles{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.rt-tile{border:none;border-radius:14px;background:#fff0a8;box-shadow:0 4px 0 #f2c94c;font:inherit;font-weight:700;font-size:19px;padding:8px 16px;min-block-size:46px;color:var(--ink)}
+.rt-tile:disabled{opacity:.3}
+.rt-cave{background:linear-gradient(#5b4632,#8a6a48);border-radius:18px;padding:18px 10px 12px;margin:8px 0 14px;text-align:center;color:#fff}
+.rt-rocks{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.rt-rock{border:none;inline-size:46px;block-size:56px;border-radius:14px 18px 12px 16px;background:linear-gradient(150deg,#d9cdbd,#a89680);box-shadow:0 5px 0 #6e5c47;font-family:'Suez One',serif;font-size:27px;color:#2b2d5c;transition:transform .2s,opacity .2s}
+.rt-rock.off{transform:translateY(16px) scale(.72) rotate(-14deg);opacity:.4}
+.rt-rock.gem{background:linear-gradient(150deg,#b8f5ff,#5ec8f2);box-shadow:0 5px 0 #2a8fc0;animation:rt-gem .5s}
+.rt-rock.dust{background:#ffd9de;box-shadow:0 5px 0 #ef4b5f}
+.rt-rock:disabled{cursor:default}
+@keyframes rt-gem{50%{transform:scale(1.25)}}
+.rt-cart{margin-block-start:14px;font-weight:700;font-size:18px}
+.rt-site{position:relative;block-size:270px;border-radius:22px;overflow:hidden;background:linear-gradient(#bfe6ff,#eefaff);box-shadow:0 6px 0 #9cc9e6;margin:10px 0 16px}
+.rt-ground{position:absolute;bottom:0;inset-inline:0;block-size:26px;background:#8fcf6f}
+.rt-crane{position:absolute;top:8px;inset-inline-start:14px;font-size:46px}
+.rt-stack{position:absolute;bottom:26px;inset-inline:0;display:flex;flex-direction:column;align-items:center;transform-origin:bottom}
+.rt-brick{inline-size:150px;block-size:44px;border-radius:8px;background:var(--b);box-shadow:inset 0 -6px 0 rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;font-family:'Suez One',serif;font-size:20px;color:#2b2d5c}
+.rt-stack.drop .rt-brick:first-child{animation:rt-drop .4s}
+@keyframes rt-drop{from{transform:translateY(-120px)}}
+.rt-stack.shake{animation:rt-tw .7s}
+@keyframes rt-tw{20%{transform:rotate(-5deg)}45%{transform:rotate(5deg)}70%{transform:rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.rt-stack.shake,.rt-stack.drop .rt-brick:first-child,.rt-rock.gem{animation:none}.rt-rock{transition:none}}
+.q-head{font-weight:700;margin-block-start:6px}

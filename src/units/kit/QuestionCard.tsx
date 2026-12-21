@@ -33,7 +33,7 @@ export function QuestionCard({
 
   return (
     <>
-      <div style={{ fontWeight: 700, marginBlockStart: 6 }}>{q.head}</div>
+      {q.headHtml ? <Html className="q-head" html={q.head} /> : <div className="q-head">{q.head}</div>}
       {q.body}
       <div className={`opts ${q.optsClass ?? ""}`}>
         {q.opts.map((o) => (

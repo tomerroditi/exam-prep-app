@@ -150,6 +150,11 @@ Decided on 12 December 2026, in this order. Each step is one pull request.
    sign-in, her saving on the device, the results form and the WhatsApp report (the class's
    progress page replaces them), Google Fonts, and the avatar collection (new stored state about
    a child).
+8. **Roots and word families** (שורשים ומשפחות מילים). Built. Three levels and seventeen scored
+   tasks: her lesson, her question kinds, the five shared games, and four games of her own (the
+   root miners, the family tower, the hidden family, a passage with gaps) with the memory game.
+   Most tasks open with her "how to play" screen. Left out as before: her sign-in, saving, results
+   form, WhatsApp report and avatars.
 
 ## Architecture
 
