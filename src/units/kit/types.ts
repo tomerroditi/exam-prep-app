@@ -20,6 +20,13 @@ export interface KitActivity {
   game?: boolean;
   /** The topic whose explanation helps most with this activity. */
   topic?: string;
+  /** Not scored: opens the unit's lesson page on this lesson (`?lesson=<id>`), for a unit with more than one. */
+  lesson?: boolean;
+  /**
+   * The part of the task list the activity is in. A heading (`sections.<section>.title|sub`) opens
+   * the list where the part changes.
+   */
+  section?: string;
 }
 
 export interface ActivityResult {

@@ -155,6 +155,11 @@ Decided on 12 December 2026, in this order. Each step is one pull request.
    root miners, the family tower, the hidden family, a passage with gaps) with the memory game.
    Most tasks open with her "how to play" screen. Left out as before: her sign-in, saving, results
    form, WhatsApp report and avatars.
+9. **Homographs and homophones** (מילים הומוגרפיות והומופוניות). Built. Three levels and fifteen
+   scored tasks in her three parts (homographs, homophones, both together), each part opening
+   with its own lesson: her question kinds, the five shared games (the wheel twice), and two
+   games of her own (the doors and the mailboxes) with the memory game. Left out as before: her
+   sign-in, saving, results form, WhatsApp report, avatars and Google Fonts.
 
 ## Architecture
 

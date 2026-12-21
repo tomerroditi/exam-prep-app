@@ -12,6 +12,7 @@ import nounsHe from "./content/nouns/strings.he.json";
 import personsHe from "./content/persons/strings.he.json";
 import referentsHe from "./content/referents/strings.he.json";
 import rootsHe from "./content/roots/strings.he.json";
+import homonymsHe from "./content/homonyms/strings.he.json";
 
 export const locales = {
   he: { dir: "rtl", label: "עברית" },
@@ -38,7 +39,7 @@ function applyLocale(locale: string) {
 void i18n.use(initReactI18next).init({
   // `common` is UI chrome, translated per locale. The other namespaces are unit content: each
   // exists only in its content language and is read through c() in content/<unit>/strings.ts.
-  resources: { he: { common: he, nouns: nounsHe, connectives: connectivesHe, persons: personsHe, referents: referentsHe, roots: rootsHe, building4: building4He, building5: building5He, hanukkah: hanukkahHe, ...HOLIDAY_RESOURCES, tnufa: tnufaHe }, en: { common: en } },
+  resources: { he: { common: he, nouns: nounsHe, connectives: connectivesHe, persons: personsHe, referents: referentsHe, roots: rootsHe, homonyms: homonymsHe, building4: building4He, building5: building5He, hanukkah: hanukkahHe, ...HOLIDAY_RESOURCES, tnufa: tnufaHe }, en: { common: en } },
   lng: initialLocale(),
   fallbackLng: "en",
   defaultNS: "common",
