@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 import type { TopicTally } from "../../data/types";
 import { usePlayFx } from "../../rewards/PlayFx";
 import { useKit } from "./context";
@@ -6,6 +6,18 @@ import type { ActivityProps, Passage } from "./types";
 import { record, shuffle } from "./util";
 
 type Part = { text: string } | { blank: number; answer: string; options: string[] };
+
+/** One slot of a passage, for a unit that lets the child choose in its own way instead of a select. */
+export interface SlotChoice {
+  /** The slot's accessible name. */
+  label: string;
+  options: string[];
+  value: string;
+  /** After the check: whether the choice was right. */
+  state: "" | "right" | "wrong";
+  disabled: boolean;
+  onChoose: (option: string) => void;
+}
 
 /** Splits a passage into its text and its `[[answer|distractor|distractor]]` slots. */
 function parse(passage: string): Part[] {
@@ -27,6 +39,7 @@ export default function PassageRound({
   missedNote,
   extra,
   helpTopic,
+  choice,
   onFinish,
   onHelp,
 }: ActivityProps & {
@@ -38,6 +51,8 @@ export default function PassageRound({
   /** A review of the missed answers for the result screen. */
   extra?: (missed: string[]) => ReactNode;
   helpTopic?: string;
+  /** How a slot is chosen; a select of its options when not given. */
+  choice?: (slot: SlotChoice) => ReactNode;
 }) {
   const { c, rules, helpHtml } = useKit();
   const cheer = usePlayFx();
@@ -88,6 +103,17 @@ export default function PassageRound({
           {parts.map((part, i) =>
             "text" in part ? (
               <span key={i}>{part.text}</span>
+            ) : choice ? (
+              <Fragment key={i}>
+                {choice({
+                  label: c("read.blank", { n: part.blank + 1 }),
+                  options: part.options,
+                  value: chosen[part.blank],
+                  state: checked ? (chosen[part.blank] === part.answer ? "right" : "wrong") : "",
+                  disabled: checked,
+                  onChoose: (v) => setChosen((list) => list.map((x, k) => (k === part.blank ? v : x))),
+                })}
+              </Fragment>
             ) : (
               <select
                 key={i}

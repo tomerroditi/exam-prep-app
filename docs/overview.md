@@ -164,6 +164,10 @@ Decided on 12 December 2026, in this order. Each step is one pull request.
     her question kinds (counting a picture, the animals' queue, a sentence to complete, masculine
     or feminine, what a number is for), the five shared games, her number trains and the memory
     game. Left out as before.
+11. **Punctuation** (סימני פיסוק). Built. Three levels and fourteen scored tasks: her lesson,
+    her three games (the voice director, sewing commas, storm in a paragraph), the five shared
+    games, the memory game, her question kinds (the missing sign, who said what, a small sign
+    with a big difference, which sign is needed) and reading with a sign picker. Left out as before.
 
 ## Architecture
 

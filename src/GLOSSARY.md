@@ -8,7 +8,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | Term | Meaning | In code |
 | --- | --- | --- |
 | **Subject** | A school subject (Hebrew), or the learning buildings ("קומות"), which hold the buildings. Groups units; a student sees a subject when at least one of its units is on for their class. Its name is UI chrome. | `SubjectDef`, `SUBJECTS` |
-| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far, all grade 4 Hebrew: nouns, connectives, persons, tenses and the imperative, referents, roots and word families, homographs and homophones, the number name, building 4, building 5, the Hanukkah building and nineteen more holiday buildings. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
+| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far, all grade 4 Hebrew: nouns, connectives, persons, tenses and the imperative, referents, roots and word families, homographs and homophones, the number name, punctuation, building 4, building 5, the Hanukkah building and nineteen more holiday buildings. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
 | **Unit registry** | The catalogue of subjects and units. Lives in code, because a unit is code. | `src/units/registry.ts` |
 | **Class unit** | A unit switched on for a class by its teacher. A new class starts with every unit of its grade on. | `ClassUnit`, `useClassUnits` |
 | **Activity** | One playable task inside a unit: a quiz type or a game. | `ActivityDef`, `ACTIVITIES`, `KitActivity` |
@@ -18,8 +18,8 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Arcade games** | The author's five games, shared by the persons, connectives and referents units: the monster fight, fishing, the spaceship race, the wheel and the escape room. A unit hands them its own questions; the roots unit's wheel changes its roots by level, and the homonyms unit plays the wheel twice (how a homograph is read, what a homophone means). | `ArcadeGame`, `ArcadeConfig`, `src/units/kit/arcade/` |
 | **Author question** | A question as the author's own generators build it (HTML body and explanation), turned into a kit question. | `RawQuestion`, `fromAuthor` |
 | **Passage in turn** | Reading passages shown one after another, starting at a random one; kept in memory only. | `nextInTurn` |
-| **Opening screen** | Before a task in the roots, homonyms and numbers units: how it is played and what to remember, as the author's page shows it. | `Intro`, `acts.<id>.how`, `acts.<id>.rule` |
-| **Two-choice game** | The author's doors, mailboxes and number trains: two big choices, one right, and a prize for a right one. | `PickRound`, `PickStep`, `picks.*` |
+| **Opening screen** | Before a task in the roots, homonyms, numbers and punctuation units: how it is played and what to remember, as the author's page shows it. | `Intro`, `acts.<id>.how`, `acts.<id>.rule` |
+| **Two-choice game** | The author's doors, mailboxes, number trains and voice director (three faces): big choices, one right, and a prize for a right one. | `PickRound`, `PickStep`, `picks.*` |
 | **Task list part** | A heading inside a unit's task list (homographs, homophones, both together), where the author splits her tasks into parts. | `KitActivity.section`, `sections.<id>` |
 | **Lesson** | A unit's explanation page, not scored. A unit with more than one names each lesson as a task (`lesson: true`) and opens it with `?lesson=<id>`. | `KitActivity.lesson`, `UnitKit.Learn` |
 | **Quiz** | An activity made of multiple-choice questions from a generator. | `Quiz`, `GENERATORS` |
@@ -121,7 +121,9 @@ A child is compared only with themself, and nothing is stored to reward them (`d
 | **Page practice** | Practice on a building's floor page (a worksheet, a few multiple-choice questions, a "pick two", an order game): each check saves an attempt of its task, with its topics, without the play screen. | `ChoiceSheet`, `PracticeMC`, `MultiSelect`, `OrderGame` |
 | **Pass quiz** | A floor's pass test (פיץ מעבר): ten questions on one page, a second try for a wrong answer, 10 points each. | `PassQuiz`, `pass1`, `pass3` |
 | **Part** | One of the three sections of the referents worksheet (א׳, ב׳, ג׳). Passing all three finishes the unit. | `PARTS` |
-| **Passage round** | The reading activity two units share: choose the word for each slot of a passage, answer questions about it, check everything at once. | `PassageRound` |
+| **Passage round** | The reading activity units share: choose the word for each slot of a passage, answer questions about it, check everything at once. A unit may choose its own way to pick a slot (punctuation opens a sign picker). | `PassageRound`, `SlotChoice` |
+| **Sewing commas** | Punctuation: tap the gaps between words to put back a sentence's commas, then check. | `Comma`, `COMMA_SENTENCES` |
+| **Storm in a paragraph** | Punctuation: a paragraph's signs blew into a bag; tap a square, then its sign. At the hard level two signs in the bag are spare. | `Storm`, `STORM`, `stormSlots` |
 | **Person** | Who does the action (גוף): first (the speaker, מדבר), second (the one spoken to, נוכח), third (the one spoken about, נסתר), each singular or plural. | `Pronoun`, `PRON`, `GUF`, `GTERM` |
 | **Tense** | When the action happens: past, present, future. The imperative (ציווי) is taught beside them and has only second-person forms. | `Tense`, `T`, `VerbForms` |
 | **Conjugation** | A verb's form for each person and tense (נטייה), computed from the verb's root. | `Verb`, `conjTableHtml` |
