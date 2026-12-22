@@ -2,6 +2,7 @@
 // stores only which units are on for a class (docs/adr/0001). This file and the app shell are
 // the only shared code that may import a specific unit.
 import { groupBySubject, unitIdsForGrade as idsForGrade } from "../domain/catalogue";
+import { adjectivesUnit } from "./adjectives/unit";
 import { building4Unit } from "./building4/unit";
 import { building5Unit } from "./building5/unit";
 import { connectivesUnit } from "./connectives/unit";
@@ -31,7 +32,7 @@ export const SUBJECTS: SubjectDef[] = [
 ];
 
 /** Every unit that can be played. A unit also needs its `units` row in a migration. */
-export const UNITS: UnitDef[] = [nounsUnit, connectivesUnit, personsUnit, referentsUnit, rootsUnit, homonymsUnit, numbersUnit, punctuationUnit, genderUnit, building4Unit, building5Unit, hanukkahUnit, ...HOLIDAY_UNITS, tnufaUnit];
+export const UNITS: UnitDef[] = [nounsUnit, connectivesUnit, personsUnit, referentsUnit, rootsUnit, homonymsUnit, numbersUnit, punctuationUnit, genderUnit, adjectivesUnit, building4Unit, building5Unit, hanukkahUnit, ...HOLIDAY_UNITS, tnufaUnit];
 
 export const unitById = (id: string): UnitDef | undefined => UNITS.find((u) => u.id === id);
 export const subjectById = (id: string): SubjectDef | undefined => SUBJECTS.find((s) => s.id === id);

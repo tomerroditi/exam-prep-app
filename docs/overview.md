@@ -172,6 +172,10 @@ Decided on 12 December 2026, in this order. Each step is one pull request.
     and eleven scored tasks: her lesson, her two games (the kingdoms' gate, the word basket), the
     five shared games, the memory game (singular and plural), her question kinds (complete the
     sentence, the agreement detective) and reading. Left out as before.
+13. **Adjectives** (שם תואר). Built. Three levels and twelve scored tasks: her lesson, her three
+    games (the detective's flashlight, two doors, the basket of descriptions), the five shared
+    games, the memory game (opposites), her question kinds (complete the sentence, the whole
+    phrase) and reading. Left out as before, and her script that bolds "זכר" and "נקבה" on the page.
 
 ## Architecture
 

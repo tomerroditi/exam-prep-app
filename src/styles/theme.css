@@ -888,3 +888,6 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .gn-storm{line-height:2.4;border-color:#a7dfb4}
 .gn-hole{min-inline-size:76px;block-size:44px;border:2px dashed #7fc79a;border-radius:10px;background:#f2fbf4;font:700 18px/1 var(--font-body);color:#1f6b3d;padding:0 8px;margin:0 3px;vertical-align:middle}.gn-hole.full{border-style:solid;background:#e3f8ea}.gn-hole.cur{outline:3px solid #7c5cff;outline-offset:1px;background:#efeaff}.gn-hole.yes{outline:3px solid #22a35a}.gn-hole.nope{outline:3px solid #ef4b5f;background:#ffe9eb;color:#b91c3c}
 .gn-chip{min-block-size:44px;border:0;border-radius:13px;color:#fff;background:#2f9e5b;font:700 18px/1 var(--font-body);padding:0 12px;box-shadow:0 4px 0 #1f7a43}.gn-chip.used{opacity:.15}
+
+/* The author's adjectives unit: the detective's flashlight, a sentence's words as choices. */
+.pk-row.words{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}.pk-row.words .pk{min-block-size:54px;padding:6px 14px;font-size:22px;inline-size:auto;background:#f3efff;border-radius:14px;box-shadow:0 4px 0 #d6ccff;flex-direction:row}.pk-row.words .pz:empty{display:none}
