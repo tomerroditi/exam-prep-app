@@ -26,7 +26,7 @@ describe("adjectives unit", () => {
     for (const L of LEVELS) {
       const qs = mixedQuestions(L, 8);
       expect(qs).toHaveLength(8);
-      expect(new Set(qs.map((q) => q.prompt + q.ans)).size).toBe(8);
+      expect(new Set(qs.map((q) => q.key)).size).toBe(8);
     }
   });
 
