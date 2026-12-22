@@ -168,6 +168,10 @@ Decided on 12 December 2026, in this order. Each step is one pull request.
     her three games (the voice director, sewing commas, storm in a paragraph), the five shared
     games, the memory game, her question kinds (the missing sign, who said what, a small sign
     with a big difference, which sign is needed) and reading with a sign picker. Left out as before.
+12. **Masculine and feminine, singular and plural** (זכר ונקבה, יחיד ורבים). Built. Three levels
+    and eleven scored tasks: her lesson, her two games (the kingdoms' gate, the word basket), the
+    five shared games, the memory game (singular and plural), her question kinds (complete the
+    sentence, the agreement detective) and reading. Left out as before.
 
 ## Architecture
 
