@@ -8,7 +8,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | Term | Meaning | In code |
 | --- | --- | --- |
 | **Subject** | A school subject (Hebrew), or the learning buildings ("קומות"), which hold the buildings. Groups units; a student sees a subject when at least one of its units is on for their class. Its name is UI chrome. | `SubjectDef`, `SUBJECTS` |
-| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far, all grade 4 Hebrew: nouns, connectives, persons, tenses and the imperative, referents, roots and word families, homographs and homophones, the number name, punctuation, masculine and feminine with singular and plural, adjectives, building 4, building 5, the Hanukkah building and nineteen more holiday buildings. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
+| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far, all grade 4 Hebrew: nouns, connectives, persons, tenses and the imperative, referents, roots and word families, homographs and homophones, the number name, punctuation, masculine and feminine with singular and plural, adjectives, synonyms and opposites, building 4, building 5, the Hanukkah building and nineteen more holiday buildings. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
 | **Unit registry** | The catalogue of subjects and units. Lives in code, because a unit is code. | `src/units/registry.ts` |
 | **Class unit** | A unit switched on for a class by its teacher. A new class starts with every unit of its grade on. | `ClassUnit`, `useClassUnits` |
 | **Activity** | One playable task inside a unit: a quiz type or a game. | `ActivityDef`, `ACTIVITIES`, `KitActivity` |
@@ -18,7 +18,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Arcade games** | The author's five games, shared by the persons, connectives and referents units: the monster fight, fishing, the spaceship race, the wheel and the escape room. A unit hands them its own questions; the roots unit's wheel changes its roots by level, and the homonyms unit plays the wheel twice (how a homograph is read, what a homophone means). | `ArcadeGame`, `ArcadeConfig`, `src/units/kit/arcade/` |
 | **Author question** | A question as the author's own generators build it (HTML body and explanation), turned into a kit question. | `RawQuestion`, `fromAuthor` |
 | **Passage in turn** | Reading passages shown one after another, starting at a random one; kept in memory only. | `nextInTurn` |
-| **Opening screen** | Before a task in the roots, homonyms, numbers, punctuation, gender and adjectives units: how it is played and what to remember, as the author's page shows it. | `Intro`, `acts.<id>.how`, `acts.<id>.rule` |
+| **Opening screen** | Before a task in the roots, homonyms, numbers, punctuation, gender, adjectives and synonyms units: how it is played and what to remember, as the author's page shows it. | `Intro`, `acts.<id>.how`, `acts.<id>.rule` |
 | **Two-choice game** | The author's doors, mailboxes, number trains, voice director (three faces), kingdoms' gate, two doors and detective's flashlight: big choices, one right, and a prize for a right one. | `PickRound`, `PickStep`, `picks.*` |
 | **Task list part** | A heading inside a unit's task list (homographs, homophones, both together), where the author splits her tasks into parts. | `KitActivity.section`, `sections.<id>` |
 | **Lesson** | A unit's explanation page, not scored. A unit with more than one names each lesson as a task (`lesson: true`) and opens it with `?lesson=<id>`. | `KitActivity.lesson`, `UnitKit.Learn` |
@@ -123,9 +123,12 @@ A child is compared only with themself, and nothing is stored to reward them (`d
 | **Part** | One of the three sections of the referents worksheet (א׳, ב׳, ג׳). Passing all three finishes the unit. | `PARTS` |
 | **Passage round** | The reading activity units share: choose the word for each slot of a passage, answer questions about it, check everything at once. A unit may choose its own way to pick a slot (punctuation opens a sign picker). | `PassageRound`, `SlotChoice` |
 | **Sewing commas** | Punctuation: tap the gaps between words to put back a sentence's commas, then check. | `Comma`, `COMMA_SENTENCES` |
-| **Word basket** | Gender and number, and adjectives (the basket of descriptions): a paragraph's words fell into a basket; tap a square, then its word. Above the easy level two forms in the basket are spare. | `Basket`, `BASKET`, `basketSlots`, `basketBag` |
-| **Detective's flashlight** | Adjectives: tap the adjective among a sentence's words; a two-choice game with one choice per word. | `Spot`, `spotRound` |
-| **Two doors** | Adjectives: a word goes through the door of the nouns or of the adjectives, for a key. | `Kind`, `kindRound` |
+| **Word basket** | Gender and number, adjectives (the basket of descriptions), and synonyms and opposites: a paragraph's words fell into a basket; tap a square, then its word. Above the easy level two words in the basket are spare (in synonyms, each hole is `{word|spare}`). | `Basket`, `BASKET`, `basketSlots`, `basketBag` |
+| **Detective's flashlight** | Adjectives, and synonyms and opposites: tap the adjective (or the synonym or opposite) among a sentence's words; a two-choice game with one choice per word. | `Spot`, `spotRound` |
+| **Two doors** | Adjectives: a word goes through the door of the nouns or of the adjectives, for a key. Synonyms and opposites: a pair goes through the door of the synonyms or of the opposites. | `Kind`, `kindRound` |
+| **Jumping frog** | Synonyms and opposites: the frog jumps to the lily pad with the word asked for; a wrong pad sinks. | `Frog`, `frogRound`, `PairQuestion` |
+| **Matching threads** | Synonyms and opposites: two boards of five pairs (opposites, then synonyms); tap a word, then its partner, and a thread joins them. A pair joined on the first try scores. | `Match`, `matchBoards` |
+| **Pop the balloon** | Synonyms and opposites: four balloons float up; pop the one with the word asked for before they fly off. With reduced motion they stand still. | `Balloon`, `balloonRound` |
 | **Kingdoms' gate** | Gender and number: a word at the gate goes into the kingdom of the masculine or of the feminine, for a crown. | `King`, `kingRound` |
 | **Storm in a paragraph** | Punctuation: a paragraph's signs blew into a bag; tap a square, then its sign. At the hard level two signs in the bag are spare. | `Storm`, `STORM`, `stormSlots` |
 | **Person** | Who does the action (גוף): first (the speaker, מדבר), second (the one spoken to, נוכח), third (the one spoken about, נסתר), each singular or plural. | `Pronoun`, `PRON`, `GUF`, `GTERM` |
