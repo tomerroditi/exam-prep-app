@@ -176,6 +176,11 @@ Decided on 12 December 2026, in this order. Each step is one pull request.
     games (the detective's flashlight, two doors, the basket of descriptions), the five shared
     games, the memory game (opposites), her question kinds (complete the sentence, the whole
     phrase) and reading. Left out as before, and her script that bolds "זכר" and "נקבה" on the page.
+14. **Synonyms and opposites** (מילים נרדפות והפכים). Built. Three levels and twelve scored tasks:
+    her lesson, her six games (two doors, the detective's flashlight, the word basket, the jumping
+    frog, the matching threads, pop the balloon), the monster and the escape room, the memory game,
+    her question kinds (what the word means, which synonym fits) and reading. Left out as before,
+    and her script that bolds "נרדפת" and "הפך" on the page.
 
 ## Architecture
 
