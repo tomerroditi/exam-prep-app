@@ -1,7 +1,7 @@
 // Reward sounds, made in the browser with WebAudio: no audio files to download, cache or license,
 // and nothing fetched from a third party (docs/adr/0003). Every sound is a few short notes.
 
-export type SoundName = "right" | "wrong" | "streak" | "win" | "fanfare" | "sticker" | "tap";
+export type SoundName = "right" | "wrong" | "streak" | "win" | "fanfare" | "sticker" | "tap" | "pair";
 
 interface Note {
   /** Hz. */
@@ -32,6 +32,9 @@ const SOUNDS: Record<SoundName, Note[]> = {
   ],
   sticker: [{ f: G5, at: 0, len: 0.07 }, { f: E6, at: 0.08, len: 0.2, wave: "sine" }],
   tap: [{ f: 880, at: 0, len: 0.04, vol: 0.4 }],
+  // A pair found in the memory game: two bright notes, one for each card, and a sparkle above
+  // them, so it is told apart from an ordinary right answer.
+  pair: [{ f: G5, at: 0, len: 0.09 }, { f: G5, at: 0.1, len: 0.09 }, { f: E6, at: 0.2, len: 0.26, wave: "sine" }, { f: C6, at: 0.2, len: 0.26, vol: 0.5 }],
 };
 
 // Loud enough to hear over a classroom from a phone's speaker; a wrong answer stays softer (its `vol`).

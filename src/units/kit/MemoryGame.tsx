@@ -57,8 +57,8 @@ export default function MemoryGame({
     const nextMoves = moves + 1;
     setMoves(nextMoves);
     if (first.pair === second.pair) {
-      // Only a found pair is celebrated: turning over two cards that do not match is how the game is played, not a mistake.
-      cheer.right(el);
+      // Only a found pair is celebrated, with a sound of its own: turning over two cards that do not match is how the game is played, not a mistake.
+      cheer.right(el, "pair");
       record(tally.current, topic, true);
       const nextDone = new Set(done).add(first.pair);
       setDone(nextDone);
