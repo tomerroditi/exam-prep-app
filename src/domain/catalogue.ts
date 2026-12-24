@@ -26,3 +26,15 @@ export function groupBySubject<S extends { id: string }, U extends CatalogueUnit
 export function orderForGrade<U extends CatalogueUnit>(units: U[], grade: number): U[] {
   return [...units].sort((a, b) => Number(b.grade === grade) - Number(a.grade === grade) || a.grade - b.grade);
 }
+
+/**
+ * The catalogue an environment shows: with a release list, only the units on it, and only the
+ * subjects that still have a unit. With none (`null`), everything. A class may still have a
+ * held-back unit switched on in the database; `groupBySubject` leaves it out.
+ */
+export function releasedOnly<S extends { id: string }, U extends CatalogueUnit>(subjects: S[], units: U[], releasedIds: readonly string[] | null): { subjects: S[]; units: U[] } {
+  if (releasedIds === null) return { subjects, units };
+  const released = new Set(releasedIds);
+  const kept = units.filter((u) => released.has(u.id));
+  return { subjects: subjects.filter((s) => kept.some((u) => u.subjectId === s.id)), units: kept };
+}

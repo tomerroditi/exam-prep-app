@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupBySubject, orderForGrade, unitIdsForGrade } from "./catalogue";
+import { groupBySubject, orderForGrade, releasedOnly, unitIdsForGrade } from "./catalogue";
 
 const subjects = [{ id: "hebrew" }, { id: "math" }];
 const units = [
@@ -44,5 +44,19 @@ describe("orderForGrade", () => {
   it("puts the class's own grade first, then the rest by grade", () => {
     const mixed = [units[2], { id: "letters-1", subjectId: "hebrew", grade: 1 }, units[0]];
     expect(orderForGrade(mixed, 4).map((u) => u.id)).toEqual(["nouns-4", "letters-1", "verbs-5"]);
+  });
+});
+
+describe("releasedOnly", () => {
+  it("keeps every unit when there is no release list", () => {
+    expect(releasedOnly(subjects, units, null)).toEqual({ subjects, units });
+  });
+
+  it("keeps only the released units, and the subjects that still have one", () => {
+    expect(releasedOnly(subjects, units, ["nouns-4", "verbs-5"])).toEqual({ subjects: [subjects[0]], units: [units[0], units[2]] });
+  });
+
+  it("keeps catalogue order, not the order of the release list", () => {
+    expect(releasedOnly(subjects, units, ["verbs-5", "nouns-4"]).units.map((u) => u.id)).toEqual(["nouns-4", "verbs-5"]);
   });
 });
