@@ -18,3 +18,6 @@ stored about a child, and no reward shows one child another child's results.
 - Sound is on by default with a mute button on the student pages, remembered on the device. A
   teacher can silence a whole class; students in that class get no sound and no mute button.
 - Sounds are generated in the browser. No audio files, nothing from a third party.
+- On iPhones the sounds play even when the phone is on silent (the page declares that it plays
+  media), because children did not hear them otherwise. The class switch and the mute button are
+  the ways to silence them.
