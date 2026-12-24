@@ -49,6 +49,12 @@ describe("playSound", () => {
     expect(FakeContext.instances[0].started).toEqual(["note", "note"]);
   });
 
+  it("has a sound of its own for a pair found in the memory game", async () => {
+    const { playSound } = await load();
+    playSound("pair");
+    expect(FakeContext.instances[0].started).toHaveLength(4);
+  });
+
   it("waits for suspended audio to resume, then plays", async () => {
     FakeContext.startState = "suspended";
     const { playSound } = await load();

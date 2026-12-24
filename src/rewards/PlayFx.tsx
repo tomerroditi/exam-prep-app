@@ -2,10 +2,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useTranslation } from "react-i18next";
 import { Mascot, type Mood } from "./Mascot";
 import { useRewards } from "./RewardsProvider";
+import type { SoundName } from "./sound";
 
 /** What an activity tells the celebration layer. `target` is what the child tapped, if anything. */
 export interface PlayFx {
-  right: (target?: Element | null) => void;
+  /** `sound` replaces the usual right-answer sound, as a found pair in the memory game does. */
+  right: (target?: Element | null, sound?: SoundName) => void;
   wrong: (target?: Element | null) => void;
 }
 
@@ -80,11 +82,11 @@ export function PlayFxProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const right = useCallback(
-    (target?: Element | null) => {
+    (target?: Element | null, sound?: SoundName) => {
       const n = ++streakRef.current;
       setStreak(n);
       const big = isMilestone(n);
-      cue(big ? "streak" : "right", big ? [25, 40, 25] : 20);
+      cue(sound ?? (big ? "streak" : "right"), big ? [25, 40, 25] : 20);
       const rect = target?.getBoundingClientRect();
       const burst: Burst = {
         id: nextId.current++,
