@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { playSound, vibrate, type SoundName } from "./sound";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { playSound, unlockSound, vibrate, type SoundName } from "./sound";
 
 // A device preference, like the UI language: it says nothing about who is signed in, so it may
 // stay on a shared classroom device.
@@ -49,6 +49,16 @@ export function RewardsProvider({ allowed, children }: { allowed: boolean; child
     },
     [on],
   );
+  // Every tap lets sound start (and wakes audio an iPhone paused, after a call or a lock), so a
+  // sound that comes a moment after the tap still plays.
+  useEffect(() => {
+    if (!on) return;
+    const events = ["pointerdown", "touchend", "keydown"] as const;
+    for (const e of events) document.addEventListener(e, unlockSound, { capture: true, passive: true });
+    return () => {
+      for (const e of events) document.removeEventListener(e, unlockSound, { capture: true });
+    };
+  }, [on]);
   const value = useMemo(() => ({ allowed, muted, toggleMute, cue }), [allowed, muted, toggleMute, cue]);
   return <RewardsContext.Provider value={value}>{children}</RewardsContext.Provider>;
 }

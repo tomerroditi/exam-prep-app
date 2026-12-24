@@ -34,33 +34,76 @@ const SOUNDS: Record<SoundName, Note[]> = {
   tap: [{ f: 880, at: 0, len: 0.04, vol: 0.4 }],
 };
 
-const MASTER = 0.16;
+// Loud enough to hear over a classroom from a phone's speaker; a wrong answer stays softer (its `vol`).
+const MASTER = 0.32;
 let audio: AudioContext | null = null;
+let unlocked = false;
+
+/** The page's one audio context, made on first use. */
+function context(): AudioContext {
+  if (!audio) {
+    // On iPhones a web page's sound follows the ring switch, so a phone on silent plays nothing.
+    // Saying the page plays media lets the sounds through; the class switch and the mute button
+    // still silence them (docs/adr/0003).
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = "playback";
+    audio = new AudioContext();
+  }
+  return audio;
+}
 
 /**
- * Plays a reward sound. Safe to call anywhere: it does nothing where WebAudio is missing or the
- * browser has not yet seen a tap (browsers only let sound start from one).
+ * Lets sound start. Call it from a tap: browsers, iPhones above all, keep audio suspended until a
+ * page plays something inside one, and a reward sound often comes a moment after the tap.
+ */
+export function unlockSound(): void {
+  try {
+    const ctx = context();
+    if (ctx.state !== "running") void ctx.resume().catch(() => {});
+    if (unlocked) return;
+    const silence = ctx.createBufferSource();
+    silence.buffer = ctx.createBuffer(1, 1, 22050);
+    silence.connect(ctx.destination);
+    silence.start(0);
+    unlocked = true;
+  } catch {
+    // No sound is never an error worth showing a child.
+  }
+}
+
+function schedule(ctx: AudioContext, name: SoundName): void {
+  const start = ctx.currentTime + 0.01;
+  for (const n of SOUNDS[name]) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const t0 = start + n.at;
+    osc.type = n.wave ?? "triangle";
+    osc.frequency.setValueAtTime(n.f, t0);
+    if (n.to) osc.frequency.exponentialRampToValueAtTime(n.to, t0 + n.len);
+    // A quick fade in and out: a note that starts or stops at full volume clicks.
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(MASTER * (n.vol ?? 1), t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + n.len);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + n.len + 0.02);
+  }
+}
+
+/**
+ * Plays a reward sound. Safe to call anywhere: it does nothing where WebAudio is missing. Audio
+ * that is still suspended is resumed first and the sound plays once it runs, so the notes are
+ * not scheduled on a stopped clock and lost.
  */
 export function playSound(name: SoundName): void {
   try {
-    audio ??= new AudioContext();
-    if (audio.state === "suspended") void audio.resume();
-    const start = audio.currentTime + 0.01;
-    for (const n of SOUNDS[name]) {
-      const osc = audio.createOscillator();
-      const gain = audio.createGain();
-      const t0 = start + n.at;
-      osc.type = n.wave ?? "triangle";
-      osc.frequency.setValueAtTime(n.f, t0);
-      if (n.to) osc.frequency.exponentialRampToValueAtTime(n.to, t0 + n.len);
-      // A quick fade in and out: a note that starts or stops at full volume clicks.
-      gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(MASTER * (n.vol ?? 1), t0 + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + n.len);
-      osc.connect(gain).connect(audio.destination);
-      osc.start(t0);
-      osc.stop(t0 + n.len + 0.02);
-    }
+    const ctx = context();
+    if (ctx.state === "running") schedule(ctx, name);
+    else
+      void ctx
+        .resume()
+        .then(() => schedule(ctx, name))
+        .catch(() => {});
   } catch {
     // No sound is never an error worth showing a child.
   }
