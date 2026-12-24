@@ -52,9 +52,48 @@ child.
 - A student sees a subject when at least one of its units is on for their class.
 - Unlock-all, the switch that opens every level, is per class and unit.
 - Units written so far: Hebrew nouns, Hebrew connectives (מילות קישור), persons, tenses and the
-  imperative (גופים, זמנים וציווי), and referents (מאזכרים). The last three were standalone pages
-  by the same author. A port is a real unit: typed content kept verbatim, activities that save
+  imperative (גופים, זמנים וציווי), referents (מאזכרים), building 4 (בניין 4: היכרות עם יורם
+  טהרלב), building 5 (בניין 5: מטיילים עם יורם טהרלב), the Hanukkah building (בניין חנוכה —
+  יחידת חגים) and nineteen more holiday buildings. The last six were standalone pages by the same author. A port is a real unit: typed content kept verbatim, activities that save
   attempts and tally topics, no third-party requests.
+- A unit may be a **building**: its levels are floors with names of their own ("קומה 2"), each
+  floor has its own tasks, and one gate task per floor opens the next (a pass quiz at 85, a
+  "finished" button, a full journal). Its home is a map of the floors. A building offers no
+  bonus games: a floor is not a difficulty level. Buildings have a subject of their own,
+  "קומות", next to Hebrew on the student's home. Building 5 is as on the author's site, with its
+  credits and her design spec (Varela Round, pastel concept cards, verse and chorus cards, no
+  "floor up" buttons, videos as big buttons that open youtube-nocookie.com in a new window rather
+  than embedded): her presentation as an in-app slideshow, her printables (worksheet, travel journal)
+  and the timeline activity and sheet credited to Lior Shaham. Her lesson video waits until it is
+  on YouTube (raw video files are not served). The printables and pictures ship with the unit's
+  pages for now (`src/content/building5/media/`) and move to R2 once media is served from there.
+  Building 4 follows the same template (`src/units/kit/building/`): its referents game is the
+  referents unit, Lior Shaham's three printables (the "about me" card, the song's task cards, the
+  bird research sheets) ship with it and carry her credit, and its two lesson videos wait for
+  YouTube like building 5's. The author's optional photo of the story is left out: nothing on a
+  child's page takes pictures.
+  The Hanukkah building is on the same template. Its practice sits on the floor pages as on her
+  site (worksheets, multiple-choice questions on the four texts, a "pick two", order games), and
+  each check saves an attempt with its topics without leaving the page (`kit/building/Practice.tsx`).
+  Its texts (a comic with her four pictures, a notice, an article, a story) are all hers.
+  Unlike her spec's "nothing is saved", the author chose to keep scores: each attempt saves its
+  score for the teacher's progress page, while text a child types and group names stay unsaved.
+  The holidays of the school year (חגים ומועדים) are a subject of their own, next to "קומות":
+  the Hanukkah building and nineteen more, one per holiday, in the order of her site (Hebrew
+  language day through Ben-Gurion day). She wrote the nineteen on one template, so they are data
+  (`src/content/holidays/<holiday>/`, generated verbatim from her site's source) shown by one
+  renderer (`src/units/kit/holiday/`), with one page module each so a child downloads only the
+  holiday they open. Her family-day story order game showed only half of its six steps on her
+  site (`(i*2+1)%n` repeats when n is even); it uses the seeded mix of her later holiday pages.
+  The Tnufa exam bank (מאגר מבחני תנופה) is a subject of its own: one unit with her twelve
+  practice exams for the national Tnufa reading test, a 90-minute simulation, a language section
+  per exam, a text booklet per exam and a four-week plan, all hers (`src/content/tnufa/`, generated
+  from her site's source). One renderer (`src/units/tnufa/`) shows every exam. Each exam, language
+  section and the simulation saves an attempt; the bank is finished when all twelve exams pass at
+  85. Open answers are checked in the browser for her key points and never saved. Her answer keys
+  and answer sheets show only in the teacher's preview. On her site the right option was almost
+  always the first, so options show in a fixed mixed order; markers in the texts are not kept
+  after leaving the page. Two fixes to her data, approved by her and documented in `src/content/tnufa/index.ts`.
 - A unit may have one level. It then has no level picker: its home shows how many of its
   activities are passed, and finishing it means passing the activities its rules count. Scored
   activities the rules do not count are extra games: saved and shown to the teacher, under
@@ -101,6 +140,60 @@ Decided on 12 December 2026, in this order. Each step is one pull request.
    an answer: it is checked in the browser and never saved, only right or wrong is. The page's
    code also held free-writing tasks ("write a sentence of your own") that its menu no longer
    reached; they are not ported, and the app does not save text a child writes.
+7. **The author's new versions** of persons, connectives and referents (December 2026). Each now
+   has three levels, her lesson, her question kinds and her five games (the monster fight,
+   fishing, the spaceship race, the wheel and the escape room, shared in `src/units/kit/arcade/`).
+   Her generators run as she wrote them (`*.raw.ts`) and `fromAuthor` hands their questions to
+   the kit. A task passed at an easier level is greyed at the harder ones, as on her pages.
+   Referents replaced its one-level worksheet with these; attempts of its old activities stay
+   in the database but no longer show. Left out, as with the earlier ports: her name-and-class
+   sign-in, her saving on the device, the results form and the WhatsApp report (the class's
+   progress page replaces them), Google Fonts, and the avatar collection (new stored state about
+   a child).
+8. **Roots and word families** (שורשים ומשפחות מילים). Built. Three levels and seventeen scored
+   tasks: her lesson, her question kinds, the five shared games, and four games of her own (the
+   root miners, the family tower, the hidden family, a passage with gaps) with the memory game.
+   Most tasks open with her "how to play" screen. Left out as before: her sign-in, saving, results
+   form, WhatsApp report and avatars.
+9. **Homographs and homophones** (מילים הומוגרפיות והומופוניות). Built. Three levels and fifteen
+   scored tasks in her three parts (homographs, homophones, both together), each part opening
+   with its own lesson: her question kinds, the five shared games (the wheel twice), and two
+   games of her own (the doors and the mailboxes) with the memory game. Left out as before: her
+   sign-in, saving, results form, WhatsApp report, avatars and Google Fonts.
+10. **The number name** (שם המספר). Built. Three levels and thirteen scored tasks: her lesson,
+    her question kinds (counting a picture, the animals' queue, a sentence to complete, masculine
+    or feminine, what a number is for), the five shared games, her number trains and the memory
+    game. Left out as before.
+11. **Punctuation** (סימני פיסוק). Built. Three levels and fourteen scored tasks: her lesson,
+    her three games (the voice director, sewing commas, storm in a paragraph), the five shared
+    games, the memory game, her question kinds (the missing sign, who said what, a small sign
+    with a big difference, which sign is needed) and reading with a sign picker. Left out as before.
+12. **Masculine and feminine, singular and plural** (זכר ונקבה, יחיד ורבים). Built. Three levels
+    and eleven scored tasks: her lesson, her two games (the kingdoms' gate, the word basket), the
+    five shared games, the memory game (singular and plural), her question kinds (complete the
+    sentence, the agreement detective) and reading. Left out as before.
+13. **Adjectives** (שם תואר). Built. Three levels and twelve scored tasks: her lesson, her three
+    games (the detective's flashlight, two doors, the basket of descriptions), the five shared
+    games, the memory game (opposites), her question kinds (complete the sentence, the whole
+    phrase) and reading. Left out as before, and her script that bolds "זכר" and "נקבה" on the page.
+14. **Synonyms and opposites** (מילים נרדפות והפכים). Built. Three levels and twelve scored tasks:
+    her lesson, her six games (two doors, the detective's flashlight, the word basket, the jumping
+    frog, the matching threads, pop the balloon), the monster and the escape room, the memory game,
+    her question kinds (what the word means, which synonym fits) and reading. Left out as before,
+    and her script that bolds "נרדפת" and "הפך" on the page.
+15. **Fact and opinion** (עובדה ודעה). Built. Three levels and thirteen scored tasks: her lesson,
+    her four everyday-life games (the newspaper editors, the class group chat, the supermarket, the
+    class assembly), the detective's flashlight, the word basket, the monster and the escape room,
+    the memory game (a fact and an opinion on one subject), her question kinds (fact or opinion,
+    words that give it away, a reasoned opinion) and reading. Left out as before, and her script
+    that bolds "עובדה", "דעה", "הכללה" and "נימוק" on the page. Her code's frog, threads, balloons,
+    train, darts, tower and bubbles are not in her task list, so they are not in the unit.
+16. **Expressions, idioms and proverbs** (ביטויים, ניבים ופתגמים). Built. Three levels and thirteen
+    scored tasks: her lesson, the two doors (literal or figurative), the word basket, the frog, the
+    threads (expressions, then proverbs), the balloons (the missing word), the monster, the escape
+    room, the memory game, her question kinds (expression, proverb or plain phrase; what an
+    expression means; the missing word; which proverb fits) and reading. Left out as before, and
+    her script that bolds "ביטוי", "ניב", "פתגם", "מילולית" and "מושאלת" on the page.
 
 ## Architecture
 
@@ -239,6 +332,12 @@ Supabase projects, production and staging, both in Frankfurt, and one Worker for
   as a workflow artifact first; data backups are Supabase's, which is one more reason for the
   Pro plan before real users.
 - Removals take three releases (add, stop using and mark deprecated, drop), enforced by CI.
+- A release ships every change on `staging`, but production shows only the units the author
+  has released: the list in `src/units/registry.ts` (`PRODUCTION_UNIT_IDS`), read when the
+  production build runs. Staging shows every unit. The first release with the list (December
+  2026) shows twelve Hebrew units; idioms, the buildings, the holidays and Tnufa stay on
+  staging until she releases them. Their `units` rows reach production anyway, which is harmless:
+  a unit that is not in the catalogue is never shown.
 - Staging never holds real children's data and is never filled from production.
 
 ## Payments, later

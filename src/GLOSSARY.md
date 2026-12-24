@@ -7,14 +7,22 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 
 | Term | Meaning | In code |
 | --- | --- | --- |
-| **Subject** | A school subject (Hebrew). Groups units; a student sees a subject when at least one of its units is on for their class. Its name is UI chrome. | `SubjectDef`, `SUBJECTS` |
-| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far, all grade 4 Hebrew: nouns, connectives, persons, tenses and the imperative, and referents. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
+| **Subject** | A school subject (Hebrew), or the learning buildings ("קומות"), which hold the buildings. Groups units; a student sees a subject when at least one of its units is on for their class. Its name is UI chrome. | `SubjectDef`, `SUBJECTS` |
+| **Unit** | One sub-subject of a subject, written for a grade, with its own content, activities and pages. Units so far, all grade 4 Hebrew: nouns, connectives, persons, tenses and the imperative, referents, roots and word families, homographs and homophones, the number name, punctuation, masculine and feminine with singular and plural, adjectives, synonyms and opposites, building 4, building 5, the Hanukkah building and nineteen more holiday buildings. | `UnitDef`, `UNIT_ID`, `src/units/<unit>/` |
 | **Unit registry** | The catalogue of subjects and units. Lives in code, because a unit is code. | `src/units/registry.ts` |
+| **Released unit** | A unit the production site shows. Production shows only the units on the release list; staging shows every unit, so a unit is tried there first. | `PRODUCTION_UNIT_IDS`, `releasedOnly` |
 | **Class unit** | A unit switched on for a class by its teacher. A new class starts with every unit of its grade on. | `ClassUnit`, `useClassUnits` |
 | **Activity** | One playable task inside a unit: a quiz type or a game. | `ActivityDef`, `ACTIVITIES`, `KitActivity` |
 | **Unit kit** | The screens most units share, written once: unit home, play frame and result, quiz, class progress, bonus games. A unit hands the kit its content, activities and rules. | `UnitKit`, `KitPages`, `src/units/kit/` |
 | **Mixed round** | A round that takes the same number of questions from each of a unit's question kinds, never the same word or sentence twice. Used by bonus games and the surprise boxes. | `mixRound`, `UnitKit.mixedQuestions` |
 | **Game** | An activity with arcade mechanics (balloons, rabbits, baskets, memory, boxes). | `game: true` |
+| **Arcade games** | The author's five games, shared by the persons, connectives and referents units: the monster fight, fishing, the spaceship race, the wheel and the escape room. A unit hands them its own questions; the roots unit's wheel changes its roots by level, and the homonyms unit plays the wheel twice (how a homograph is read, what a homophone means). | `ArcadeGame`, `ArcadeConfig`, `src/units/kit/arcade/` |
+| **Author question** | A question as the author's own generators build it (HTML body and explanation), turned into a kit question. | `RawQuestion`, `fromAuthor` |
+| **Passage in turn** | Reading passages shown one after another, starting at a random one; kept in memory only. | `nextInTurn` |
+| **Opening screen** | Before a task in the roots, homonyms, numbers, punctuation, gender, adjectives and synonyms units: how it is played and what to remember, as the author's page shows it. | `Intro`, `acts.<id>.how`, `acts.<id>.rule` |
+| **Two-choice game** | The author's doors, mailboxes, number trains, voice director (three faces), kingdoms' gate, two doors and detective's flashlight: big choices, one right, and a prize for a right one. | `PickRound`, `PickStep`, `picks.*` |
+| **Task list part** | A heading inside a unit's task list (homographs, homophones, both together), where the author splits her tasks into parts. | `KitActivity.section`, `sections.<id>` |
+| **Lesson** | A unit's explanation page, not scored. A unit with more than one names each lesson as a task (`lesson: true`) and opens it with `?lesson=<id>`. | `KitActivity.lesson`, `UnitKit.Learn` |
 | **Quiz** | An activity made of multiple-choice questions from a generator. | `Quiz`, `GENERATORS` |
 | **Level** | Difficulty within a unit: 0 easy, 1 medium, 2 hard. | `level` |
 | **Round** | One play-through of one activity at one level, start to result screen. | `round` |
@@ -103,8 +111,37 @@ A child is compared only with themself, and nothing is stored to reward them (`d
 | **One-level unit** | A unit without difficulty levels. Its home has no level picker, its album no level stickers, and it is finished when the activities its rules count are passed. | `levelCount: 1` |
 | **Memory game** | Turn two cards over and find the pairs; fewer tries, higher score. Two units share it. | `MemoryGame` |
 | **Referent** | A word that points back at something already said (מאזכר): a pronoun, a possessive ending, a demonstrative, a synonym, a number word. | `src/units/referents/` |
+| **Building** | A unit whose levels are floors (קומות), each with its own steps and tasks; a floor opens when the one below it is finished. Buildings 4, 5, Hanukkah and the other holiday units so far. A building brings its content, floor pages and strings; the map, floor tabs, pass quiz, writing form, "I finished" button and widgets come from the shared building template, which follows the author's spec "מפרט בניין הקומות, תבנית לבניין חדש". | `src/units/kit/building/`, `BuildingDef`, `useBuilding`, `src/units/building5/` |
+| **Floor** | One level of a building: lesson, practice and a gate. Shown as "קומה N", not easy, medium or hard. | `levelName`, `FLOORS` |
+| **Gate** | The one task that finishes a floor and opens the next: a pass quiz (פיץ מעבר, 85 and up), the floor 2 "finished" button, or a full travel journal. | `FLOOR_GATES` |
+| **Holiday unit** | A building for one holiday of the school year (חגים ומועדים, its own subject `holidays`), on the template the author used for all of them: four floors, the same gates, pages given as data (runs of her HTML between interactive blocks) and shown by one renderer. | `src/units/kit/holiday/`, `HolidayContent`, `Block`, `HOLIDAY_UNITS` |
+| **Exam bank** | The Tnufa exam bank (מאגר מבחני תנופה, its own subject `tnufa`): twelve practice exams in the shape of the national reading test, each of four texts and 22 questions worth 100 points, passed at 85. | `src/units/tnufa/`, `Exam`, `EXAMS`, `examId` |
+| **Language section** | The language questions (לשון) that go with one exam, by area (spelling, word structure, noun, verb, pronouns, vocabulary); saved as an attempt of their own, not counted for finishing the bank. | `lashonId`, `LashonItem`, `LASHON_AREAS` |
+| **Simulation** | The bank's timed full exam (מבחן סימולציה), 90 minutes, saved as an attempt that does not count for finishing. | `SimPage`, `SIM`, `SIM_ID` |
+| **Strategy** | A reading strategy the author tags each exam question with (מילות הוראה, גלוי וסמוי…); a question's answer is tallied under its strategy. | `STRATEGIES`, `StrategyBadge` |
+| **Page practice** | Practice on a building's floor page (a worksheet, a few multiple-choice questions, a "pick two", an order game): each check saves an attempt of its task, with its topics, without the play screen. | `ChoiceSheet`, `PracticeMC`, `MultiSelect`, `OrderGame` |
+| **Pass quiz** | A floor's pass test (פיץ מעבר): ten questions on one page, a second try for a wrong answer, 10 points each. | `PassQuiz`, `pass1`, `pass3` |
 | **Part** | One of the three sections of the referents worksheet (א׳, ב׳, ג׳). Passing all three finishes the unit. | `PARTS` |
-| **Passage round** | The reading activity two units share: choose the word for each slot of a passage, answer questions about it, check everything at once. | `PassageRound` |
+| **Passage round** | The reading activity units share: choose the word for each slot of a passage, answer questions about it, check everything at once. A unit may choose its own way to pick a slot (punctuation opens a sign picker). | `PassageRound`, `SlotChoice` |
+| **Sewing commas** | Punctuation: tap the gaps between words to put back a sentence's commas, then check. | `Comma`, `COMMA_SENTENCES` |
+| **Word basket** | Gender and number, adjectives (the basket of descriptions), synonyms and opposites, and fact and opinion: a paragraph's words fell into a basket; tap a square, then its word. Above the easy level two words in the basket are spare (in synonyms and in fact and opinion, each hole is `{word|spare}`). | `Basket`, `BASKET`, `basketSlots`, `basketBag` |
+| **Detective's flashlight** | Adjectives, and synonyms and opposites: tap the adjective (or the synonym or opposite) among a sentence's words; a two-choice game with one choice per word. Fact and opinion: tap the opinion among a passage's three sentences. | `Spot`, `spotRound` |
+| **Two doors** | Adjectives: a word goes through the door of the nouns or of the adjectives, for a key. Synonyms and opposites: a pair goes through the door of the synonyms or of the opposites. Idioms: a bold phrase goes through the door of its literal or its figurative meaning. | `Kind`, `kindRound` |
+| **Jumping frog** | Synonyms and opposites: the frog jumps to the lily pad with the word asked for; a wrong pad sinks. Idioms: a meaning is shown, and each pad holds an expression. | `Frog`, `frogRound`, `PairQuestion`, `IdiomQuestion` |
+| **Matching threads** | Synonyms and opposites: two boards of five pairs (opposites, then synonyms); tap a word, then its partner, and a thread joins them. A pair joined on the first try scores. Idioms: five expressions with their meanings, then four proverbs with their lessons. | `Match`, `matchBoards` |
+| **Pop the balloon** | Synonyms and opposites: four balloons float up; pop the one with the word asked for before they fly off. With reduced motion they stand still. Idioms: the balloons hold the word missing from an expression. | `Balloon`, `balloonRound`, `holeText` |
+| **Scene round** | Fact and opinion: the author's `sceneGame`, one question at a time inside a scene of its own, with points (10, or 15 from the third right answer in a row), a streak and a "did you know". | `SceneRound`, `SceneStep` |
+| **Newspaper editors** | Fact and opinion: a sentence of a neighbourhood paper's article is printed on the news page (a fact) or in the opinion column (an opinion). | `News`, `newsRound` |
+| **Class group chat** | Fact and opinion: a chat of the class and a question about it (who wrote a fact, an opinion, a generalization, a reasoned opinion); tap the message. | `Chat`, `chatRound` |
+| **Supermarket** | Fact and opinion: a pack with three lines; find the fact, or the advert (the seller's opinion). | `Shop`, `shopRound` |
+| **Class assembly** | Fact and opinion: three children give their opinion on a class question; pick the one whose reason is a fact that belongs to it. | `Asm`, `asmRound` |
+| **Generalization** | A sentence about everyone or always (הכללה); one example that does not fit shows it is wrong. Tallied as `hk`. | `HK`, `hkQ` |
+| **Reasoned opinion** | An opinion with a reason, best a fact that belongs to it (דעה מנומקת). Tallied as `arg`. | `ARG`, `argQ` |
+| **Expression** | A fixed group of words whose meaning is not the meaning of each word (ביטוי; also called ניב, idiom). Tallied as `idi`. | `IDI`, `idiQ` |
+| **Proverb** | A short sentence that stands alone and carries advice or a lesson (פתגם). Tallied as `prv`. | `PRV`, `prvQ` |
+| **Literal or figurative** | Whether a phrase means exactly what it says (מילולית) or something else, like an expression (מושאלת). Tallied as `lit`. | `LIT`, `litQ` |
+| **Kingdoms' gate** | Gender and number: a word at the gate goes into the kingdom of the masculine or of the feminine, for a crown. | `King`, `kingRound` |
+| **Storm in a paragraph** | Punctuation: a paragraph's signs blew into a bag; tap a square, then its sign. At the hard level two signs in the bag are spare. | `Storm`, `STORM`, `stormSlots` |
 | **Person** | Who does the action (גוף): first (the speaker, מדבר), second (the one spoken to, נוכח), third (the one spoken about, נסתר), each singular or plural. | `Pronoun`, `PRON`, `GUF`, `GTERM` |
 | **Tense** | When the action happens: past, present, future. The imperative (ציווי) is taught beside them and has only second-person forms. | `Tense`, `T`, `VerbForms` |
 | **Conjugation** | A verb's form for each person and tense (נטייה), computed from the verb's root. | `Verb`, `conjTableHtml` |

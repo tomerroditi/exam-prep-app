@@ -10,3 +10,16 @@ export function classLabel(t: TFunction, cls: { grade: number; classNumber: numb
 export function schoolLabel(school: { name: string; city: string }): string {
   return school.city ? `${school.name} · ${school.city}` : school.name;
 }
+
+/** A unit that names its own levels (a building's floors) instead of easy, medium and hard. */
+export type LevelNamer = (level: number) => string;
+
+/** A level's name: the unit's own when it has one, else "easy" / "medium" / "hard". */
+export function levelLabel(t: TFunction, level: number, own?: LevelNamer, lng?: string): string {
+  return own ? own(level) : t(`levels.${level}`, lng ? { lng } : {});
+}
+
+/** "Level easy", or the unit's own name for the level ("Floor 2") as it is. */
+export function levelTag(t: TFunction, level: number, own?: LevelNamer, lng?: string): string {
+  return own ? own(level) : t("level", { name: t(`levels.${level}`, lng ? { lng } : {}), ...(lng ? { lng } : {}) });
+}

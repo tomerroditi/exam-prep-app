@@ -1,6 +1,6 @@
 import type { ProgressRules } from "../../domain/progress";
-import { LEVEL_COUNT, PARTS, PASS } from "./config";
+import { LEVEL_COUNT, NEED, PASS, SCORED } from "./config";
 
-// One level. The unit is finished when the three parts of the worksheet are passed; the extra
-// games are saved and shown to the teacher, but do not count.
-export const RULES: ProgressRules = { levelCount: LEVEL_COUNT, pass: PASS, need: PARTS.length, scoredIds: PARTS, stars: [PARTS.length, PARTS.length], blockRepeats: false };
+// Fifteen scored activities: stars at 3, 6 and 9 passed. An activity passed at an earlier level is
+// greyed at the next one while enough others are left, so a child meets new games (the author's rule).
+export const RULES: ProgressRules = { levelCount: LEVEL_COUNT, pass: PASS, need: NEED, scoredIds: SCORED.map((a) => a.id), stars: [6, 9], blockRepeats: true };

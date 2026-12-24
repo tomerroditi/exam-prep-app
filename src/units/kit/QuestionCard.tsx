@@ -3,7 +3,7 @@ import { Html } from "../../components/ui";
 import { usePlayFx } from "../../rewards/PlayFx";
 import { useKit } from "./context";
 import type { Question } from "./types";
-import { pick } from "./util";
+import { pick, useTimers } from "./util";
 
 /** One multiple-choice question with its feedback. Shared by quiz rounds, bonus games and a unit's own games. */
 export function QuestionCard({
@@ -12,23 +12,28 @@ export function QuestionCard({
   onNext,
   nextLabel,
   onHelp,
+  autoNext,
 }: {
   q: Question;
   onAnswer: (ok: boolean) => void;
   onNext: () => void;
   nextLabel: string;
   onHelp: () => void;
+  /** After a right answer, move on by itself after this many ms (the author's fast games). */
+  autoNext?: number;
 }) {
   const { c, cList, helpHtml } = useKit();
   const cheer = usePlayFx();
   const [chosen, setChosen] = useState<string | null>(null);
   const [praise] = useState(() => pick(cList("q.praise")));
+  const later = useTimers();
   const answered = chosen !== null;
   const ok = chosen === q.ans;
+  const auto = ok && autoNext !== undefined;
 
   return (
     <>
-      <div style={{ fontWeight: 700, marginBlockStart: 6 }}>{q.head}</div>
+      {q.headHtml ? <Html className="q-head" html={q.head} /> : <div className="q-head">{q.head}</div>}
       {q.body}
       <div className={`opts ${q.optsClass ?? ""}`}>
         {q.opts.map((o) => (
@@ -42,13 +47,14 @@ export function QuestionCard({
               if (o === q.ans) cheer.right(e.currentTarget);
               else cheer.wrong();
               onAnswer(o === q.ans);
+              if (o === q.ans && autoNext !== undefined) later(onNext, autoNext);
             }}
           >
             {q.optLabel ? q.optLabel(o) : o}
           </button>
         ))}
       </div>
-      {answered && (
+      {answered && !auto && (
         <div className={`feedback ${ok ? "ok" : "no"}`} aria-live="polite">
           <b>{ok ? praise : c("q.notQuite")}</b>
           <Html html={q.after} />

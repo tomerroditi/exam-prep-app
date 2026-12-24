@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ALL_IDX, NAMES, PRES_IDX, PRON, READ, T, VERBS } from "../../content/persons";
-import { LEVEL_COUNT, ROUND } from "./config";
-import { GENERATORS, mixedQuestions } from "./generators";
+import { LEVEL_COUNT } from "./config";
+import { GENERATORS, mixedQuestions, personsArcade } from "./generators";
 import { RULES } from "./rules";
 
 // The strings module starts i18n, which needs a browser. The questions only need distinct texts:
@@ -13,6 +13,8 @@ vi.mock("../../content/persons/strings", () => ({
 // The explanations are HTML built from the same data; the questions never read them.
 vi.mock("../../content/persons/help.raw", () => ({ HELP: {}, conjTable: () => "" }));
 
+/** Questions per round, in the author's generators. */
+const ROUND = 8;
 const LEVELS = Array.from({ length: LEVEL_COUNT }, (_, i) => i);
 const QUIZZES = ["who", "tense", "fill", "command", "tf"] as const;
 /** Random rounds: build each a few times so a rare bad draw shows up. */
@@ -56,12 +58,27 @@ describe("the persons content", () => {
     expect(PRES_IDX.every((i) => ALL_IDX.includes(i))).toBe(true);
   });
 
-  it("has a passage with slots and questions at every level", () => {
+  it("has three passages with slots and questions at every level", () => {
     for (const level of LEVELS) {
-      expect(READ[level].p).toMatch(/\[\[.+?\|.+?\]\]/);
-      expect(READ[level].q.length).toBeGreaterThan(0);
-      for (const [, slot] of READ[level].p.matchAll(/\[\[(.+?)\]\]/g)) expect(new Set(slot.split("|")).size).toBe(3);
+      expect(READ[level]).toHaveLength(3);
+      for (const passage of READ[level]) {
+        expect(passage.p).toMatch(/\[\[.+?\|.+?\]\]/);
+        expect(passage.q.length).toBeGreaterThan(0);
+        for (const [, slot] of passage.p.matchAll(/\[\[(.+?)\]\]/g)) expect(new Set(slot.split("|")).size).toBe(3);
+      }
     }
+  });
+
+  it("has verbs of its own at every level, and conjugates the hard level's patterns", () => {
+    for (const level of LEVELS) expect(VERBS.filter((v) => v.l === level).length).toBeGreaterThan(5);
+    const play = VERBS.find((v) => v.inf === "לשחק")!;
+    expect([play.f.past[0], play.f.pres[1], play.f.fut[3], play.f.imp[2]]).toEqual(["שיחקתי", "משחק", "ישחק", "שחקי"]);
+    const light = VERBS.find((v) => v.inf === "להדליק")!;
+    expect([light.f.past[3], light.f.pres[2], light.f.fut[0], light.f.imp[1]]).toEqual(["הדליק", "מדליקה", "אדליק", "הדלק"]);
+    const shower = VERBS.find((v) => v.inf === "להתקלח")!;
+    expect([shower.f.past[0], shower.f.fut[5], shower.f.imp[6]]).toEqual(["התקלחתי", "נתקלח", "התקלחו"]);
+    const go = VERBS.find((v) => v.inf === "ללכת")!;
+    expect([go.f.past[4], go.f.pres[8], go.f.fut[0], go.f.imp[1]]).toEqual(["הלכה", "הולכים", "אלך", "לך"]);
   });
 });
 
@@ -109,9 +126,53 @@ describe("the persons questions", () => {
         }
   });
 
-  it("counts six scored activities, three to open a level", () => {
-    expect(RULES.scoredIds).toEqual(["who", "tense", "fill", "command", "tf", "read"]);
+  it("counts eleven scored activities, three to open a level, and greys repeats", () => {
+    expect(RULES.scoredIds).toEqual(["monster", "fishing", "race", "wheel", "escape", "who", "tense", "fill", "command", "tf", "read"]);
     expect(RULES.need).toBe(3);
-    expect(RULES.stars).toEqual([4, 5]);
+    expect(RULES.stars).toEqual([6, 9]);
+    expect(RULES.blockRepeats).toBe(true);
+  });
+});
+
+describe("the persons games", () => {
+  const valid = (q: { opts: string[]; ans: string; after: string }) => {
+    expect(q.opts).toContain(q.ans);
+    expect(new Set(q.opts).size).toBe(q.opts.length);
+    expect(q.opts.join() + q.after).not.toContain("undefined");
+  };
+
+  it("gives the monster a mistake to fix and the race quick questions", () => {
+    for (const level of LEVELS)
+      for (let n = 0; n < 20; n++) {
+        const fix = personsArcade.fix(level, 14);
+        expect(fix).toHaveLength(14);
+        for (const q of fix) {
+          valid(q);
+          expect(q.say).toContain("bad-w");
+        }
+        personsArcade.race(level, 14).forEach(valid);
+      }
+  });
+
+  it("fills three fishing rounds of ten fish, five to catch", () => {
+    for (const level of LEVELS)
+      for (const round of personsArcade.fish(level)) {
+        expect(round.list).toHaveLength(10);
+        expect(round.list.filter((f) => f.ok)).toHaveLength(5);
+      }
+    for (const level of LEVELS) expect(personsArcade.fish(level)).toHaveLength(3);
+  });
+
+  it("stops the wheel on a pronoun and asks for its form", () => {
+    for (const level of LEVELS)
+      for (const spin of personsArcade.wheel(level)) {
+        expect((personsArcade.wheelLabels as string[])[spin.g]).toBe(spin.chips[0][0]);
+        valid(spin.q);
+      }
+  });
+
+  it("has four locks in the escape room, each with questions", () => {
+    expect(personsArcade.locks).toHaveLength(4);
+    for (const level of LEVELS) for (const lock of personsArcade.locks) lock(level).forEach(valid);
   });
 });

@@ -15,6 +15,11 @@ export interface ProgressRules {
    * other activities are left to pass the level. Default: on.
    */
   blockRepeats?: boolean;
+  /**
+   * The counted activities a level offers, when levels differ (a building's floors each have
+   * their own). Default: every one of `scoredIds` at every level.
+   */
+  levelTasks?: (level: number) => string[];
 }
 
 export interface Progress {
@@ -105,7 +110,7 @@ export function recommend(p: Progress, rules: ProgressRules, unlockAll = false):
   if (cur === undefined) return { kind: "start" };
   const weak = weakTopics(p)[0];
   const last = rules.levelCount - 1;
-  const notPassed = rules.scoredIds.filter((id) => (p.best[cur][id] ?? 0) < rules.pass);
+  const notPassed = (rules.levelTasks?.(cur) ?? rules.scoredIds).filter((id) => (p.best[cur][id] ?? 0) < rules.pass);
   if (passedCount(p, cur, rules) >= rules.need && cur < last && !played(cur + 1)) return { kind: "levelUp", level: cur + 1, weak };
   if (notPassed.length) return { kind: "continue", level: cur, activities: notPassed.slice(0, 2), weak };
   return cur < last ? { kind: "levelUp", level: cur + 1, weak } : { kind: "done", weak };

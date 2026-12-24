@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { levelLabel } from "../../app/labels";
 import { Content } from "../../components/ui";
 import { downloadXlsx } from "../../components/xlsx";
 import type { RosterEntry } from "../../data";
@@ -17,7 +18,7 @@ function StudentRow({ kit, entry, className, unlockAll }: { kit: UnitKit; entry:
   const p = useMemo(() => buildProgress(entry.attempts, RULES), [entry.attempts, RULES]);
   const avg = averageBest(p);
   const weak = weakTopics(p);
-  const levelNames = LEVELS.map((i) => t(`levels.${i}`, { lng: kit.locale }));
+  const levelNames = LEVELS.map((i) => levelLabel(t, i, kit.levelName, kit.locale));
   return (
     <>
         <tr>
@@ -29,7 +30,7 @@ function StudentRow({ kit, entry, className, unlockAll }: { kit: UnitKit; entry:
               <div key={level}>
                 {LEVELS.length > 1 ? (
                   <>
-                    {t(`levels.${level}`)}: {passedCount(p, level, RULES)} <span className="stars">{starString(starsFor(p, level, RULES))}</span>
+                    {levelLabel(t, level, kit.levelName)}: {passedCount(p, level, RULES)} <span className="stars">{starString(starsFor(p, level, RULES))}</span>
                   </>
                 ) : (
                   t("teacher.passedOf", { n: passedCount(p, level, RULES), need: RULES.need })

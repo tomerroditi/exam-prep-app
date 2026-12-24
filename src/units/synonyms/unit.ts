@@ -1,0 +1,22 @@
+import { lazy } from "react";
+import { CONTENT_DIR, CONTENT_LOCALE, UNIT_ID } from "../../content/synonyms";
+import { c } from "../../content/synonyms/strings";
+import type { UnitDef } from "../types";
+import { RULES } from "./rules";
+
+/** Hebrew synonyms and opposites (מילים נרדפות והפכים), grade 4. Its screens load on demand. */
+export const synonymsUnit: UnitDef = {
+  id: UNIT_ID,
+  subjectId: "hebrew-language",
+  grade: 4,
+  icon: "🤝",
+  bg: "#efeaff",
+  color: "#a78bfa",
+  title: () => c("unit.title"),
+  subtitle: () => c("unit.subtitle"),
+  contentLocale: CONTENT_LOCALE,
+  contentDir: CONTENT_DIR,
+  rules: RULES,
+  Pages: lazy(() => import("./pages/SynonymsPages")),
+  ClassProgress: lazy(() => import("./pages/ClassProgress")),
+};

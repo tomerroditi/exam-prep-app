@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMyProgress } from "../../app/session";
@@ -35,7 +36,7 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
   // A scored activity the rules do not count is an extra game, listed under its own heading.
   const isExtra = (a: KitActivity) => a.scored && !RULES.scoredIds.includes(a.id);
   const blockedHere = (a: KitActivity) => isBlocked(p, a.id, L, RULES, unlockAll);
-  const open = (a: KitActivity, level: number) => void navigate(a.id === "learn" ? `${base}/learn?level=${level}` : `${base}/play/${a.id}/${level}`);
+  const open = (a: KitActivity, level: number) => void navigate(a.id === "learn" ? `${base}/learn?level=${level}` : a.lesson ? `${base}/learn?level=${level}&lesson=${a.id}` : `${base}/play/${a.id}/${level}`);
 
   /** Where one task (or bonus game) stands at each level, for the all-levels view. */
   const chipsFor = (id: string): LevelChip[] =>
@@ -142,7 +143,14 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
         </Content>
       )}
       <Content className="acts" locale={kit.locale} dir={kit.dir}>
-        {group.map((a) => {
+        {group.map((a, k) => {
+          // Where the part of the list changes, its heading comes first.
+          const heading = a.section && a.section !== group[k - 1]?.section && (
+            <div className="act-sec">
+              <h2>{c(`sections.${a.section}.title`)}</h2>
+              <p className="sub">{c(`sections.${a.section}.sub`)}</p>
+            </div>
+          );
           const face = (
             <>
               <span className="ic" aria-hidden="true">
@@ -157,18 +165,22 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
           );
           if (all) {
             return (
-              <div key={a.id} className={`act ${a.wide ? "wide" : ""} ${a.game ? "game" : ""}`} style={{ ["--c" as string]: a.color, ["--bg" as string]: a.bg }}>
+              <Fragment key={a.id}>
+              {heading}
+              <div className={`act ${a.wide ? "wide" : ""} ${a.game ? "game" : ""}`} style={{ ["--c" as string]: a.color, ["--bg" as string]: a.bg }}>
                 {face}
                 <LevelChips chips={chipsFor(a.id)} label={t("home.playAtLevel")} onPick={(chip) => pick(a.id, chip, () => open(a, chip.level))} />
               </div>
+              </Fragment>
             );
           }
           const best = p.best[L][a.id];
           const done = best !== undefined && best >= PASS;
           const note = a.scored && best !== undefined ? (done ? t("home.doneNote") : t("home.retryNote", { pass: PASS })) : "";
           return (
+            <Fragment key={a.id}>
+            {heading}
             <button
-              key={a.id}
               type="button"
               className={`act ${a.wide ? "wide" : ""} ${a.game ? "game" : ""} ${done ? "donecard" : ""}`}
               style={{ ["--c" as string]: a.color, ["--bg" as string]: a.bg }}
@@ -187,6 +199,7 @@ export default function UnitHome({ session, base, unlockAll, bonusGames }: UnitP
                 </span>
               )}
             </button>
+            </Fragment>
           );
         })}
       </Content>

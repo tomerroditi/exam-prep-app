@@ -57,3 +57,14 @@ export function useTimers() {
     ids.current.push(window.setTimeout(fn, ms));
   }, []);
 }
+
+const turns = new Map<string, number>();
+/**
+ * The next of `count` items in turn, starting at a random one: the author's apps give a child a
+ * different passage each time they replay. Kept in memory only, never per child.
+ */
+export function nextInTurn(key: string, count: number): number {
+  const i = ((turns.get(key) ?? Math.floor(Math.random() * count)) + 1) % count;
+  turns.set(key, i);
+  return i;
+}

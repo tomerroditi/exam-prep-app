@@ -28,7 +28,7 @@ function UnitAlbum({ session, unit }: { session: Session; unit: UnitDef }) {
       ) : (
         <ul className="album">
           {album.map((sticker) => (
-            <StickerBadge key={sticker.id} sticker={sticker} earned={earned.has(sticker.id)} />
+            <StickerBadge key={sticker.id} sticker={sticker} earned={earned.has(sticker.id)} levelName={unit.levelName} />
           ))}
         </ul>
       )}

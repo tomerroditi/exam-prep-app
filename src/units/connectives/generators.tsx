@@ -1,5 +1,7 @@
-import { CATS, FILL, MAIN, WORDS, around, shown, type Category, type FillItem } from "../../content/connectives";
+import { CATS, FILL, GAME, GEN, MAIN, WORDS, around, categoryOf, shown, type Category, type FillItem, type RawQuestion } from "../../content/connectives";
 import { c } from "../../content/connectives/strings";
+import type { ArcadeConfig } from "../kit/arcade/types";
+import { fromAuthor } from "../kit/rawQuestion";
 import type { Question as KitQuestion } from "../kit/types";
 import { mixRound, pick, shuffle } from "../kit/util";
 import { CLASSIFY_ROUND, ROUND, type QuizId } from "./config";
@@ -127,3 +129,19 @@ export const isQuizId = (id: string): id is QuizId => id in GENERATORS;
 export function mixedQuestions(level: number, count: number): Question[] {
   return mixRound([GENERATORS.fill(level), GENERATORS.classify(level), GENERATORS.relation(level), GENERATORS.tf(level)], count);
 }
+
+/** One of the author's game questions: tallied under its connective's group, joining words shown with "...". */
+const adapt = (q: RawQuestion): Question & { say?: string } => ({ ...fromAuthor(q, categoryOf(q.word) ?? "add", shown), topic: categoryOf(q.word) ?? "add", word: q.word });
+const groupOf = (name: string): Category => MAIN.find((k) => CATS[k].n === name) ?? "add";
+
+/** The five games, with this unit's questions. */
+export const connectivesArcade: ArcadeConfig = {
+  monsters: GAME.mons,
+  fix: (L, n) => GEN.fix(L, n).map((q) => ({ ...adapt(q), say: q.say ?? "" })),
+  race: (L, n) => GEN.race(L, n).map(adapt),
+  // A fishing round is tallied under the group it fishes for.
+  fish: (L) => GAME.fish(L).map((round) => ({ ...round, help: groupOf(round.title) })),
+  wheelLabels: GAME.wheelLabels,
+  wheel: (L) => GAME.wheel(L).map((s) => ({ ...s, q: adapt(s.q) })),
+  locks: GAME.locks.map(([id]) => (L: number) => GENERATORS[id](L) as KitQuestion[]) as ArcadeConfig["locks"],
+};

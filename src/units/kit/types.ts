@@ -20,6 +20,13 @@ export interface KitActivity {
   game?: boolean;
   /** The topic whose explanation helps most with this activity. */
   topic?: string;
+  /** Not scored: opens the unit's lesson page on this lesson (`?lesson=<id>`), for a unit with more than one. */
+  lesson?: boolean;
+  /**
+   * The part of the task list the activity is in. A heading (`sections.<section>.title|sub`) opens
+   * the list where the part changes.
+   */
+  section?: string;
 }
 
 export interface ActivityResult {
@@ -45,6 +52,8 @@ export interface Question {
   /** The word or sentence being asked about; used to avoid repeats in mixed rounds. */
   key: string;
   head: string;
+  /** The head is trusted HTML (the author's own markup), not plain text. */
+  headHtml?: boolean;
   body: ReactNode;
   opts: string[];
   ans: string;
@@ -87,6 +96,13 @@ export interface UnitKit {
   mixedQuestions: (level: number, count: number) => Question[];
   /** Explanation HTML for a topic (trusted unit content). Without it the unit has no help buttons. */
   helpHtml?: (topic: string) => string;
+  /** The unit's own name for a level ("קומה 2"), when it is not easy, medium or hard. */
+  /**
+   * The unit is walked only through its own map: the result screen offers no "on to the next
+   * level" button (a building, whose author asked for no "floor up" buttons).
+   */
+  mapOnly?: boolean;
+  levelName?: (level: number) => string;
   /** A level's one-line description, when the unit words its own. */
   levelDesc?: (level: number) => string;
   /** What a round counts, for "8 <thing> out of 10". Default: right answers. */

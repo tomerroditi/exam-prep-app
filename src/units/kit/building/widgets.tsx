@@ -1,0 +1,261 @@
+import { useState, type ReactNode } from "react";
+import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
+import { useMyProgress } from "../../../app/session";
+import { Html } from "../../../components/ui";
+import type { Session } from "../../../data";
+import { buildingActivity, useBuilding } from "./context";
+import type { RevealItem, Video } from "./types";
+
+/** The building's content strings. */
+const useC = () => useBuilding().kit.c;
+
+/** A tab row: the floor's steps, or the parts of one step. Only the open tab's content is shown. */
+export function Tabs({ tabs, steps }: { tabs: { label: ReactNode; content: ReactNode }[]; steps?: boolean }) {
+  const [open, setOpen] = useState(0);
+  return (
+    <>
+      <div className={`tabs start ${steps ? "b5-steps" : ""}`} role="tablist">
+        {tabs.map((tab, i) => (
+          <button key={i} type="button" role="tab" aria-selected={open === i} className={`btn ${open === i ? "sel" : ""}`} onClick={() => setOpen(i)}>
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      {/* Keyed by the open tab, so a step's own sub-tabs start on their first tab instead of keeping another step's choice. */}
+      <div role="tabpanel" key={open}>
+        {tabs[open].content}
+      </div>
+    </>
+  );
+}
+
+/** A step's tab label: "שלב 2" over its name. */
+export function StepLabel({ n, name }: { n: number; name: string }) {
+  const c = useC();
+  return (
+    <>
+      <small>{c("steps.label", { n })}</small> <b>{name}</b>
+    </>
+  );
+}
+
+/** A card inside a step, with its heading. */
+export function Panel({ title, children, tint }: { title?: ReactNode; children: ReactNode; tint?: string }) {
+  return (
+    <section className={`card b5-panel ${tint ? `b5-tint-${tint}` : ""}`}>
+      {title && <h3>{title}</h3>}
+      {children}
+    </section>
+  );
+}
+
+/** A note in the author's two tones: "note" when it went well, "warning" when not yet. */
+export function Note({ title, children, tone = "note" }: { title: ReactNode; children?: ReactNode; tone?: "note" | "warning" }) {
+  return (
+    <div className={`feedback ${tone === "note" ? "ok" : "no"}`} role="status">
+      <b>{title}</b>
+      {children && <div>{children}</div>}
+    </div>
+  );
+}
+
+/**
+ * A question with a sample answer. The child writes their own, then compares. What they type
+ * stays on the screen and is never saved or sent.
+ */
+export function Reveal({ item }: { item: RevealItem }) {
+  const c = useC();
+  const [mine, setMine] = useState("");
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="b5-reveal">
+      <p>
+        <b>{item.q}</b>
+      </p>
+      {open ? (
+        <>
+          <p className="sub">
+            <b>{c("check.youWrote")}</b> <span dir="auto">{mine}</span>
+          </p>
+          <Note title={c("check.sample")}>{item.a}</Note>
+          <p className="sub">{c("check.compareNote")}</p>
+        </>
+      ) : (
+        <>
+          <label className="field">
+            <span className="sr-only">{c("check.yourAnswer")}</span>
+            <textarea className="text" dir="auto" placeholder={c("check.yourAnswer")} value={mine} onChange={(e) => setMine(e.target.value)} />
+          </label>
+          <button type="button" className="btn" disabled={!mine.trim()} onClick={() => setOpen(true)}>
+            {c("check.compare")}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** A hint the child can open: "show me an answer". */
+export function HintReveal({ item }: { item: RevealItem }) {
+  const c = useC();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="b5-reveal">
+      <p>{item.q}</p>
+      {open ? (
+        <Note title={c("check.answer")}>{item.a}</Note>
+      ) : (
+        <button type="button" className="btn small" onClick={() => setOpen(true)}>
+          {c("check.reveal")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A video as a big button that opens it in a new window, as the author's design asks: nothing
+ * external is embedded in the page. It opens on youtube-nocookie.com, never youtube.com
+ * (`.claude/rules/children-and-privacy.md`).
+ */
+export function VideoButton({ video }: { video: Video }) {
+  return (
+    <p className="b5-big">
+      <a className="btn primary" href={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtubeId)}`} target="_blank" rel="noopener noreferrer">
+        {video.emoji} {video.label}
+      </a>
+    </p>
+  );
+}
+
+/** The song, verse by verse. */
+export function Lyrics() {
+  const lyrics = useBuilding().lyrics;
+  if (!lyrics) return null;
+  return (
+    <div className="b5-lyrics">
+      <p className="b5-stanza-explainer">💡 {lyrics.explainer}</p>
+      {lyrics.stanzas.map((s, i) => (
+        <div key={i} className={`b5-stanza ${s.kind}`}>
+          <span className="b5-stanza-label">
+            {s.kind === "chorus" ? "🎵" : "🎶"} {s.label}
+          </span>
+          {s.lines.map((line, k) => (
+            <p key={k}>{line}</p>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The song in a fold, next to the questions about it. */
+export function LyricsFold() {
+  const c = useC();
+  return (
+    <details className="b5-fold">
+      <summary>{c("lyrics.show")}</summary>
+      <Lyrics />
+    </details>
+  );
+}
+
+/** A task the child plays for a saved score: opens the kit's play screen, shows the best so far. */
+export function TaskCard({ id, session, base }: { id: string; session: Session; base: string }) {
+  const def = useBuilding();
+  const c = def.kit.c;
+  const RULES = def.kit.rules;
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { progress } = useMyProgress(session, def.kit.id, RULES);
+  const a = buildingActivity(def, id);
+  const best = progress.best[a.floor][a.id];
+  const done = best !== undefined && best >= RULES.pass;
+  return (
+    <button
+      type="button"
+      className={`act ${a.wide ? "wide" : ""} ${done ? "donecard" : ""}`}
+      style={{ ["--c" as string]: a.color, ["--bg" as string]: a.bg }}
+      onClick={() => void navigate(`${base}/play/${a.id}/${a.floor}`)}
+    >
+      {best !== undefined && (
+        <span className="score" style={{ color: done ? "var(--ok)" : "var(--bad)" }}>
+          {done ? "✓ " : ""}
+          {best}%
+        </span>
+      )}
+      <span className="ic" aria-hidden="true">
+        {a.icon}
+      </span>
+      <h3>{c(`acts.${a.id}.n`)}</h3>
+      <p>{c(`acts.${a.id}.p`)}</p>
+      {best !== undefined && (
+        <span className="note" style={{ color: done ? "var(--ok)" : "var(--bad)" }}>
+          {done ? t("home.doneNote") : t("home.retryNote", { pass: RULES.pass })}
+        </span>
+      )}
+    </button>
+  );
+}
+
+/** The author's presentation, one slide at a time, with buttons to page through it. */
+export function Slideshow({ slides, after }: { slides: string[]; after?: ReactNode }) {
+  const c = useC();
+  const [i, setI] = useState(0);
+  const last = slides.length - 1;
+  return (
+    <div className="b5-slides">
+      <Html className="b5-slidebox" html={slides[i]} />
+      {slides[i].includes("b5-sans") && <p className="sub">{c("slides.tap")}</p>}
+      {i === last && after}
+      <div className="b5-slidenav">
+        <button type="button" className="btn" disabled={i === 0} onClick={() => setI(i - 1)}>
+          {c("slides.prev")}
+        </button>
+        <span className="sub" aria-live="polite">
+          {c("slides.n", { n: i + 1, total: slides.length })}
+        </span>
+        <button type="button" className="btn primary" disabled={i === last} onClick={() => setI(i + 1)}>
+          {c("slides.next")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** A printable of the unit, opened in a new tab from the app's own files. */
+export function PrintLink({ href, children, primary }: { href: string; children: ReactNode; primary?: boolean }) {
+  return (
+    <a className={`btn ${primary ? "primary" : ""}`} href={href} target="_blank" rel="noopener">
+      {children}
+    </a>
+  );
+}
+
+/** A list of things to tick off. The ticks stay on this screen only. */
+export function Checklist({ items }: { items: string[] }) {
+  const [ticked, setTicked] = useState<Set<number>>(new Set());
+  return (
+    <ul className="b5-checklist">
+      {items.map((item, i) => (
+        <li key={i}>
+          <label>
+            <input
+              type="checkbox"
+              checked={ticked.has(i)}
+              onChange={() =>
+                setTicked((old) => {
+                  const next = new Set(old);
+                  if (!next.delete(i)) next.add(i);
+                  return next;
+                })
+              }
+            />{" "}
+            {item}
+          </label>
+        </li>
+      ))}
+    </ul>
+  );
+}

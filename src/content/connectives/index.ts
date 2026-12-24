@@ -40,13 +40,38 @@ export const CATS = raw.CATS as unknown as Record<Category, CategoryInfo>;
 export const MAIN = raw.MAIN as unknown as Category[];
 export const WORDS = raw.WORDS as unknown as Word[];
 export const FILL = raw.FILL as unknown as FillItem[][];
-/** One passage per level, with `[[answer|distractor|distractor]]` where each connective goes. */
-export const READ = raw.READ as unknown as { t: string; p: string; q: { q: string; a: string; d: string[] }[] }[];
+/** Two passages per level, with `[[answer|distractor|distractor]]` where each connective goes. */
+export const READ = raw.READ as unknown as { t: string; p: string; q: { q: string; a: string; d: string[] }[] }[][];
+
+/** A question as the author's game code builds it: head plain text, body and explanation HTML (trusted repo content). */
+export interface RawQuestion {
+  head: string;
+  body: string;
+  opts: string[];
+  ans: string;
+  after: string;
+  /** The connective the question is about. */
+  word: string;
+  /** The monster's sentence, with the mistake marked. */
+  say?: string;
+}
+export type QuizId = "fill" | "classify" | "relation" | "tf";
+/** The author's questions for the monster and for the race. */
+export const GEN = raw.GEN as unknown as Record<"fix" | "race", (level: number, count: number) => RawQuestion[]>;
+/** The author's content for the five games. */
+export const GAME = raw.GAME as unknown as {
+  mons: [string, string, string];
+  /** The escape room's four locks: the quiz each draws from. */
+  locks: [QuizId, string][];
+  fish: (level: number) => { title: string; goal: string; how: string; help: string; list: { w: string; ok: boolean; lab: string }[] }[];
+  wheelLabels: string[];
+  wheel: (level: number) => { g: number; chips: [string, string][]; q: RawQuestion }[];
+};
 
 export const categoryOf = (word: string): Category | undefined => WORDS.find((x) => x.w === word)?.c;
 
 /** A connective that is written attached to the next word (ש, ו, כש): shown with "..." on its own. */
-export const joins = (word: string): boolean => /\sש$|\sו$|^כש$/.test(word);
+export const joins = raw.joins as unknown as (word: string) => boolean;
 export const shown = (word: string): string => (joins(word) ? `${word}...` : word);
 
 /** The two halves of a sentence around its connective, and whether a space follows the connective. */
@@ -54,3 +79,6 @@ export function around(sentence: string, word: string): { before: string; after:
   const [before, after] = sentence.split("{}");
   return { before, after, gap: joins(word) || /^[,.:;]/.test(after) ? "" : " " };
 }
+
+/** "Didn't get it?": how to tell the kind of link, every group with its question. Trusted repo content. */
+export const helpHtml = raw.helpAll as unknown as () => string;
