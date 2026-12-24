@@ -181,6 +181,13 @@ Decided on 12 December 2026, in this order. Each step is one pull request.
     frog, the matching threads, pop the balloon), the monster and the escape room, the memory game,
     her question kinds (what the word means, which synonym fits) and reading. Left out as before,
     and her script that bolds "נרדפת" and "הפך" on the page.
+15. **Fact and opinion** (עובדה ודעה). Built. Three levels and thirteen scored tasks: her lesson,
+    her four everyday-life games (the newspaper editors, the class group chat, the supermarket, the
+    class assembly), the detective's flashlight, the word basket, the monster and the escape room,
+    the memory game (a fact and an opinion on one subject), her question kinds (fact or opinion,
+    words that give it away, a reasoned opinion) and reading. Left out as before, and her script
+    that bolds "עובדה", "דעה", "הכללה" and "נימוק" on the page. Her code's frog, threads, balloons,
+    train, darts, tower and bubbles are not in her task list, so they are not in the unit.
 
 ## Architecture
 
