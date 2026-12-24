@@ -335,8 +335,8 @@ Supabase projects, production and staging, both in Frankfurt, and one Worker for
 - A release ships every change on `staging`, but production shows only the units the author
   has released: the list in `src/units/registry.ts` (`PRODUCTION_UNIT_IDS`), read when the
   production build runs. Staging shows every unit. The first release with the list (December
-  2026) shows twelve Hebrew units; idioms, the buildings, the holidays and Tnufa stay on
-  staging until she releases them. Their `units` rows reach production anyway, which is harmless:
+  2026) showed twelve Hebrew units; the Tnufa exam bank followed on 24 December. Idioms, the
+  buildings and the holidays stay on staging until she releases them. Their `units` rows reach production anyway, which is harmless:
   a unit that is not in the catalogue is never shown.
 - Staging never holds real children's data and is never filled from production.
 
