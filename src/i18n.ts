@@ -17,6 +17,7 @@ import numbersHe from "./content/numbers/strings.he.json";
 import adjectivesHe from "./content/adjectives/strings.he.json";
 import synonymsHe from "./content/synonyms/strings.he.json";
 import factOpinionHe from "./content/fact-opinion/strings.he.json";
+import idiomsHe from "./content/idioms/strings.he.json";
 import genderHe from "./content/gender/strings.he.json";
 import punctuationHe from "./content/punctuation/strings.he.json";
 
@@ -45,7 +46,7 @@ function applyLocale(locale: string) {
 void i18n.use(initReactI18next).init({
   // `common` is UI chrome, translated per locale. The other namespaces are unit content: each
   // exists only in its content language and is read through c() in content/<unit>/strings.ts.
-  resources: { he: { common: he, nouns: nounsHe, connectives: connectivesHe, persons: personsHe, referents: referentsHe, roots: rootsHe, homonyms: homonymsHe, numbers: numbersHe, punctuation: punctuationHe, gender: genderHe, adjectives: adjectivesHe, synonyms: synonymsHe, factOpinion: factOpinionHe, building4: building4He, building5: building5He, hanukkah: hanukkahHe, ...HOLIDAY_RESOURCES, tnufa: tnufaHe }, en: { common: en } },
+  resources: { he: { common: he, nouns: nounsHe, connectives: connectivesHe, persons: personsHe, referents: referentsHe, roots: rootsHe, homonyms: homonymsHe, numbers: numbersHe, punctuation: punctuationHe, gender: genderHe, adjectives: adjectivesHe, synonyms: synonymsHe, factOpinion: factOpinionHe, idioms: idiomsHe, building4: building4He, building5: building5He, hanukkah: hanukkahHe, ...HOLIDAY_RESOURCES, tnufa: tnufaHe }, en: { common: en } },
   lng: initialLocale(),
   fallbackLng: "en",
   defaultNS: "common",

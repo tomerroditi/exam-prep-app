@@ -188,6 +188,12 @@ Decided on 12 December 2026, in this order. Each step is one pull request.
     words that give it away, a reasoned opinion) and reading. Left out as before, and her script
     that bolds "עובדה", "דעה", "הכללה" and "נימוק" on the page. Her code's frog, threads, balloons,
     train, darts, tower and bubbles are not in her task list, so they are not in the unit.
+16. **Expressions, idioms and proverbs** (ביטויים, ניבים ופתגמים). Built. Three levels and thirteen
+    scored tasks: her lesson, the two doors (literal or figurative), the word basket, the frog, the
+    threads (expressions, then proverbs), the balloons (the missing word), the monster, the escape
+    room, the memory game, her question kinds (expression, proverb or plain phrase; what an
+    expression means; the missing word; which proverb fits) and reading. Left out as before, and
+    her script that bolds "ביטוי", "ניב", "פתגם", "מילולית" and "מושאלת" on the page.
 
 ## Architecture
 
