@@ -27,4 +27,13 @@ export const PASS = 85;
  */
 export const FLOOR_GATES: ActivityId[] = ["pass1", "floor2", "pass3", "story"];
 /** The class's referents game: floor 1's "game" tab opens this unit, as the author's game did. */
-export const REFERENTS_GAME_PATH = "/unit/he-referents-grade4";
+export const REFERENTS_GAME_UNIT = "he-referents-grade4";
+/** Its games, each opened straight from the tab. */
+export const REFERENTS_GAMES = [
+  { id: "monster", icon: "👾" },
+  { id: "fishing", icon: "🎣" },
+  { id: "race", icon: "🚀" },
+  { id: "wheel", icon: "🎡" },
+  { id: "escape", icon: "🔐" },
+  { id: "memory", icon: "🧠" },
+];

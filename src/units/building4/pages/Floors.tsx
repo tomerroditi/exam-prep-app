@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router";
 import { Html } from "../../../components/ui";
 import {
   BIRDS,
@@ -31,6 +30,8 @@ import { FinishFloor } from "../../kit/building/FinishFloor";
 import type { FloorProps } from "../../kit/building/types";
 import {
   Checklist,
+  AskedPassage,
+  GameLinks,
   Lyrics,
   Note,
   Panel,
@@ -41,7 +42,7 @@ import {
   TaskCard,
   VideoCard,
 } from "../../kit/building/widgets";
-import { REFERENTS_GAME_PATH } from "../config";
+import { REFERENTS_GAME_UNIT, REFERENTS_GAMES } from "../config";
 
 const head = (n: number, name: string) =>
   c("steps.head", { n, name: c(`steps.${name}`) });
@@ -125,9 +126,7 @@ export function Floor1({ session, base }: FloorProps) {
                     label: c("f1.tabC"),
                     content: (
                       <Panel title={c("f1.cTitle")}>
-                        <blockquote className="b5-quote">
-                          {WS_C_PASSAGE}
-                        </blockquote>
+                        <AskedPassage text={WS_C_PASSAGE} questions={WS_C} />
                         <Html html={c("f1.cTask")} />
                         {WS_C.map((r, i) => (
                           <Reveal
@@ -146,14 +145,7 @@ export function Floor1({ session, base }: FloorProps) {
                         <Note title={c("f1.gameMustTitle")} tone="warning">
                           {c("f1.gameMust")}
                         </Note>
-                        <p className="b5-big">
-                          <Link
-                            className="btn primary"
-                            to={REFERENTS_GAME_PATH}
-                          >
-                            {c("f1.toGame")}
-                          </Link>
-                        </p>
+                        <GameLinks base={base} unitId={REFERENTS_GAME_UNIT} games={REFERENTS_GAMES} />
                         <p className="sub">{c("f1.gameCredit")}</p>
                       </Panel>
                     ),

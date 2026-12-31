@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMyProgress } from "../../../app/session";
 import { Html } from "../../../components/ui";
 import type { Session } from "../../../data";
+import { askedWords, markAsked } from "./askedWords";
 import { buildingActivity, useBuilding } from "./context";
 import type { RevealItem, Video } from "./types";
 
@@ -93,6 +94,49 @@ export function Reveal({ item }: { item: RevealItem }) {
         </>
       )}
     </div>
+  );
+}
+
+/** A passage with questions about words in it: the words asked about stand out in the text. */
+export function AskedPassage({ text, questions }: { text: string; questions: RevealItem[] }) {
+  return (
+    <blockquote className="b5-quote">
+      {markAsked(text, askedWords(questions.map((r) => r.q))).map((p, i) => (p.asked ? <mark key={i} className="b5-asked">{p.text}</mark> : p.text))}
+    </blockquote>
+  );
+}
+
+/** A game of another unit that a floor opens directly. Its name is the building's string `f1.games.<id>`. */
+export interface GameLink {
+  id: string;
+  icon: string;
+}
+
+/** Another unit's address beside this building's: also inside a teacher's preview, which has its own addresses. */
+export const siblingUnit = (base: string, unitId: string) => base.replace(/[^/]+$/, unitId);
+
+/** The games of the class's unit on this topic: a button straight into each one, and one to all of it. */
+export function GameLinks({ base, unitId, games }: { base: string; unitId: string; games: GameLink[] }) {
+  const c = useC();
+  const unit = siblingUnit(base, unitId);
+  return (
+    <>
+      <p>
+        <b>{c("f1.pickGame")}</b>
+      </p>
+      <div className="b5-games">
+        {games.map((g) => (
+          <Link key={g.id} className="btn" to={`${unit}/play/${g.id}/0`}>
+            <span aria-hidden="true">{g.icon}</span> {c(`f1.games.${g.id}`)}
+          </Link>
+        ))}
+      </div>
+      <p className="b5-big">
+        <Link className="btn primary" to={unit}>
+          {c("f1.toGame")}
+        </Link>
+      </p>
+    </>
   );
 }
 

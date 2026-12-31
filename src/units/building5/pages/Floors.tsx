@@ -22,12 +22,15 @@ import {
   NOUNS_VIDEO,
 } from "../../../content/building5";
 import { c } from "../../../content/building5/strings";
-import { NOUNS_GAME_PATH, WORKSHEET } from "../config";
+import { NOUNS_GAME_UNIT, NOUNS_GAMES, WORKSHEET } from "../config";
 import { FinishFloor } from "../../kit/building/FinishFloor";
 import type { FloorProps } from "../../kit/building/types";
 import {
   Checklist,
+  AskedPassage,
+  GameLinks,
   Lyrics,
+  siblingUnit,
   Note,
   Panel,
   PrintLink,
@@ -80,7 +83,7 @@ export function Floor1({ session, base }: FloorProps) {
                             <div className="footer">
                               <Link
                                 className="btn primary"
-                                to={NOUNS_GAME_PATH}
+                                to={siblingUnit(base, NOUNS_GAME_UNIT)}
                               >
                                 {c("f1.toGame")}
                               </Link>
@@ -149,11 +152,7 @@ export function Floor1({ session, base }: FloorProps) {
                         <Note title={c("f1.gameMustTitle")} tone="warning">
                           {c("f1.gameMust")}
                         </Note>
-                        <p className="b5-big">
-                          <Link className="btn primary" to={NOUNS_GAME_PATH}>
-                            {c("f1.toGame")}
-                          </Link>
-                        </p>
+                        <GameLinks base={base} unitId={NOUNS_GAME_UNIT} games={NOUNS_GAMES} />
                         <p className="sub">{c("f1.gameCredit")}</p>
                       </>
                     ),
@@ -214,9 +213,7 @@ export function Floor2({ session, base, done }: FloorProps) {
                     label: c("f2.tabReferent"),
                     content: (
                       <Panel title={c("f2.practiceTitle")}>
-                        <blockquote className="b5-quote">
-                          {REFERENT_TEXT}
-                        </blockquote>
+                        <AskedPassage text={REFERENT_TEXT} questions={REFERENT_REVEALS} />
                         {REFERENT_REVEALS.map((r) => (
                           <Reveal key={r.q} item={r} />
                         ))}

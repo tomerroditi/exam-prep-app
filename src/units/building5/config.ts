@@ -36,6 +36,14 @@ export const FLOOR_GATES: ActivityId[] = ["pass1", "floor2", "pass3", "journal"]
 /** The practice tasks of floor 1's worksheet, in order. */
 export const WORKSHEET: ActivityId[] = ["gender", "plural", "concrete", "passage", "context"];
 /** The class's nouns game: floor 1's "game" tab opens this unit. */
-export const NOUNS_GAME_PATH = "/unit/he-nouns-grade4";
+export const NOUNS_GAME_UNIT = "he-nouns-grade4";
+/** Its games, each opened straight from the tab. */
+export const NOUNS_GAMES = [
+  { id: "balloons", icon: "🎈" },
+  { id: "mole", icon: "🐰" },
+  { id: "sort", icon: "🧺" },
+  { id: "memory", icon: "🃏" },
+  { id: "boxes", icon: "🎁" },
+];
 
 export const activity = (id: ActivityId): ActivityDef => ACTIVITIES.find((a) => a.id === id)!;
