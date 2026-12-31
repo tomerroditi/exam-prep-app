@@ -15,7 +15,7 @@ Three kinds of people, three ways in. Do not blur them.
    it is not there, send a **school request** (name and city). An admin adds the school (or points
    the request at a listed one), which makes it the teacher's school, or declines the request.
 3. An admin **approves** (or rejects) the teacher on the admin screen.
-4. The approved teacher adds a **class**: a grade (1–12) and a class number, unique in the school.
+4. The approved teacher adds a **class**: a grade (1–6 in the form; the database accepts 1–12) and a class number, unique in the school.
    The class starts with every **unit** of its grade switched on; the teacher switches units on
    and off on the class's Units page, and a student sees only the units that are on. **Bonus
    games** start off; the teacher switches each one on for the class on the Bonus games page.

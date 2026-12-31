@@ -63,6 +63,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Class option** | What the signed-out picker knows about a class: id, grade, number. | `ClassOption` |
 | **Class label** | How a class is written: `ד׳ 3` in Hebrew, `4-3` in English. | `classLabel()` |
 | **Code slip** | The printed card with a student's name, class and personal code. | `.slips` in `routes/teacher/ClassStudents.tsx` |
+| **Test student** | A student the teacher made to try the site, known by the word "בדיקה" or "test" in the name. Listed first and highlighted in the teacher's tables; otherwise a student like any other. | `domain/testStudent.ts` |
 | **Roster** | A class's students with their attempts, as the teacher sees them. | `RosterEntry` |
 | **Roster selection** | The students a teacher has ticked on the Students page, to give new codes, print slips for or remove together. Screen state only; never saved. | `ClassStudents` `picked` |
 | **Clean name** | A student's name as stored: list numbers, bullets, dots and spaces cut from both ends, inner spaces made single. Applied when students are added and renamed, so a pasted numbered list comes in clean. | `cleanStudentName` |
@@ -169,7 +170,7 @@ A child is compared only with themself, and nothing is stored to reward them (`d
 | **App shell** | The static files that make the app load; the only thing the service worker caches. | `vite.config.ts` |
 | **Update banner** | "A new version is available" with a Reload button, shown once a new build has downloaded. The new build waits for the tap. | `components/UpdateBanner.tsx` |
 | **Build label** | Short commit and build date of the running build, shown in the footer for bug reports. | `__APP_BUILD__` |
-| **Balloon** | A hot-air balloon with an icon badge: a subject on the student home, a unit on its card, or a class on the teacher's first page. | `art/Balloon.tsx` |
+| **Balloon** | A hot-air balloon with an icon badge: a subject on the student home, a unit over its cloud, or a class on the teacher's first page. | `art/Balloon.tsx` |
 | **Book building** | The one drawing every building shares: four stacked books under an open-book roof. Outside, its doors open; inside, each floor is one of the books. | `art/BookBuilding.tsx`, `BuildingHome` |
 | **Drawing** | A decorative CSS figure that must not mirror in RTL (balloon, rabbit, box). | `theme.css` |
 | **Legal pages** | The privacy policy (`/privacy`) and terms of use (`/terms`), open to everyone signed in or not. Google sign-in links to them. Text in the `privacy` and `terms` locale keys; bump `LEGAL_UPDATED` with any change in substance. | `routes/Legal.tsx`, `VITE_CONTACT_EMAIL` |

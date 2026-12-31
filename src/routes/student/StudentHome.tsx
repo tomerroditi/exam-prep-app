@@ -77,7 +77,7 @@ export default function StudentHome({ session }: { session: Session }) {
             <h2>
               <span aria-hidden="true">{subject.icon}</span> {t(`subjects.${subject.id}`)}
             </h2>
-            <div className="unit-list">
+            <div className="unit-sky">
               {units.map((unit, i) => (
                 <UnitCard key={unit.id} session={session} unit={unit} art={<UnitArt subject={subject} unit={unit} index={i} />} unlockAll={unlockAll(unit.id)} icon={subject.building && unit.icon} />
               ))}

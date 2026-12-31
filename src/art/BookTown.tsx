@@ -10,7 +10,7 @@ export function BookTown() {
         <BookBuilding />
         <BookBuilding />
       </div>
-      <img src={openBook} alt="" width={410} height={150} />
+      <img src={openBook} alt="" width={418} height={156} />
     </div>
   );
 }

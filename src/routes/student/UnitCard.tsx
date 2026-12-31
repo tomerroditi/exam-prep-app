@@ -9,10 +9,11 @@ import { isUnlocked, passedCount } from "../../domain/progress";
 import type { UnitDef } from "../../units/registry";
 
 /**
- * One unit on the student home: its name and the child's path through its levels. A stop is a
+ * One unit on the student home: a big drawing over a cloud that holds its name and the child's path
+ * through its levels. A stop is a
  * star once its level is done, a flag where the child is now, and a lock until it opens. A unit
- * with one level has a stop for each activity it takes to finish it. `art` is the drawing beside
- * the name: a balloon, or a building for a unit whose levels are floors.
+ * with one level has a stop for each activity it takes to finish it. `art` is the drawing
+ * over the cloud: a balloon, or a building for a unit whose levels are floors.
  */
 export default function UnitCard({ session, unit, unlockAll, art, icon }: { session: Session; unit: UnitDef; unlockAll: boolean; art: ReactNode; icon?: string }) {
   const { t } = useTranslation();
@@ -31,29 +32,29 @@ export default function UnitCard({ session, unit, unlockAll, art, icon }: { sess
           return { state: n >= need ? "done" : level === current && open ? "here" : open ? "open" : "locked", label: levelLabel(t, level, unit.levelName) };
         });
   return (
-    <Link to={`/unit/${unit.id}`} className="unit-card" style={{ ["--c" as string]: unit.color, ["--bg" as string]: unit.bg }}>
+    <Link to={`/unit/${unit.id}`} className="unit-float" style={{ ["--c" as string]: unit.color, ["--bg" as string]: unit.bg }}>
       {art}
-      <Content locale={unit.contentLocale} dir={unit.contentDir}>
-        <h3>
-          {icon && <span aria-hidden="true">{icon} </span>}
-          {unit.title()}
-        </h3>
-        <p>{unit.subtitle()}</p>
-      </Content>
-      {/* The sentence below says the same thing in words, so the drawing is hidden from screen readers. */}
-      <div className="path" aria-hidden="true">
-        {stops.map(({ state, label }, i) => (
-          <span key={i} className={`stop ${state}`}>
-            <i>{state === "done" ? "⭐" : state === "locked" ? "🔒" : state === "here" ? "🚩" : "·"}</i>
-            <small>{label}</small>
+      <span className="unit-cloud">
+        <Content locale={unit.contentLocale} dir={unit.contentDir}>
+          <h3>
+            {icon && <span aria-hidden="true">{icon} </span>}
+            {unit.title()}
+          </h3>
+          <p>{unit.subtitle()}</p>
+        </Content>
+        {/* The sentence below says the same thing in words, so the drawing is hidden from screen readers. */}
+        <span className="path" aria-hidden="true">
+          {stops.map(({ state, label }, i) => (
+            <span key={i} className={`stop ${state}`} title={label}>
+              <i>{state === "done" ? "⭐" : state === "locked" ? "🔒" : state === "here" ? "🚩" : "·"}</i>
+            </span>
+          ))}
+          <span className={`stop ${done >= total ? "done" : "locked"}`}>
+            <i>🏆</i>
           </span>
-        ))}
-        <span className={`stop ${done >= total ? "done" : "locked"}`}>
-          <i>🏆</i>
-          <small>{t("studentHome.finish")}</small>
         </span>
-      </div>
-      <small className="sub">{done >= total ? t("studentHome.unitDone") : t("studentHome.unitProgress", { n: done, total })}</small>
+        <small>{done >= total ? t("studentHome.unitDone") : t("studentHome.unitProgress", { n: done, total })}</small>
+      </span>
     </Link>
   );
 }
