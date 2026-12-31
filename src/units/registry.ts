@@ -29,9 +29,9 @@ const ALL_SUBJECTS: SubjectDef[] = [
   // Practice for the national Tnufa reading test (מבחני תנופה): the author's exam bank.
   { id: "tnufa", icon: "📝", bg: "#e5dcf8", color: "#baa7e9" },
   // The learning buildings (בנייני למידה): units whose levels are floors.
-  { id: "buildings", icon: "🏢", bg: "#fce2cf", color: "#f0bc8f", countKey: "studentHome.buildingCount" },
+  { id: "buildings", icon: "🏢", bg: "#fce2cf", color: "#f0bc8f", countKey: "studentHome.buildingCount", building: true },
   // The holidays of the school year (חגים ומועדים): buildings on one template, one per holiday.
-  { id: "holidays", icon: "🕯️", bg: "#fde2ec", color: "#f2a7c3" },
+  { id: "holidays", icon: "🕯️", bg: "#fde2ec", color: "#f2a7c3", building: true },
 ];
 
 /** Every unit that can be played. A unit also needs its `units` row in a migration. */

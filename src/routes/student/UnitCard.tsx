@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMyProgress } from "../../app/session";
@@ -10,9 +11,10 @@ import type { UnitDef } from "../../units/registry";
 /**
  * One unit on the student home: its name and the child's path through its levels. A stop is a
  * star once its level is done, a flag where the child is now, and a lock until it opens. A unit
- * with one level has a stop for each activity it takes to finish it.
+ * with one level has a stop for each activity it takes to finish it. `art` is the drawing beside
+ * the name: a balloon, or a building for a unit whose levels are floors.
  */
-export default function UnitCard({ session, unit, unlockAll }: { session: Session; unit: UnitDef; unlockAll: boolean }) {
+export default function UnitCard({ session, unit, unlockAll, art, icon }: { session: Session; unit: UnitDef; unlockAll: boolean; art: ReactNode; icon?: string }) {
   const { t } = useTranslation();
   const { progress } = useMyProgress(session, unit.id, unit.rules);
   const { levelCount, need } = unit.rules;
@@ -29,12 +31,13 @@ export default function UnitCard({ session, unit, unlockAll }: { session: Sessio
           return { state: n >= need ? "done" : level === current && open ? "here" : open ? "open" : "locked", label: levelLabel(t, level, unit.levelName) };
         });
   return (
-    <Link to={`/unit/${unit.id}`} className="act wide unit" style={{ ["--c" as string]: unit.color, ["--bg" as string]: unit.bg }}>
-      <span className="ic" aria-hidden="true">
-        {unit.icon}
-      </span>
+    <Link to={`/unit/${unit.id}`} className="unit-card" style={{ ["--c" as string]: unit.color, ["--bg" as string]: unit.bg }}>
+      {art}
       <Content locale={unit.contentLocale} dir={unit.contentDir}>
-        <h3>{unit.title()}</h3>
+        <h3>
+          {icon && <span aria-hidden="true">{icon} </span>}
+          {unit.title()}
+        </h3>
         <p>{unit.subtitle()}</p>
       </Content>
       {/* The sentence below says the same thing in words, so the drawing is hidden from screen readers. */}

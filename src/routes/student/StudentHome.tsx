@@ -2,6 +2,9 @@ import { Link, Navigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useClassUnits } from "../../app/session";
 import type { Session } from "../../data";
+import { Balloon } from "../../art/Balloon";
+import { BookBuilding } from "../../art/BookBuilding";
+import openBook from "../../art/open-book.svg";
 import { Mascot } from "../../rewards/Mascot";
 import { subjectsWithUnits } from "../../units/registry";
 import UnitCard from "./UnitCard";
@@ -49,17 +52,25 @@ export default function StudentHome({ session }: { session: Session }) {
 
       {pickSubject ? (
         <>
-          <h2>{t("studentHome.subjects")}</h2>
-          <div className="acts">
-            {groups.map(({ subject, units }) => (
-              <Link key={subject.id} to={`/subject/${subject.id}`} className="act" style={{ ["--c" as string]: subject.color, ["--bg" as string]: subject.bg }}>
-                <span className="ic" aria-hidden="true">
-                  {subject.icon}
+          <h2 className="sky-title">{t("studentHome.subjects")}</h2>
+          <div className="balloons">
+            {groups.map(({ subject, units }, i) => (
+              <Link key={subject.id} to={`/subject/${subject.id}`} className="flyer">
+                <Balloon colour={i}>{subject.icon}</Balloon>
+                <span className="flyer-label">
+                  <b>{t(`subjects.${subject.id}`)}</b>
+                  <small>{t(subject.countKey ?? "studentHome.unitCount", { count: units.length })}</small>
                 </span>
-                <h3>{t(`subjects.${subject.id}`)}</h3>
-                <p>{t(subject.countKey ?? "studentHome.unitCount", { count: units.length })}</p>
               </Link>
             ))}
+          </div>
+          <div className="book-town" aria-hidden="true">
+            <div className="book-town-row">
+              <BookBuilding />
+              <BookBuilding />
+              <BookBuilding />
+            </div>
+            <img src={openBook} alt="" width={410} height={150} />
           </div>
         </>
       ) : (
@@ -73,9 +84,9 @@ export default function StudentHome({ session }: { session: Session }) {
             <h2>
               <span aria-hidden="true">{subject.icon}</span> {t(`subjects.${subject.id}`)}
             </h2>
-            <div className="acts">
-              {units.map((unit) => (
-                <UnitCard key={unit.id} session={session} unit={unit} unlockAll={unlockAll(unit.id)} />
+            <div className="unit-list">
+              {units.map((unit, i) => (
+                <UnitCard key={unit.id} session={session} unit={unit} art={subject.building ? <BookBuilding /> : <Balloon colour={i}>{unit.icon}</Balloon>} unlockAll={unlockAll(unit.id)} icon={subject.building && unit.icon} />
               ))}
             </div>
           </section>
