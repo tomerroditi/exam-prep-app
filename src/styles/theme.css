@@ -382,6 +382,16 @@ a.act{display:block;text-decoration:none;color:var(--ink)}
 .listrow .name{font-weight:700;color:var(--ink);display:inline-flex;align-items:center;min-block-size:44px}
 .check{display:flex;gap:10px;align-items:center;min-block-size:44px}
 .check input{inline-size:22px;block-size:22px;flex:none}
+/* An on/off setting: a checkbox drawn as a switch. */
+.check.switch{cursor:pointer}
+.check.switch input{appearance:none;margin:0;position:relative;inline-size:46px;block-size:26px;border-radius:99px;background:#8d84ad;cursor:pointer;transition:background-color .15s}
+.check.switch input::before{content:'';position:absolute;inset-block-start:3px;inset-inline-start:3px;inline-size:20px;block-size:20px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+.check.switch input:checked{background:var(--ok)}
+.check.switch input:checked::before{inset-inline-start:23px}
+.check.switch input:focus-visible{outline:var(--focus);outline-offset:2px}
+.class-tabs .btn{text-align:center;text-decoration:none}
+.class-tabs .btn.sel{outline:none;background:var(--primary);color:var(--on-primary);border-color:var(--primary-hover);box-shadow:0 3px 0 var(--primary-strong)}
+@media(max-width:520px){.class-tabs{display:grid;grid-template-columns:1fr 1fr}.class-tabs .btn{padding-inline:8px}}
 ol.names{margin:0;padding-inline-start:28px;columns:2;column-gap:24px}
 ol.names li{padding-block:3px;break-inside:avoid}
 @media(max-width:520px){ol.names{columns:1}}
@@ -600,6 +610,14 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .balloon svg{display:block;inline-size:100%;block-size:auto}
 .balloon-ic{position:absolute;inset-block-start:37.4%;inset-inline:0;translate:0 -50%;text-align:center;font-size:30px;line-height:1}
 @keyframes bob{50%{transform:translateY(-7px)}}
+.balloons.classes{display:flex;flex-wrap:wrap;justify-content:center;margin-block:10px 18px}
+.classes .flyer{flex:0 0 min(46%,190px)}
+.classes .balloon-ic{font-family:var(--font-head);font-size:26px;color:var(--primary-strong)}
+.flyer-go{display:block;margin-block-start:6px;padding:8px 10px;border-radius:12px;background:var(--primary);color:var(--on-primary);font-weight:700;font-size:16px}
+.flyer:hover .flyer-go{background:var(--primary-hover)}
+.class-form{max-inline-size:520px;margin-inline:auto}
+.class-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.class-form-row .field{margin-block:0;min-inline-size:0}.class-form-row .btn{grid-column:1/-1}
 .book-town{max-inline-size:440px;margin:26px auto 0}
 .book-town>img{display:block;inline-size:100%;block-size:auto}
 .book-town-row{display:flex;justify-content:center;align-items:flex-end;gap:7%;margin-block-end:-11%;position:relative}
@@ -612,6 +630,12 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .unit-card .path{margin-block:8px 2px}.unit-card .stop i{background:var(--bg);inline-size:32px;block-size:32px;font-size:16px}
 .unit-card .stop.done i{background:#fff3b8}.unit-card .stop+.stop::before{inset-block-start:15px}
 .unit-card .balloon-ic{font-size:18px}
+/* A unit on the teacher's Units tab: the same card, with its switches. */
+.unit-card.admin{align-content:start}.unit-card.admin>.balloon,.unit-card.admin>.bookb{grid-row:1/3}
+.unit-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block-start:8px}
+.unit-tools .btn{display:inline-flex;align-items:center;min-block-size:44px;text-decoration:none}
+.unit-card>.unit-switches{grid-column:1/-1;margin-block-start:12px;padding-block-start:6px;border-block-start:2px solid var(--line)}
+.unit-card.off>.balloon,.unit-card.off>.bookb{filter:grayscale(.8);opacity:.55}
 
 /* The book building. Physical left/right only: the drawing is the same in every direction. */
 .bookb{position:relative;display:block;flex:none}

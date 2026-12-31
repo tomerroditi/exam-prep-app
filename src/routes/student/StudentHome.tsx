@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useClassUnits } from "../../app/session";
 import type { Session } from "../../data";
 import { Balloon } from "../../art/Balloon";
-import { BookBuilding } from "../../art/BookBuilding";
-import openBook from "../../art/open-book.svg";
+import { BookTown } from "../../art/BookTown";
+import { UnitArt } from "../../art/UnitArt";
 import { Mascot } from "../../rewards/Mascot";
 import { subjectsWithUnits } from "../../units/registry";
 import UnitCard from "./UnitCard";
@@ -64,14 +64,7 @@ export default function StudentHome({ session }: { session: Session }) {
               </Link>
             ))}
           </div>
-          <div className="book-town" aria-hidden="true">
-            <div className="book-town-row">
-              <BookBuilding />
-              <BookBuilding />
-              <BookBuilding />
-            </div>
-            <img src={openBook} alt="" width={410} height={150} />
-          </div>
+          <BookTown />
         </>
       ) : (
         shown.map(({ subject, units }) => (
@@ -86,7 +79,7 @@ export default function StudentHome({ session }: { session: Session }) {
             </h2>
             <div className="unit-list">
               {units.map((unit, i) => (
-                <UnitCard key={unit.id} session={session} unit={unit} art={subject.building ? <BookBuilding /> : <Balloon colour={i}>{unit.icon}</Balloon>} unlockAll={unlockAll(unit.id)} icon={subject.building && unit.icon} />
+                <UnitCard key={unit.id} session={session} unit={unit} art={<UnitArt subject={subject} unit={unit} index={i} />} unlockAll={unlockAll(unit.id)} icon={subject.building && unit.icon} />
               ))}
             </div>
           </section>
