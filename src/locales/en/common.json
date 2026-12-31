@@ -125,6 +125,11 @@
     "buildingCount_other": "{{count}} buildings",
     "finish": "Finish"
   },
+  "building": {
+    "enter": "Tap to go in",
+    "pickFloor": "Which floor are we going to?",
+    "leave": "Go outside"
+  },
   "mascot": {
     "name": "Kochavi",
     "welcome": "Hi, I'm {{mascot}}! Pick your class, type your code, and off we go",

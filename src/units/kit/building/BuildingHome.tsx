@@ -1,15 +1,23 @@
+import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMyProgress } from "../../../app/session";
+import { BookBuildingFront } from "../../../art/BookBuilding";
+import roof from "../../../art/book-roof.svg";
 import { Content } from "../../../components/ui";
 import { isUnlocked, passedCount } from "../../../domain/progress";
 import type { UnitPagesProps } from "../../types";
+import { useTimers } from "../util";
 import { useBuilding } from "./context";
 
+/** How long the doors take to open before the page goes inside. */
+const DOORS_MS = 650;
+
 /**
- * A building: a map of its four floors, floor 1 first as on the author's site, and each floor's page. The open floor
- * is in the address (`?level=`), so the kit's play screen comes back to the floor it was opened
- * from. A floor opens when the one below it is finished.
+ * A building in three places: outside, where its doors open; inside, where its four floors are the
+ * stacked books, floor 1 at the bottom; and each floor's page. Where the child is stays in the address
+ * (`?inside`, `?level=`), so Back works and the kit's play screen comes back to the floor it was
+ * opened from. A floor opens when the one below it is finished.
  */
 export default function BuildingHome({ session, base, unlockAll }: UnitPagesProps) {
   const { t } = useTranslation();
@@ -18,15 +26,26 @@ export default function BuildingHome({ session, base, unlockAll }: UnitPagesProp
   const FLOORS = def.floors;
   const LEVEL_COUNT = RULES.levelCount;
   const [params, setParams] = useSearchParams();
+  const [entering, setEntering] = useState(false);
+  const later = useTimers();
   const { progress, isPending } = useMyProgress(session, def.kit.id, RULES);
   if (isPending) return <p className="sub">{t("common.loading")}</p>;
 
-  const floors = Array.from({ length: LEVEL_COUNT }, (_, i) => i);
+  const floors = Array.from({ length: LEVEL_COUNT }, (_, i) => i).reverse();
   const open = (floor: number) => isUnlocked(progress, floor, RULES, unlockAll);
   const done = (floor: number) => passedCount(progress, floor, RULES) >= RULES.need;
   const wanted = params.has("level") ? Number(params.get("level")) : -1;
   const floor = Number.isInteger(wanted) && wanted >= 0 && wanted < LEVEL_COUNT && open(wanted) ? wanted : -1;
-  const toMap = () => setParams({});
+  const toMap = () => setParams({ inside: "1" });
+  const enter = () => {
+    if (entering) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return toMap();
+    setEntering(true);
+    later(() => {
+      setEntering(false);
+      toMap();
+    }, DOORS_MS);
+  };
 
   if (floor >= 0) {
     const Floor = FLOORS[floor];
@@ -52,51 +71,68 @@ export default function BuildingHome({ session, base, unlockAll }: UnitPagesProp
     );
   }
 
+  if (params.has("inside"))
+    return (
+      <Content className="b5" locale={CONTENT_LOCALE} dir={CONTENT_DIR}>
+        <div className="row" style={{ marginBlockEnd: 12 }}>
+          <div>
+            <span className="tag">{c("unit.title")}</span>
+            <h1>{t("building.pickFloor")}</h1>
+          </div>
+          <button type="button" className="btn home" onClick={() => setParams({})}>
+            {t("building.leave")}
+          </button>
+        </div>
+        <nav className="b5-inside" aria-label={c("floors.mapLabel")}>
+          <img className="b5-roof" src={roof} alt="" width={306} height={128} />
+          {floors.map((f) => {
+            const inner = (unlocked: boolean) => (
+              <>
+                <span className="num" aria-hidden="true">
+                  {unlocked ? f + 1 : "🔒"}
+                </span>
+                <span className="text">
+                  <b>{c(`floors.${f}.title`)}</b>
+                  <small>{unlocked ? c(`floors.${f}.subtitle`) : c(`floors.locked.${f}`)}</small>
+                </span>
+                {done(f) && (
+                  <span className="b5-done" aria-hidden="true">
+                    ⭐
+                  </span>
+                )}
+              </>
+            );
+            // As on the author's site: a locked floor is not a button at all, only its lock note.
+            return open(f) ? (
+              <button key={f} type="button" className={`b5-floor f${f}`} onClick={() => setParams({ level: String(f) })}>
+                {inner(true)}
+              </button>
+            ) : (
+              <div key={f} className={`b5-floor f${f} locked`} aria-disabled="true">
+                {inner(false)}
+              </div>
+            );
+          })}
+        </nav>
+        {unlockAll && <p className="sub">{t("home.unlockedByTeacher")}</p>}
+        <div className="tip blue">
+          <b>{c("unit.howTitle")}</b> {c("unit.how")}
+        </div>
+        <p className="sub b5-credit">{c("unit.credit")}</p>
+      </Content>
+    );
+
   return (
     <Content className="b5" locale={CONTENT_LOCALE} dir={CONTENT_DIR}>
-      <div className="top">
-        <div>
-          <span className="tag">{c("unit.tag")}</span>
-          <h1>🏢 {c("unit.title")}</h1>
-          <div className="sub">{c("unit.intro")}</div>
-        </div>
+      <div className="b5-street">
+        <span className="tag">{c("unit.tag")}</span>
+        <h1>{c("unit.title")}</h1>
+        <button type="button" className="b5-enter" onClick={enter}>
+          <BookBuildingFront open={entering} />
+          <span className="b5-enter-label">{t("building.enter")}</span>
+        </button>
       </div>
-      <figure className="b5-figure b5-picture">
-        <img src={def.picture.src} alt={c("unit.pictureAlt")} width={def.picture.width} height={def.picture.height} />
-        <figcaption className="sub">{c("unit.pictureCaption")}</figcaption>
-      </figure>
-      <nav className="b5-building" aria-label={c("floors.mapLabel")}>
-        <div className="b5-roof" aria-hidden="true">
-          <span className="b5-flag">🚩</span>
-        </div>
-        {floors.map((f) => {
-          const inner = (unlocked: boolean) => (
-            <>
-              <span className="num" aria-hidden="true">
-                {unlocked ? f + 1 : "🔒"}
-              </span>
-              <span className="text">
-                <b>{c(`floors.${f}.title`)}</b>
-                <small>{unlocked ? c(`floors.${f}.subtitle`) : c(`floors.locked.${f}`)}</small>
-              </span>
-            </>
-          );
-          // As on the author's site: a locked floor is not a button at all, only its lock note.
-          return open(f) ? (
-            <button key={f} type="button" className={`b5-floor f${f}`} onClick={() => setParams({ level: String(f) })}>
-              {inner(true)}
-            </button>
-          ) : (
-            <div key={f} className={`b5-floor f${f} locked`} aria-disabled="true">
-              {inner(false)}
-            </div>
-          );
-        })}
-      </nav>
-      {unlockAll && <p className="sub">{t("home.unlockedByTeacher")}</p>}
-      <div className="tip blue">
-        <b>{c("unit.howTitle")}</b> {c("unit.how")}
-      </div>
+      <p className="card">{c("unit.intro")}</p>
       <p className="sub b5-credit">{c("unit.credit")}</p>
     </Content>
   );
