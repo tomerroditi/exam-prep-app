@@ -18,14 +18,16 @@ async function registryIn(mode: string) {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("the catalogue each environment shows", () => {
-  it("shows production only the released units: twelve Hebrew units and the Tnufa bank", async () => {
+  it("shows production only the released units: twelve Hebrew units, the Tnufa bank and buildings 4 and 5", async () => {
     const { SUBJECTS, UNITS, unitById } = await registryIn("production");
-    expect(SUBJECTS.map((s) => s.id)).toEqual(["hebrew-language", "tnufa"]);
-    expect(UNITS).toHaveLength(13);
+    expect(SUBJECTS.map((s) => s.id)).toEqual(["hebrew-language", "tnufa", "buildings"]);
+    expect(UNITS).toHaveLength(15);
     expect(unitById("he-fact-opinion-grade4")).toBeDefined();
     expect(unitById("he-tnufa-grade4")).toBeDefined();
     expect(unitById("he-idioms-grade4")).toBeUndefined();
-    expect(unitById("he-building5-grade4")).toBeUndefined();
+    expect(unitById("he-building4-grade4")).toBeDefined();
+    expect(unitById("he-building5-grade4")).toBeDefined();
+    expect(unitById("he-hanukkah-grade4")).toBeUndefined();
   });
 
   it("shows staging every unit", async () => {

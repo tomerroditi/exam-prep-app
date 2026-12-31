@@ -56,6 +56,8 @@ const PRODUCTION_UNIT_IDS: readonly string[] = [
   "he-synonyms-grade4",
   "he-fact-opinion-grade4",
   "he-tnufa-grade4",
+  "he-building4-grade4",
+  "he-building5-grade4",
 ];
 
 const catalogue = releasedOnly(ALL_SUBJECTS, ALL_UNITS, import.meta.env.MODE === "production" ? PRODUCTION_UNIT_IDS : null);
