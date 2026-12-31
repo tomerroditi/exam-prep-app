@@ -26,5 +26,5 @@ export const PASS = 85;
  * of floor 2, the floor 3 pass quiz, and a full story on floor 4.
  */
 export const FLOOR_GATES: ActivityId[] = ["pass1", "floor2", "pass3", "story"];
-/** The class's referents game: floor 1's "game" tab opens this unit, as the author's game did. */
-export const REFERENTS_GAME_PATH = "/unit/he-referents-grade4";
+/** The class's referents game: floor 1's "game" tab leads straight to this unit, as the author's game did. */
+export const REFERENTS_GAME_UNIT = "he-referents-grade4";

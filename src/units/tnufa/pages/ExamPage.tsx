@@ -1,8 +1,9 @@
 // One exam as on the author's site: each text behind its button with its questions after it, a
 // summary of the points, and the separate language section. The simulation is the same page with
-// three texts and a timer. A finished exam's score is saved for the teacher (in a preview nothing
-// is saved); what a child typed is not.
-import { useEffect, useState, type ReactNode } from "react";
+// three texts and a timer. A finished exam's score is saved for the teacher, and of an exam left
+// in the middle, how many questions were answered (in a preview nothing is saved); what a child
+// typed is not.
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { usePreview, useRecordAttempt } from "../../../app/session";
@@ -10,6 +11,7 @@ import { Html } from "../../../components/ui";
 import { EXAMS, LASHON_AREAS, lashonOf, SIM, SIM_MINUTES, UNIT_ID } from "../../../content/tnufa";
 import { c, cList } from "../../../content/tnufa/strings";
 import type { TopicTally } from "../../../data/types";
+import { shouldSaveUnfinished, unfinishedId } from "../../../domain/unfinished";
 import { Note } from "../../kit/building/widgets";
 import { record } from "../../kit/util";
 import { examId, lashonId, SIM_ID } from "../config";
@@ -61,7 +63,36 @@ function useSaveWhenDone(activityId: string, items: Item[], topicOf: (item: Item
     save.mutate({ unitId: UNIT_ID, activityId, level: 0, score: Math.round((total / worth) * 100), correct: items.filter((i) => pts[i.n] === i.worth).length, total: items.length, topics });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done, total]);
+  useSaveUnfinished(activityId, answered, items.length);
   return { saved: save.isSuccess, failed: save.isError };
+}
+
+/**
+ * Saves how far a child got in a sheet they have not finished: while they work, and when they
+ * leave the page or the tab goes to the background.
+ */
+function useSaveUnfinished(activityId: string, answered: number, total: number) {
+  const bank = useBank();
+  const { mutate } = useRecordAttempt(bank.session);
+  const save = (leaving: boolean) => {
+    if (answered >= total || !shouldSaveUnfinished(answered, bank.savedAnswered[activityId] ?? 0, leaving)) return;
+    bank.savedAnswered[activityId] = answered;
+    mutate({ unitId: UNIT_ID, activityId: unfinishedId(activityId), level: 0, score: 0, correct: answered, total, topics: {} });
+  };
+  // The listeners below are set once per sheet and always call the latest `save`.
+  const latest = useRef(save);
+  useEffect(() => {
+    latest.current = save;
+    save(false);
+  });
+  useEffect(() => {
+    const onHidden = () => document.visibilityState === "hidden" && latest.current(true);
+    document.addEventListener("visibilitychange", onHidden);
+    return () => {
+      document.removeEventListener("visibilitychange", onHidden);
+      latest.current(true);
+    };
+  }, [activityId]);
 }
 
 function SavedNote({ saved, failed }: { saved: boolean; failed: boolean }) {

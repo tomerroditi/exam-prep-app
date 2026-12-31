@@ -624,6 +624,13 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .class-form{max-inline-size:520px;margin-inline:auto}
 .class-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
 .class-form-row .field{margin-block:0;min-inline-size:0}.class-form-row .btn{grid-column:1/-1}
+.unfinished{margin-block-start:8px;padding:8px 10px;border-radius:12px;background:var(--primary-soft);font-size:14px;line-height:1.4}.unfinished small{color:var(--muted)}
+/* The author's logo with its name, in the logo's own font and pink. */
+.welcome .fullLogo{inline-size:min(100%,8.05em);margin:0 0 6px;padding:.6em .5em .7em;box-sizing:border-box;background:#fff;border-radius:1.2em;box-shadow:0 5px 0 var(--shadow);font-family:'Rubik',sans-serif;font-weight:600;font-size:36px;line-height:1;color:#d6416b}
+.fullLogo svg{display:block;inline-size:80%;block-size:auto;margin:0 auto .4em}
+.fullLogo small{display:block;margin-block-start:.5em;font-weight:400;font-size:.53em;letter-spacing:.32em;margin-inline-start:-.32em}
+/* Above a sign-in form it is smaller, so the form stays near the top. */
+.welcome:not(.front) .fullLogo{font-size:24px}
 .front .authSwitch{line-height:1.6}.front .authSwitch b{color:var(--ink)}
 .book-town{max-inline-size:440px;margin:26px auto 0}
 .book-town>img{display:block;inline-size:100%;block-size:auto}
@@ -697,6 +704,7 @@ button.b5-floor{box-shadow:0 0 0 3px #fff,0 6px 14px rgba(91,42,122,.22);positio
 .b5-kinds{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .b5-kinds li{background:var(--primary-soft);border-radius:12px;padding:8px 10px}.b5-kinds b{display:block}
 .b5-table{border-collapse:collapse;inline-size:100%;margin-block:8px}.b5-table th,.b5-table td{border:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}
+.b5-asked{background:#fff08a;color:inherit;font-weight:700;border-radius:6px;padding:1px 5px}
 .b5-quote{margin:0 0 12px;padding:10px 14px;border-inline-start:4px solid var(--primary-edge);background:#fffdf5;border-radius:8px}
 .b5-reveal{margin-block:14px}.b5-reveal textarea.text{min-block-size:72px}
 .b5-lyrics .b5-stanza p{margin:2px 0}

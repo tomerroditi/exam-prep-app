@@ -35,7 +35,7 @@ export const PASS = 85;
 export const FLOOR_GATES: ActivityId[] = ["pass1", "floor2", "pass3", "journal"];
 /** The practice tasks of floor 1's worksheet, in order. */
 export const WORKSHEET: ActivityId[] = ["gender", "plural", "concrete", "passage", "context"];
-/** The class's nouns game: floor 1's "game" tab opens this unit. */
-export const NOUNS_GAME_PATH = "/unit/he-nouns-grade4";
+/** The class's nouns game: floor 1's "game" tab leads straight to this unit. */
+export const NOUNS_GAME_UNIT = "he-nouns-grade4";
 
 export const activity = (id: ActivityId): ActivityDef => ACTIVITIES.find((a) => a.id === id)!;
