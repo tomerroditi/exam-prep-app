@@ -7,6 +7,8 @@ import buildingPicture from "./media/building.webp";
 import worksheetPdf from "./media/daf-avoda.pdf";
 import journalPicture from "./media/yoman-masa.webp";
 import timelinePdf from "./media/tzir-zman.pdf";
+import nounsVideo from "./media/b5-nouns.mp4";
+import nounsPoster from "./media/b5-nouns.jpg";
 
 export const UNIT_ID = "he-building5-grade4";
 /** Language the unit's teaching content is written in, independent of the UI locale. */
@@ -141,3 +143,6 @@ export const MEDIA = {
   /** Floor 2's timeline sheet, to cut and paste. © Lior Shaham. */
   timeline: timelinePdf,
 };
+
+/** The author's own short videos (© Almog Ezra), served with the unit's pages like its other media: downloaded only when a child taps play. */
+export const NOUNS_VIDEO = { src: nounsVideo, poster: nounsPoster, length: "3:16" };

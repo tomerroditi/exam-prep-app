@@ -9,6 +9,10 @@ import buildingPicture from "./media/building.webp";
 import researchPdf from "./media/daf-heker.pdf";
 import songCardsPdf from "./media/kartisiyot-shir.pdf";
 import aboutMePicture from "./media/odotay.webp";
+import referentsVideo from "./media/b4-referents.mp4";
+import referentsPoster from "./media/b4-referents.jpg";
+import personificationVideo from "./media/b4-personification.mp4";
+import personificationPoster from "./media/b4-personification.jpg";
 
 export const UNIT_ID = "he-building4-grade4";
 /** Language the unit's teaching content is written in, independent of the UI locale. */
@@ -101,3 +105,7 @@ export const MEDIA = {
   /** Floor 4: the research sheets, one per migrating bird. © Lior Shaham. */
   research: researchPdf,
 };
+
+/** The author's own short videos (© Almog Ezra), served with the unit's pages like its other media: downloaded only when a child taps play. */
+export const REFERENTS_VIDEO = { src: referentsVideo, poster: referentsPoster, length: "3:42" };
+export const PERSONIFICATION_VIDEO = { src: personificationVideo, poster: personificationPoster, length: "1:55" };
