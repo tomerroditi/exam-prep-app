@@ -1,7 +1,9 @@
 import { lazy } from "react";
 import { CONTENT_DIR, CONTENT_LOCALE, UNIT_ID } from "../../content/homonyms";
 import { c } from "../../content/homonyms/strings";
+import { playShortcuts } from "../shortcuts";
 import type { UnitDef } from "../types";
+import { ACTIVITIES } from "./config";
 import { RULES } from "./rules";
 
 /** Hebrew homographs and homophones (מילים הומוגרפיות והומופוניות), grade 4. Its screens load on demand. */
@@ -17,6 +19,7 @@ export const homonymsUnit: UnitDef = {
   contentLocale: CONTENT_LOCALE,
   contentDir: CONTENT_DIR,
   rules: RULES,
+  shortcuts: () => playShortcuts(ACTIVITIES, c),
   Pages: lazy(() => import("./pages/HomonymsPages")),
   ClassProgress: lazy(() => import("./pages/ClassProgress")),
 };

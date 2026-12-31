@@ -2,6 +2,7 @@ import { lazy, type ComponentType } from "react";
 import type { ProgressRules } from "../../../domain/progress";
 import i18n from "../../../i18n";
 import type { UnitClassProgressProps, UnitDef, UnitPagesProps } from "../../types";
+import { floorShortcuts } from "../../shortcuts";
 
 /** The pass mark of a pass quiz (פיץ מעבר), as the author set it in every holiday unit. */
 export const HOLIDAY_PASS = 85;
@@ -49,6 +50,7 @@ export function holidayUnit({ id, strings, bg, color, load }: { id: string; stri
     contentDir: "rtl",
     rules: holidayRules,
     levelName: (level) => c("floors.name", { n: level + 1 }),
+    shortcuts: () => floorShortcuts(holidayRules.levelCount, c),
     Pages: lazy(load),
     ClassProgress: lazy(() => load().then((m) => ({ default: m.ClassProgress }))),
   };
