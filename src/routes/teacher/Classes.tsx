@@ -11,7 +11,8 @@ import { unitIdsForGrade } from "../../units/registry";
 import SetupGuide from "./SetupGuide";
 import TeacherFeatures from "./TeacherFeatures";
 
-const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
+/** The grades a teacher can add a class for: primary school. */
+const GRADES = Array.from({ length: 6 }, (_, i) => i + 1);
 const CLASS_NUMBERS = Array.from({ length: 12 }, (_, i) => i + 1);
 
 /** One class as a hot-air balloon: its label, how many students it has, and the way in. */
