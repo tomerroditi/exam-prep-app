@@ -1,6 +1,7 @@
 // Pure progress rules. Everything is derived from the append-only attempts list, so the same
 // functions serve the student's home screen and the teacher dashboard.
 import type { Attempt, TopicTally } from "../data/types";
+import { isUnfinished } from "./unfinished";
 
 export interface ProgressRules {
   levelCount: number;
@@ -37,6 +38,8 @@ export function buildProgress(attempts: Attempt[], rules: ProgressRules): Progre
   let lastActiveAt: string | null = null;
   for (const a of attempts) {
     if (a.level < 0 || a.level >= rules.levelCount) continue;
+    if (!lastActiveAt || a.createdAt > lastActiveAt) lastActiveAt = a.createdAt;
+    if (isUnfinished(a)) continue;
     best[a.level][a.activityId] = Math.max(best[a.level][a.activityId] ?? 0, a.score);
     plays[a.level][a.activityId] = (plays[a.level][a.activityId] ?? 0) + 1;
     for (const [topic, t] of Object.entries(a.topics)) {
@@ -44,7 +47,6 @@ export function buildProgress(attempts: Attempt[], rules: ProgressRules): Progre
       sum.ok += t.ok;
       sum.bad += t.bad;
     }
-    if (!lastActiveAt || a.createdAt > lastActiveAt) lastActiveAt = a.createdAt;
   }
   return { best, plays, topics, lastActiveAt };
 }

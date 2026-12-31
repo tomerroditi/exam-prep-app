@@ -1,30 +1,43 @@
 import { useState, type ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useMyProgress } from "../../../app/session";
 import { Html } from "../../../components/ui";
 import type { Session } from "../../../data";
+import { askedWords, markAsked } from "./askedWords";
 import { buildingActivity, useBuilding } from "./context";
 import type { RevealItem, Video } from "./types";
 
 /** The building's content strings. */
 const useC = () => useBuilding().kit.c;
 
+/** A tab with content, or one that is a link and leads straight to another page. */
+type Tab = { label: ReactNode; content: ReactNode } | { label: ReactNode; to: string };
+
 /** A tab row: the floor's steps, or the parts of one step. Only the open tab's content is shown. */
-export function Tabs({ tabs, steps }: { tabs: { label: ReactNode; content: ReactNode }[]; steps?: boolean }) {
+export function Tabs({ tabs, steps }: { tabs: Tab[]; steps?: boolean }) {
   const [open, setOpen] = useState(0);
+  const pages = tabs.filter((tab) => "content" in tab);
+  const links = tabs.filter((tab) => "to" in tab);
   return (
     <>
-      <div className={`tabs start ${steps ? "b5-steps" : ""}`} role="tablist">
-        {tabs.map((tab, i) => (
-          <button key={i} type="button" role="tab" aria-selected={open === i} className={`btn ${open === i ? "sel" : ""}`} onClick={() => setOpen(i)}>
+      <div className={`tabs start ${steps ? "b5-steps" : ""}`}>
+        <div role="tablist" style={{ display: "contents" }}>
+          {pages.map((tab, i) => (
+            <button key={i} type="button" role="tab" aria-selected={open === i} className={`btn ${open === i ? "sel" : ""}`} onClick={() => setOpen(i)}>
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        {links.map((tab) => (
+          <Link key={tab.to} className="btn" to={tab.to}>
             {tab.label}
-          </button>
+          </Link>
         ))}
       </div>
       {/* Keyed by the open tab, so a step's own sub-tabs start on their first tab instead of keeping another step's choice. */}
       <div role="tabpanel" key={open}>
-        {tabs[open].content}
+        {pages[open].content}
       </div>
     </>
   );
@@ -95,6 +108,18 @@ export function Reveal({ item }: { item: RevealItem }) {
     </div>
   );
 }
+
+/** A passage with questions about words in it: the words asked about stand out in the text. */
+export function AskedPassage({ text, questions }: { text: string; questions: RevealItem[] }) {
+  return (
+    <blockquote className="b5-quote">
+      {markAsked(text, askedWords(questions.map((r) => r.q))).map((p, i) => (p.asked ? <mark key={i} className="b5-asked">{p.text}</mark> : p.text))}
+    </blockquote>
+  );
+}
+
+/** Another unit's address beside this building's: also inside a teacher's preview, which has its own addresses. */
+export const siblingUnit = (base: string, unitId: string) => base.replace(/[^/]+$/, unitId);
 
 /** A hint the child can open: "show me an answer". */
 export function HintReveal({ item }: { item: RevealItem }) {

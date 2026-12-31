@@ -3,6 +3,7 @@ import { levelLabel } from "../../app/labels";
 import type { Cell, Sheet } from "../../components/xlsx";
 import type { RosterEntry } from "../../data";
 import { averageBest, buildProgress, passedCount, starsFor, strongTopics, weakTopics } from "../../domain/progress";
+import { unfinishedOf } from "../../domain/unfinished";
 import { recommendationText } from "./reportText";
 import type { UnitKit } from "./types";
 
@@ -19,6 +20,9 @@ export function progressSheets(kit: UnitKit, roster: RosterEntry[], unlockAll: b
   const scored = kit.activities.filter((a) => rules.scoredIds.includes(a.id));
   const topicNames = (topics: string[]) => topics.map((topic) => c(`topics.${topic}`)).join(", ");
 
+  // Only a unit with activities that are saved unfinished gets the column.
+  const withUnfinished = roster.some((entry) => unfinishedOf(entry.attempts).length > 0);
+
   const summary: Cell[][] = [
     [
       t("teacher.colStudent"),
@@ -28,6 +32,7 @@ export function progressSheets(kit: UnitKit, roster: RosterEntry[], unlockAll: b
       t("teacher.colStrong"),
       t("teacher.colLast"),
       t("teacher.colRec"),
+      ...(withUnfinished ? [t("teacher.unfinished")] : []),
     ],
   ];
   const tasks: Cell[][] = [[t("teacher.colStudent"), ...scored.flatMap((a) => levels.map((level) => t("teacher.colTaskLevel", { task: c(`acts.${a.id}.n`), level: uiLevel(level) })))]];
@@ -42,6 +47,9 @@ export function progressSheets(kit: UnitKit, roster: RosterEntry[], unlockAll: b
       topicNames(strongTopics(p)),
       p.lastActiveAt ? new Date(p.lastActiveAt).toLocaleDateString(ui.dateLocale) : t("teacher.never"),
       recommendationText(kit, p, unlockAll, levelNames),
+      ...(withUnfinished
+        ? [unfinishedOf(entry.attempts).map((u) => `${c(`acts.${u.activityId}.n`)}: ${t("teacher.unfinishedOf", { n: u.answered, total: u.total })}`).join("; ")]
+        : []),
     ]);
     tasks.push([entry.student.displayName, ...scored.flatMap((a) => levels.map((level) => p.best[level][a.id] ?? null))]);
   }

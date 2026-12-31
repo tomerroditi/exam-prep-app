@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useSignOut } from "../app/session";
 import { BookTown } from "../art/BookTown";
-import { AppLogo } from "../components/AppLogo";
+import { FullLogo } from "../components/AppLogo";
 import type { Session } from "../data";
 
 /**
@@ -16,8 +16,7 @@ export default function FrontPage({ session, onEnter }: { session: Session; onEn
   return (
     <div className="welcome front">
       <header className="authHead">
-        <AppLogo size={96} />
-        <h1>{t("appName")}</h1>
+        <FullLogo />
         <p className="sub">{t("welcome.tagline")}</p>
       </header>
       <button type="button" className="btn primary big" onClick={onEnter}>

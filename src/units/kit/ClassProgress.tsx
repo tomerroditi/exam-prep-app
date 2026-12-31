@@ -6,6 +6,7 @@ import { Content } from "../../components/ui";
 import { downloadXlsx } from "../../components/xlsx";
 import type { RosterEntry } from "../../data";
 import { averageBest, buildProgress, passedCount, starString, starsFor, weakTopics } from "../../domain/progress";
+import { unfinishedOf } from "../../domain/unfinished";
 import type { UnitClassProgressProps } from "../types";
 import { progressSheets } from "./progressSheets";
 import { reportText } from "./reportText";
@@ -19,6 +20,7 @@ function StudentRow({ kit, entry, className, unlockAll }: { kit: UnitKit; entry:
   const p = useMemo(() => buildProgress(entry.attempts, RULES), [entry.attempts, RULES]);
   const avg = averageBest(p);
   const weak = weakTopics(p);
+  const unfinished = useMemo(() => unfinishedOf(entry.attempts), [entry.attempts]);
   const levelNames = LEVELS.map((i) => levelLabel(t, i, kit.levelName, kit.locale));
   return (
     <>
@@ -38,6 +40,17 @@ function StudentRow({ kit, entry, className, unlockAll }: { kit: UnitKit; entry:
                 )}
               </div>
             ))}
+            {unfinished.length > 0 && (
+              <div className="unfinished">
+                <b>{t("teacher.unfinished")}</b>
+                {unfinished.map((u) => (
+                  <div key={u.activityId}>
+                    <Content locale={kit.locale} dir={kit.dir}>{c(`acts.${u.activityId}.n`)}</Content>
+                    <small>{t("teacher.unfinishedOf", { n: u.answered, total: u.total })}</small>
+                  </div>
+                ))}
+              </div>
+            )}
           </td>
           <td>{avg === null ? "–" : `${avg}%`}</td>
           <td>
