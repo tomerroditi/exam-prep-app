@@ -31,8 +31,8 @@ import type { FloorProps } from "../../kit/building/types";
 import {
   Checklist,
   AskedPassage,
-  GameLinks,
   Lyrics,
+  siblingUnit,
   Note,
   Panel,
   PrintLink,
@@ -42,7 +42,7 @@ import {
   TaskCard,
   VideoCard,
 } from "../../kit/building/widgets";
-import { REFERENTS_GAME_UNIT, REFERENTS_GAMES } from "../config";
+import { REFERENTS_GAME_UNIT } from "../config";
 
 const head = (n: number, name: string) =>
   c("steps.head", { n, name: c(`steps.${name}`) });
@@ -140,15 +140,7 @@ export function Floor1({ session, base }: FloorProps) {
                   },
                   {
                     label: c("f1.tabGame"),
-                    content: (
-                      <Panel title={c("f1.gameTitle")}>
-                        <Note title={c("f1.gameMustTitle")} tone="warning">
-                          {c("f1.gameMust")}
-                        </Note>
-                        <GameLinks base={base} unitId={REFERENTS_GAME_UNIT} games={REFERENTS_GAMES} />
-                        <p className="sub">{c("f1.gameCredit")}</p>
-                      </Panel>
-                    ),
+                    to: siblingUnit(base, REFERENTS_GAME_UNIT),
                   },
                 ]}
               />

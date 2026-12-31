@@ -58,7 +58,6 @@ describe("the building 4 content", () => {
   it("credits Lior Shaham and the author, and names every task", () => {
     expect(strings.f3.liorCredit).toContain("ליאור שחם");
     expect(strings.unit.credit).toContain("אלמוג עזרא");
-    expect(strings.f1.gameCredit).toContain("אלמוג עזרא");
     for (const a of ACTIVITIES) {
       expect(strings.acts[a.id].n).toBeTruthy();
       expect(strings.acts[a.id].p).toBeTruthy();

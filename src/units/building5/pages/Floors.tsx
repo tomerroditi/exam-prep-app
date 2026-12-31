@@ -22,16 +22,14 @@ import {
   NOUNS_VIDEO,
 } from "../../../content/building5";
 import { c } from "../../../content/building5/strings";
-import { NOUNS_GAME_UNIT, NOUNS_GAMES, WORKSHEET } from "../config";
+import { NOUNS_GAME_UNIT, WORKSHEET } from "../config";
 import { FinishFloor } from "../../kit/building/FinishFloor";
 import type { FloorProps } from "../../kit/building/types";
 import {
   Checklist,
   AskedPassage,
-  GameLinks,
   Lyrics,
   siblingUnit,
-  Note,
   Panel,
   PrintLink,
   Reveal,
@@ -147,15 +145,7 @@ export function Floor1({ session, base }: FloorProps) {
                   },
                   {
                     label: c("f1.tabGame"),
-                    content: (
-                      <>
-                        <Note title={c("f1.gameMustTitle")} tone="warning">
-                          {c("f1.gameMust")}
-                        </Note>
-                        <GameLinks base={base} unitId={NOUNS_GAME_UNIT} games={NOUNS_GAMES} />
-                        <p className="sub">{c("f1.gameCredit")}</p>
-                      </>
-                    ),
+                    to: siblingUnit(base, NOUNS_GAME_UNIT),
                   },
                 ]}
               />
