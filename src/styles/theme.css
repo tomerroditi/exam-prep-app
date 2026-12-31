@@ -293,6 +293,10 @@ pre.report{white-space:pre-wrap;font-family:var(--font-body);font-size:15px;back
 .table-wrap{overflow-x:auto}
 table.roster{inline-size:100%;border-collapse:collapse;font-size:15px}
 table.roster th,table.roster td{padding:8px 10px;border-block-end:1px solid var(--line);text-align:start;vertical-align:top}
+/* The teacher's own test student: first in the table, on yellow. */
+table.roster tr:has(.test-mark)>td{background:var(--sun);border-block-end-color:var(--sun-edge)}
+table.roster tr:has(.test-mark) .code{background:#fff}
+.test-mark{display:block;white-space:nowrap;inline-size:fit-content;margin-block-start:2px;padding:1px 8px;border-radius:99px;background:#fff;color:var(--sun-ink);font-size:13px;font-weight:700}
 table.roster th{font-size:13px;color:var(--muted);font-weight:700}
 .tabs{display:flex;gap:8px;justify-content:center;margin-block-end:14px}
 .tabs .btn.sel{outline:3px solid var(--primary)}

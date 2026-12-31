@@ -63,6 +63,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Class option** | What the signed-out picker knows about a class: id, grade, number. | `ClassOption` |
 | **Class label** | How a class is written: `ד׳ 3` in Hebrew, `4-3` in English. | `classLabel()` |
 | **Code slip** | The printed card with a student's name, class and personal code. | `.slips` in `routes/teacher/ClassStudents.tsx` |
+| **Test student** | A student the teacher made to try the site, known by the word "בדיקה" or "test" in the name. Listed first and highlighted in the teacher's tables; otherwise a student like any other. | `domain/testStudent.ts` |
 | **Roster** | A class's students with their attempts, as the teacher sees them. | `RosterEntry` |
 | **Roster selection** | The students a teacher has ticked on the Students page, to give new codes, print slips for or remove together. Screen state only; never saved. | `ClassStudents` `picked` |
 | **Clean name** | A student's name as stored: list numbers, bullets, dots and spaces cut from both ends, inner spaces made single. Applied when students are added and renamed, so a pasted numbered list comes in clean. | `cleanStudentName` |

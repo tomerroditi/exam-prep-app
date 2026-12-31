@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { classLabel } from "../../app/labels";
 import { useClassUnits, useRoster } from "../../app/session";
+import { compareStudents } from "../../domain/testStudent";
 import { UNITS } from "../../units/registry";
 import { useClassRoom } from "./ClassLayout";
 
@@ -21,7 +22,7 @@ export default function ClassProgress() {
   const entries = useMemo(
     () =>
       [...(roster.data ?? [])]
-        .sort((a, b) => a.student.displayName.localeCompare(b.student.displayName, "he"))
+        .sort((a, b) => compareStudents(a.student, b.student))
         .map((entry) => ({ student: entry.student, attempts: entry.attempts.filter((a) => a.unitId === unit?.id) })),
     [roster.data, unit?.id],
   );

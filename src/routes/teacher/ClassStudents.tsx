@@ -3,8 +3,10 @@ import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { classLabel } from "../../app/labels";
 import { useRoster, useRosterActions } from "../../app/session";
+import { StudentName } from "../../components/StudentName";
 import { useDialogs } from "../../components/ui";
 import { cleanStudentName as tidy, type Session, type Student, type StudentRename } from "../../data";
+import { compareStudents } from "../../domain/testStudent";
 import { useClassRoom } from "./ClassLayout";
 
 /**
@@ -25,7 +27,7 @@ export default function ClassStudents({ session }: { session: Session }) {
   const [printIds, setPrintIds] = useState<ReadonlySet<string> | null>(null);
   const allBox = useRef<HTMLInputElement>(null);
 
-  const students = (roster.data ?? []).map((entry) => entry.student).sort((a, b) => a.displayName.localeCompare(b.displayName, "he"));
+  const students = (roster.data ?? []).map((entry) => entry.student).sort(compareStudents);
   const label = classLabel(t, classRoom);
   const failed = actions.add.isError || actions.remove.isError || actions.regenerate.isError || actions.rename.isError;
   const busy = actions.remove.isPending || actions.regenerate.isPending || actions.rename.isPending;
@@ -185,7 +187,7 @@ export default function ClassStudents({ session }: { session: Session }) {
                           onChange={(e) => setDrafts({ ...drafts, [student.id]: e.target.value })}
                         />
                       ) : (
-                        <b dir="auto">{student.displayName}</b>
+                        <StudentName name={student.displayName} />
                       )}
                     </td>
                     <td>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { levelLabel } from "../../app/labels";
+import { StudentName } from "../../components/StudentName";
 import { Content } from "../../components/ui";
 import { downloadXlsx } from "../../components/xlsx";
 import type { RosterEntry } from "../../data";
@@ -23,7 +24,7 @@ function StudentRow({ kit, entry, className, unlockAll }: { kit: UnitKit; entry:
     <>
         <tr>
           <td>
-            <b dir="auto">{entry.student.displayName}</b>
+            <StudentName name={entry.student.displayName} />
           </td>
           <td>
             {LEVELS.map((level) => (
