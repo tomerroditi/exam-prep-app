@@ -45,7 +45,7 @@ export interface BuildingDef {
   activities: BuildingActivity[];
   /** One page per floor, floor 1 first. */
   floors: ComponentType<FloorProps>[];
-  /** The building's picture above the map. */
+  /** The author's first picture of the building. Not shown: every building is drawn as the book building (`src/art/`). */
   picture: { src: string; width: number; height: number };
   /** The building's song, when it has one. */
   lyrics?: { stanzas: Stanza[]; explainer: string };

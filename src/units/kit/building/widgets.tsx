@@ -129,6 +129,45 @@ export function VideoButton({ video }: { video: Video }) {
   );
 }
 
+/**
+ * One of the author's own short videos, played in the page. The cover shows until the child taps
+ * it; only then does the video download (`preload="none"`), so a floor costs nothing until it is
+ * watched. `playsInline` keeps iPhones from jumping to full screen.
+ */
+export function VideoCard({ title, src, poster, length, playLabel, credit }: { title: string; src: string; poster: string; length: string; playLabel: string; credit: string }) {
+  const [playing, setPlaying] = useState(false);
+  const play = () => setPlaying(true);
+  return (
+    <figure className="b5-video">
+      <div className="b5-video-frame">
+        {playing ? (
+          <video src={src} poster={poster} controls autoPlay playsInline preload="none" />
+        ) : (
+          // The author's title card. Tapping it plays too; the button under it says so in words.
+          <button type="button" className="b5-video-cover" onClick={play} tabIndex={-1} aria-hidden="true">
+            <img src={poster} alt="" />
+          </button>
+        )}
+      </div>
+      <figcaption>
+        <b>{title}</b>
+        {!playing && (
+          <button type="button" className="b5-video-play" onClick={play}>
+            <span className="b5-video-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22">
+                <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+              </svg>
+            </span>
+            {playLabel}
+            <span className="b5-video-time">{length}</span>
+          </button>
+        )}
+        <small>{credit}</small>
+      </figcaption>
+    </figure>
+  );
+}
+
 /** The song, verse by verse. */
 export function Lyrics() {
   const lyrics = useBuilding().lyrics;

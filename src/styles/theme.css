@@ -4,8 +4,8 @@
 /* The Playground theme: every colour, font and radius a screen uses comes from these tokens.
    New rules use var(--…); a raw hex is only for the drawings and the per-unit activity colours. */
 :root{
-  --font-body:'Rubik',system-ui,sans-serif;--font-head:'Suez One',serif;
-  --ink:#2b2d5c;--muted:#5e6288;--paper:#fff8ec;--surface:#fff;--line:#f3e3c6;--shadow:#f1d9b5;
+  --font-body:'Rubik',system-ui,sans-serif;--font-head:'Fredoka','Rubik',sans-serif;
+  --ink:#34235e;--muted:#5a4f80;--paper:#fff0f5;--surface:#fff;--line:#eadcf5;--shadow:#e3cdea;
   --primary:#6d4ff2;--primary-hover:#5f42e8;--primary-strong:#4b30c9;--on-primary:#fff;
   --primary-soft:#f1edff;--primary-soft-hover:#e7e0ff;--primary-edge:#d3c8ff;
   --accent:#ff5c86;--accent-soft:#ffe0ec;--accent-ink:#a3123f;
@@ -21,7 +21,7 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:var(--font-body);color:var(--ink);background:var(--paper);
-  background-image:radial-gradient(circle at 10% 8%,#ffd6e7 0 90px,transparent 91px),radial-gradient(circle at 92% 30%,#d4f1ff 0 120px,transparent 121px),radial-gradient(circle at 15% 70%,#e3fcd9 0 110px,transparent 111px),radial-gradient(circle at 85% 92%,#fff0b3 0 120px,transparent 121px);background-attachment:fixed;
+  background-image:linear-gradient(180deg,#dcd1ff,#fcdcec 45%,#ffeee4);background-attachment:fixed;
   min-height:100vh;font-size:17px;line-height:1.55}
 .app{max-width:760px;margin:0 auto;padding:18px 16px 40px}
 h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
@@ -585,14 +585,61 @@ table.roster .pick{inline-size:44px;padding:0}
 .pick-box input{inline-size:20px;block-size:20px;margin:0}
 table.roster input.text{min-block-size:44px;inline-size:100%}
 
-/* Building 5: a building of four floors, top floor first, each in the author's colour. */
-.b5-building{display:flex;flex-direction:column;gap:16px;margin:24px 0}
-.b5-roof{display:flex;justify-content:center}.b5-flag{font-size:40px;line-height:1}
-.b5-floor{display:flex;align-items:center;gap:16px;padding:20px 22px;border:none;border-radius:22px;background:var(--fl);box-shadow:0 5px 0 var(--edge);color:#2b2d5c;text-align:start;font:inherit;inline-size:100%}
-.b5-floor .num{flex:none;display:flex;align-items:center;justify-content:center;inline-size:56px;block-size:56px;border-radius:18px;background:rgba(255,255,255,.65);font-size:27px;font-weight:700}
-.b5-floor .text{display:flex;flex-direction:column;gap:3px}.b5-floor b{font-size:21px}.b5-floor small{font-size:16px;line-height:1.4;color:rgba(60,60,110,.85)}
-.b5-floor.locked{opacity:.5;filter:grayscale(.5)}
-.b5-floor.f0{--fl:#c6e8f6;--edge:#92cbe3}.b5-floor.f1{--fl:#fdeba6;--edge:#f0d06a}.b5-floor.f2{--fl:#e5dcf8;--edge:#baa7e9}.b5-floor.f3{--fl:#fce2cf;--edge:#f0bc8f}
+/* The sky: subjects float as hot-air balloons, units are cards with a balloon or a building. */
+.sky-title{text-align:center;margin-block:4px 8px}
+.balloons{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;padding-block-end:34px}
+.flyer{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);text-align:center;border-radius:var(--radius)}
+.flyer:nth-child(even){margin-block:34px -34px}
+.flyer:focus-visible,.unit-card:focus-visible,.b5-enter:focus-visible,.b5-floor:focus-visible{outline:var(--focus);outline-offset:3px}
+.flyer .balloon{inline-size:min(100%,164px);animation:bob 5.2s ease-in-out infinite}
+.flyer:nth-child(even) .balloon{animation-delay:-2.6s}
+.flyer-label{background:var(--surface);border-radius:18px;padding:6px 14px 8px;inline-size:min(100%,170px);box-shadow:0 4px 0 var(--shadow)}
+.flyer-label b{display:block;font-family:var(--font-head);font-weight:400;font-size:20px;line-height:1.2}
+.flyer-label small{font-size:15px;color:var(--muted)}
+.balloon{position:relative;display:block;flex:none}
+.balloon svg{display:block;inline-size:100%;block-size:auto}
+.balloon-ic{position:absolute;inset-block-start:37.4%;inset-inline:0;translate:0 -50%;text-align:center;font-size:30px;line-height:1}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.book-town{max-inline-size:440px;margin:26px auto 0}
+.book-town>img{display:block;inline-size:100%;block-size:auto}
+.book-town-row{display:flex;justify-content:center;align-items:flex-end;gap:7%;margin-block-end:-11%;position:relative}
+.book-town-row .bookb{inline-size:19%}.book-town-row .bookb:nth-child(2){inline-size:25%}
+.unit-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.unit-card{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:14px;align-content:center;align-items:center;background:var(--surface);color:var(--ink);text-decoration:none;border-radius:26px;padding:14px;box-shadow:0 5px 0 var(--shadow)}
+.unit-card>.balloon,.unit-card>.bookb{grid-row:1/4;inline-size:84px}
+.unit-card>:not(.balloon,.bookb){grid-column:2}
+.unit-card h3{font-size:20px;line-height:1.2}.unit-card p{margin:2px 0 0;font-size:15px;line-height:1.35;color:var(--muted)}
+.unit-card .path{margin-block:8px 2px}.unit-card .stop i{background:var(--bg);inline-size:32px;block-size:32px;font-size:16px}
+.unit-card .stop.done i{background:#fff3b8}.unit-card .stop+.stop::before{inset-block-start:15px}
+.unit-card .balloon-ic{font-size:18px}
+
+/* The book building. Physical left/right only: the drawing is the same in every direction. */
+.bookb{position:relative;display:block;flex:none}
+.bookb>img{display:block;inline-size:100%;block-size:auto}
+.bookb-door{position:absolute;left:40.9%;top:84.75%;width:18.2%;height:15.25%;perspective:300px}
+.bookb-leaf{position:absolute;top:0;width:50%;height:100%;transition:transform .6s ease}
+.bookb-leaf.l{left:0;transform-origin:0 50%}.bookb-leaf.r{right:0;transform-origin:100% 50%}
+.bookb.open .bookb-leaf.l{transform:rotateY(-78deg)}.bookb.open .bookb-leaf.r{transform:rotateY(78deg)}
+
+/* A building: the street outside, then its four floors as the stacked books. */
+.b5-street{text-align:center;border-radius:28px;overflow:hidden;padding:18px 14px 20px;margin-block-end:16px;background:url(../art/street.svg) center bottom/auto 500px no-repeat,linear-gradient(180deg,#ffd3e2,#ffe6ee 50%,#fff4dc)}
+.b5-street h1{font-size:27px;text-wrap:balance}
+.b5-enter{display:flex;flex-direction:column;align-items:center;gap:16px;inline-size:min(100%,320px);margin:18px auto 0;padding:0;border:0;background:none;border-radius:20px}
+.b5-enter .bookb{inline-size:300px;max-inline-size:100%;transition:transform .6s ease}
+.b5-enter .bookb.open{transform:scale(1.06);transform-origin:50% 100%}
+.b5-enter-label{min-block-size:52px;display:grid;place-items:center;padding:0 28px;border-radius:99px;background:#5b3a9c;color:#fff;font-family:var(--font-head);font-size:20px;box-shadow:0 5px 0 #40267a}
+.b5-inside{display:flex;flex-direction:column;align-items:center;gap:4px;max-inline-size:520px;margin:4px auto 22px}
+.b5-roof{display:block;inline-size:84%;block-size:auto;margin-block-end:-6px}
+.b5-floor{display:flex;align-items:center;gap:12px;inline-size:93%;min-block-size:104px;padding:12px 30px;border:none;border-radius:16px;color:var(--ink);text-align:start;font:inherit;background:linear-gradient(90deg,transparent 14px,var(--gold) 14px 18px,transparent 18px calc(100% - 18px),var(--gold) calc(100% - 18px) calc(100% - 14px),transparent calc(100% - 14px)),linear-gradient(90deg,rgba(255,255,255,.4),transparent 45%,rgba(91,42,122,.1)),var(--fl);--gold:#e6b84f}
+.b5-floor.f0,.b5-floor.f2{inline-size:100%}
+.b5-floor .num{flex:none;display:grid;place-items:center;inline-size:54px;block-size:54px;border-radius:50%;background:#fffaf2;border:3px solid #e6b84f;font-family:var(--font-head);font-size:28px}
+.b5-floor .text{display:flex;flex-direction:column;gap:2px;flex:1;min-inline-size:0}.b5-floor .text b{font-family:var(--font-head);font-weight:400;font-size:22px;line-height:1.15}.b5-floor small{font-size:15px;line-height:1.3;color:var(--ink)}
+.b5-done{font-size:24px}
+button.b5-floor{box-shadow:0 0 0 3px #fff,0 6px 14px rgba(91,42,122,.22);position:relative}
+.b5-floor.locked{--gold:#ecd9a6}.b5-floor.locked .num{border-color:#ecd9a6;font-size:22px}.b5-floor.locked small{font-size:14px;color:var(--muted)}
+.b5-floor.f0{--fl:#a9d6f0}.b5-floor.f1{--fl:#ffdc85}.b5-floor.f2{--fl:#c5b4f4}.b5-floor.f3{--fl:#ffb9a3}
+.b5-floor.f0.locked{--fl:#dceefa}.b5-floor.f1.locked{--fl:#fff1cb}.b5-floor.f2.locked{--fl:#e8e1fc}.b5-floor.f3.locked{--fl:#ffe5dc}
+@media (prefers-reduced-motion:reduce){.flyer .balloon{animation:none}}
 .b5-steps .btn{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-block-size:44px}
 .b5-steps .btn small{font-size:12px;font-weight:400}
 .b5-panel{box-shadow:none;border:2px solid var(--line)}
@@ -616,7 +663,7 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .b5-credit{text-align:center;margin-block-start:14px}
 /* Building 5: the author's slides, printables and pictures. */
 .b5-figure{margin:10px 0;text-align:center}.b5-figure img{display:block;margin-inline:auto;max-inline-size:100%;block-size:auto;border-radius:14px}
-.b5-picture img{max-inline-size:min(100%,420px)}.b5-figure:not(.b5-picture) img{max-inline-size:min(100%,520px);box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.b5-figure img{max-inline-size:min(100%,520px);box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .b5-slides{margin-block:10px}
 .b5-slidebox{background:#FFF8EC;color:#2B2D5C;border-radius:18px;padding:18px 20px;min-block-size:320px;border:2px solid #F1D9B5}
 .b5-slide h2{font-size:clamp(22px,5vw,34px);margin:0 0 10px}.b5-slide h3{margin:0 0 6px;color:var(--c,#2B2D5C)}
@@ -644,7 +691,7 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 /* Building 5, the author's design spec: Varela Round, navy text, pastel cards with a dark bottom
    edge and a coloured side edge, questions on light blue, verse and chorus cards. */
 .b5{font-family:"Varela Round","Rubik",sans-serif;color:#3c3c6e}
-.b5 h1,.b5 h2,.b5 h3,.b5 h4,.b5 .btn,.b5 b{font-family:"Varela Round","Rubik",sans-serif}
+.b5 h1,.b5 h2,.b5 h3,.b5 h4{font-family:var(--font-head)}.b5 .btn,.b5 b{font-family:"Varela Round","Rubik",sans-serif}
 .b5-ecard{border-radius:18px;padding:12px 16px;margin-block:12px;background:var(--ec);border-inline-start:6px solid var(--ee);box-shadow:0 4px 0 rgba(60,60,110,.14)}
 .b5-ecard>h3:first-child,.b5-ecard>h4:first-child{margin-block-start:2px}
 .b5-ecard.blue{--ec:#e3f2fb;--ee:#7fc4e8}.b5-ecard.yellow{--ec:#fff6cf;--ee:#efc94c}.b5-ecard.purple{--ec:#efe9ff;--ee:#b39ddb}.b5-ecard.peach{--ec:#ffe9d6;--ee:#f0a878}
@@ -832,7 +879,7 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .rt-tile:disabled{opacity:.3}
 .rt-cave{background:linear-gradient(#5b4632,#8a6a48);border-radius:18px;padding:18px 10px 12px;margin:8px 0 14px;text-align:center;color:#fff}
 .rt-rocks{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
-.rt-rock{border:none;inline-size:46px;block-size:56px;border-radius:14px 18px 12px 16px;background:linear-gradient(150deg,#d9cdbd,#a89680);box-shadow:0 5px 0 #6e5c47;font-family:'Suez One',serif;font-size:27px;color:#2b2d5c;transition:transform .2s,opacity .2s}
+.rt-rock{border:none;inline-size:46px;block-size:56px;border-radius:14px 18px 12px 16px;background:linear-gradient(150deg,#d9cdbd,#a89680);box-shadow:0 5px 0 #6e5c47;font-family:var(--font-head);font-size:27px;color:#2b2d5c;transition:transform .2s,opacity .2s}
 .rt-rock.off{transform:translateY(16px) scale(.72) rotate(-14deg);opacity:.4}
 .rt-rock.gem{background:linear-gradient(150deg,#b8f5ff,#5ec8f2);box-shadow:0 5px 0 #2a8fc0;animation:rt-gem .5s}
 .rt-rock.dust{background:#ffd9de;box-shadow:0 5px 0 #ef4b5f}
@@ -843,7 +890,7 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .rt-ground{position:absolute;bottom:0;inset-inline:0;block-size:26px;background:#8fcf6f}
 .rt-crane{position:absolute;top:8px;inset-inline-start:14px;font-size:46px}
 .rt-stack{position:absolute;bottom:26px;inset-inline:0;display:flex;flex-direction:column;align-items:center;transform-origin:bottom}
-.rt-brick{inline-size:150px;block-size:44px;border-radius:8px;background:var(--b);box-shadow:inset 0 -6px 0 rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;font-family:'Suez One',serif;font-size:20px;color:#2b2d5c}
+.rt-brick{inline-size:150px;block-size:44px;border-radius:8px;background:var(--b);box-shadow:inset 0 -6px 0 rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:20px;color:#2b2d5c}
 .rt-stack.drop .rt-brick:first-child{animation:rt-drop .4s}
 @keyframes rt-drop{from{transform:translateY(-120px)}}
 .rt-stack.shake{animation:rt-tw .7s}
@@ -930,3 +977,19 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 @media(prefers-reduced-motion:reduce){.fo-pline,.fo-pline.fly{transition:none;transform:none}.fo-plus,.fo-msg.tch,.fo-pack.tocart,.fo-wrong{animation:none}}
 /* Idioms unit (he-idioms-grade4): the meaning above the frog's pads, and the expression with its blank above the balloons. */
 .id-meaning{margin:8px 0 10px;text-align:center}.id-hole{font-size:28px;margin:6px 0 0}.id-meaning-sub{text-align:center;margin-block-end:8px}
+
+/* Buildings: the author's own short video. Her title card shows whole; the play button is under it. */
+.b5-video{margin:8px 0 4px;background:#fff;border-radius:22px;box-shadow:0 6px 0 rgba(60,60,110,.12);overflow:hidden;border:3px solid #ffe1ea}
+.b5-video-frame{position:relative;aspect-ratio:16/9;background:#2c2b4f}
+.b5-video-frame video,.b5-video-cover img{display:block;inline-size:100%;block-size:100%;object-fit:cover}
+.b5-video-cover{all:unset;cursor:pointer;display:block;position:relative;inline-size:100%;block-size:100%}
+.b5-video figcaption{display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px}
+.b5-video figcaption b{font-size:19px;line-height:1.35}
+.b5-video figcaption small{color:#5e5d7d;font-size:14px}
+.b5-video-play{display:flex;align-items:center;justify-content:center;gap:12px;inline-size:100%;min-block-size:56px;padding-block:6px;padding-inline:8px 18px;border:none;border-radius:999px;background:#ff5d8f;color:#fff;font:inherit;font-weight:800;font-size:19px;box-shadow:0 5px 0 #d63f72;cursor:pointer}
+.b5-video-play:active{translate:0 3px;box-shadow:0 2px 0 #d63f72}
+.b5-video-play:focus-visible{outline:4px solid #7b61ff;outline-offset:3px}
+.b5-video-icon{display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:999px;background:#fff;color:#ff5d8f}
+/* A play sign points the same way in every language, and sits a little off centre to look centred. */
+.b5-video-icon svg{translate:2px 0}
+.b5-video-time{font-weight:600;font-size:15px;opacity:.9;direction:ltr}

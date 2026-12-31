@@ -12,6 +12,8 @@ export interface SubjectDef {
   color: string;
   /** How the subject's tile counts its units, when not "N units" (`studentHome.unitCount`). */
   countKey?: string;
+  /** Its units are buildings (levels are floors), drawn as buildings on the student home. */
+  building?: true;
 }
 
 export interface UnitPagesProps {
