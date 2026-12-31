@@ -23,14 +23,28 @@ import {
   STRATEGY_HTML,
   WS_C,
   WS_C_PASSAGE,
+  PERSONIFICATION_VIDEO,
+  REFERENTS_VIDEO,
 } from "../../../content/building4";
 import { c, cList } from "../../../content/building4/strings";
 import { FinishFloor } from "../../kit/building/FinishFloor";
 import type { FloorProps } from "../../kit/building/types";
-import { Checklist, Lyrics, Note, Panel, PrintLink, Reveal, StepLabel, Tabs, TaskCard } from "../../kit/building/widgets";
+import {
+  Checklist,
+  Lyrics,
+  Note,
+  Panel,
+  PrintLink,
+  Reveal,
+  StepLabel,
+  Tabs,
+  TaskCard,
+  VideoCard,
+} from "../../kit/building/widgets";
 import { REFERENTS_GAME_PATH } from "../config";
 
-const head = (n: number, name: string) => c("steps.head", { n, name: c(`steps.${name}`) });
+const head = (n: number, name: string) =>
+  c("steps.head", { n, name: c(`steps.${name}`) });
 
 /** A sub-heading as on the author's site: a small line over the heading. */
 function SubHead({ sub, title }: { sub: string; title: string }) {
@@ -38,16 +52,6 @@ function SubHead({ sub, title }: { sub: string; title: string }) {
     <>
       <p className="sub">{sub}</p>
       <h4>{title}</h4>
-    </>
-  );
-}
-
-/** Where a video of the author's waits until it is on YouTube (raw video files are not served). */
-function VideoSoon({ label }: { label: string }) {
-  return (
-    <>
-      <p className="sub">{label}</p>
-      <p className="tip">{c("f1.comingSoon")}</p>
     </>
   );
 }
@@ -68,11 +72,21 @@ export function Floor1({ session, base }: FloorProps) {
                     label: c("f1.tabVideo"),
                     content: (
                       <Panel title={c("f1.videoTitle")}>
-                        <VideoSoon label={c("f1.videoLabel")} />
+                        <VideoCard
+                          title={c("f1.videoLabel")}
+                          {...REFERENTS_VIDEO}
+                          playLabel={c("video.play")}
+                          credit={c("video.credit")}
+                        />
                       </Panel>
                     ),
                   },
-                  { label: c("f1.tabLesson"), content: <Html className="b5-lesson" html={FLOOR1_LESSON_HTML} /> },
+                  {
+                    label: c("f1.tabLesson"),
+                    content: (
+                      <Html className="b5-lesson" html={FLOOR1_LESSON_HTML} />
+                    ),
+                  },
                 ]}
               />
             </Panel>
@@ -111,10 +125,15 @@ export function Floor1({ session, base }: FloorProps) {
                     label: c("f1.tabC"),
                     content: (
                       <Panel title={c("f1.cTitle")}>
-                        <blockquote className="b5-quote">{WS_C_PASSAGE}</blockquote>
+                        <blockquote className="b5-quote">
+                          {WS_C_PASSAGE}
+                        </blockquote>
                         <Html html={c("f1.cTask")} />
                         {WS_C.map((r, i) => (
-                          <Reveal key={r.q} item={{ q: `${i + 1}. ${r.q}`, a: r.a }} />
+                          <Reveal
+                            key={r.q}
+                            item={{ q: `${i + 1}. ${r.q}`, a: r.a }}
+                          />
                         ))}
                         <Reveal item={EXTEND_C} />
                       </Panel>
@@ -128,7 +147,10 @@ export function Floor1({ session, base }: FloorProps) {
                           {c("f1.gameMust")}
                         </Note>
                         <p className="b5-big">
-                          <Link className="btn primary" to={REFERENTS_GAME_PATH}>
+                          <Link
+                            className="btn primary"
+                            to={REFERENTS_GAME_PATH}
+                          >
                             {c("f1.toGame")}
                           </Link>
                         </p>
@@ -172,7 +194,12 @@ export function Floor2({ session, base, done }: FloorProps) {
                   <Html className="b5-lesson" html={MARKERS_HTML} />
                 </Panel>
                 <Panel title={c("f2.videoTitle")}>
-                  <VideoSoon label={c("f2.videoLabel")} />
+                  <VideoCard
+                    title={c("f2.videoLabel")}
+                    {...PERSONIFICATION_VIDEO}
+                    playLabel={c("video.play")}
+                    credit={c("video.credit")}
+                  />
                   <Reveal item={PERSONIFICATION_REVEAL} />
                 </Panel>
               </>
@@ -182,7 +209,10 @@ export function Floor2({ session, base, done }: FloorProps) {
             label: <StepLabel n={2} name={c("steps.practice")} />,
             content: (
               <Panel title={c("f2.practiceTitle")}>
-                <SubHead sub={c("f2.passageSub")} title={c("f2.passageTitle")} />
+                <SubHead
+                  sub={c("f2.passageSub")}
+                  title={c("f2.passageTitle")}
+                />
                 <blockquote className="b5-quote">{KETA_TAHARLEV}</blockquote>
                 <Html className="b5-lesson" html={STRATEGY_HTML} />
                 <SubHead sub={c("f2.q1Sub")} title={c("f2.q1Title")} />
@@ -202,7 +232,13 @@ export function Floor2({ session, base, done }: FloorProps) {
           },
         ]}
       />
-      <FinishFloor id="floor2" strings="f2" session={session} base={base} done={done} />
+      <FinishFloor
+        id="floor2"
+        strings="f2"
+        session={session}
+        base={base}
+        done={done}
+      />
     </>
   );
 }
@@ -223,7 +259,13 @@ export function Floor3({ session, base }: FloorProps) {
               <div className="b5-project">
                 <p className="b5-project-tag">{c("f3.projectTag")}</p>
                 <figure className="b5-figure">
-                  <img src={MEDIA.aboutMe} alt={c("f3.aboutMeAlt")} loading="lazy" width={632} height={712} />
+                  <img
+                    src={MEDIA.aboutMe}
+                    alt={c("f3.aboutMeAlt")}
+                    loading="lazy"
+                    width={632}
+                    height={712}
+                  />
                 </figure>
                 <PrintLink primary href={MEDIA.aboutMe}>
                   {c("f3.aboutMe")}
@@ -275,14 +317,18 @@ export function Floor3({ session, base }: FloorProps) {
                   content: (
                     <Panel title={c("f3.easyTitle")}>
                       <small className="sub">{c("f3.easyLabel")}</small>
-                      <Note title={c("f3.easyNoteTitle")}>{c("f3.easyNote")}</Note>
+                      <Note title={c("f3.easyNoteTitle")}>
+                        {c("f3.easyNote")}
+                      </Note>
                       {SONG_REVEALS_EASY.map((r) => (
                         <Reveal key={r.q} item={r} />
                       ))}
                       <p>
                         <strong>{c("f3.easyCardsLead")}</strong>
                       </p>
-                      <PrintLink href={MEDIA.songCards}>{c("f3.cardsOpen")}</PrintLink>
+                      <PrintLink href={MEDIA.songCards}>
+                        {c("f3.cardsOpen")}
+                      </PrintLink>
                       <p className="sub">{c("f3.liorCredit")}</p>
                     </Panel>
                   ),
@@ -315,8 +361,20 @@ function FeedbackFields() {
     <>
       {PEER_FEEDBACK.map((f, i) => (
         <div key={f} className="field">
-          <label htmlFor={`b4-fb-${i}`}>{c("f4.feedbackN", { n: i + 1, text: f })}</label>
-          <textarea id={`b4-fb-${i}`} className="text" dir="auto" value={vals[i]} onChange={(e) => setVals((old) => old.map((v, k) => (k === i ? e.target.value : v)))} />
+          <label htmlFor={`b4-fb-${i}`}>
+            {c("f4.feedbackN", { n: i + 1, text: f })}
+          </label>
+          <textarea
+            id={`b4-fb-${i}`}
+            className="text"
+            dir="auto"
+            value={vals[i]}
+            onChange={(e) =>
+              setVals((old) =>
+                old.map((v, k) => (k === i ? e.target.value : v)),
+              )
+            }
+          />
         </div>
       ))}
     </>
@@ -342,9 +400,16 @@ export function Floor4({ session, base }: FloorProps) {
                     <li key={g}>{g}</li>
                   ))}
                 </ul>
-                <SubHead sub={c("f4.structureSub")} title={c("f4.structureTitle")} />
+                <SubHead
+                  sub={c("f4.structureSub")}
+                  title={c("f4.structureTitle")}
+                />
                 {STORY_STRUCTURE.map((s, i) => (
-                  <Panel key={s.title} tint={TINTS[i]} title={c("f4.structurePart", { n: i + 1, title: s.title })}>
+                  <Panel
+                    key={s.title}
+                    tint={TINTS[i]}
+                    title={c("f4.structurePart", { n: i + 1, title: s.title })}
+                  >
                     <p>{s.body}</p>
                   </Panel>
                 ))}
@@ -414,7 +479,10 @@ export function Floor4({ session, base }: FloorProps) {
                 <p>{c("f4.peerTask")}</p>
                 <SubHead sub={c("f4.rubricSub")} title={c("f4.rubricTitle")} />
                 <Checklist items={PEER_RUBRIC} />
-                <SubHead sub={c("f4.feedbackSub")} title={c("f4.feedbackTitle")} />
+                <SubHead
+                  sub={c("f4.feedbackSub")}
+                  title={c("f4.feedbackTitle")}
+                />
                 <FeedbackFields />
                 <p className="sub">{c("f4.notSaved")}</p>
               </Panel>

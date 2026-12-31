@@ -64,13 +64,13 @@ child.
   credits and her design spec (Varela Round, pastel concept cards, verse and chorus cards, no
   "floor up" buttons, videos as big buttons that open youtube-nocookie.com in a new window rather
   than embedded): her presentation as an in-app slideshow, her printables (worksheet, travel journal)
-  and the timeline activity and sheet credited to Lior Shaham. Her lesson video waits until it is
-  on YouTube (raw video files are not served). The printables and pictures ship with the unit's
+  and the timeline activity and sheet credited to Lior Shaham. Her lesson video plays in the page
+  (`VideoCard`; see "Content and media"). The printables and pictures ship with the unit's
   pages for now (`src/content/building5/media/`) and move to R2 once media is served from there.
   Building 4 follows the same template (`src/units/kit/building/`): its referents game is the
   referents unit, Lior Shaham's three printables (the "about me" card, the song's task cards, the
-  bird research sheets) ship with it and carry her credit, and its two lesson videos wait for
-  YouTube like building 5's. The author's optional photo of the story is left out: nothing on a
+  bird research sheets) ship with it and carry her credit, and its two lesson videos play in
+  the page like building 5's. The author's optional photo of the story is left out: nothing on a
   child's page takes pictures.
   The Hanukkah building is on the same template. Its practice sits on the floor pages as on her
   site (worksheets, multiple-choice questions on the four texts, a "pick two", order games), and
@@ -301,6 +301,12 @@ else lives in R2.
 School networks often block YouTube. If it is blocked where it matters, the fallback is
 Cloudflare Stream. Raw video files in R2 are not a substitute: without adaptive quality a slow
 connection stalls.
+
+The exception is the author's own short lesson videos (buildings 4 and 5: a few minutes each,
+under about 5 MB at 720p). They ship with the unit as hashed assets, play in the page under her
+title card and credit, and download only when a child taps play, so a child who does not watch
+uses no data. They are not precached by the service worker. The repository is public, so a video
+goes in only with the author's approval. Anything longer or heavier goes to YouTube or Stream.
 
 ## Children's data
 

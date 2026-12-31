@@ -930,3 +930,19 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 @media(prefers-reduced-motion:reduce){.fo-pline,.fo-pline.fly{transition:none;transform:none}.fo-plus,.fo-msg.tch,.fo-pack.tocart,.fo-wrong{animation:none}}
 /* Idioms unit (he-idioms-grade4): the meaning above the frog's pads, and the expression with its blank above the balloons. */
 .id-meaning{margin:8px 0 10px;text-align:center}.id-hole{font-size:28px;margin:6px 0 0}.id-meaning-sub{text-align:center;margin-block-end:8px}
+
+/* Buildings: the author's own short video. Her title card shows whole; the play button is under it. */
+.b5-video{margin:8px 0 4px;background:#fff;border-radius:22px;box-shadow:0 6px 0 rgba(60,60,110,.12);overflow:hidden;border:3px solid #ffe1ea}
+.b5-video-frame{position:relative;aspect-ratio:16/9;background:#2c2b4f}
+.b5-video-frame video,.b5-video-cover img{display:block;inline-size:100%;block-size:100%;object-fit:cover}
+.b5-video-cover{all:unset;cursor:pointer;display:block;position:relative;inline-size:100%;block-size:100%}
+.b5-video figcaption{display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px}
+.b5-video figcaption b{font-size:19px;line-height:1.35}
+.b5-video figcaption small{color:#5e5d7d;font-size:14px}
+.b5-video-play{display:flex;align-items:center;justify-content:center;gap:12px;inline-size:100%;min-block-size:56px;padding-block:6px;padding-inline:8px 18px;border:none;border-radius:999px;background:#ff5d8f;color:#fff;font:inherit;font-weight:800;font-size:19px;box-shadow:0 5px 0 #d63f72;cursor:pointer}
+.b5-video-play:active{translate:0 3px;box-shadow:0 2px 0 #d63f72}
+.b5-video-play:focus-visible{outline:4px solid #7b61ff;outline-offset:3px}
+.b5-video-icon{display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:999px;background:#fff;color:#ff5d8f}
+/* A play sign points the same way in every language, and sits a little off centre to look centred. */
+.b5-video-icon svg{translate:2px 0}
+.b5-video-time{font-weight:600;font-size:15px;opacity:.9;direction:ltr}

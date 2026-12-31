@@ -13,7 +13,10 @@ The users are minors. COPPA and GDPR-K are in scope, and schools may add data-re
   loads only when `VITE_TURNSTILE_SITE_KEY` is set, only on `Welcome`, and is given no name, code
   or id. hCaptcha, reCAPTCHA and any other bot check are not allowed.
 - Video embeds use `youtube-nocookie.com`, never `youtube.com`. Cloudflare Stream is the fallback
-  where schools block YouTube. Raw video files in R2 are not a substitute.
+  where schools block YouTube. Raw video files in R2 are not a substitute for long or heavy video.
+  The one exception: the author's own short lesson videos (a few minutes, under about 5 MB, 720p
+  h264) ship with the unit as hashed assets, play in the page, and download only when the child
+  taps play (`VideoCard`). Their repository is public, so only video the author approved for it.
 - Never put a child's name, code, scores or ids in a URL, a log line, an error report or an analytics
   event. A child's progress is not shared from the child's device: the teacher sees it on the
   class page.

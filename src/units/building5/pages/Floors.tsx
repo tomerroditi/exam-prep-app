@@ -19,14 +19,29 @@ import {
   SONG_REVEALS,
   SONG_VIDEO,
   STRATEGIES,
+  NOUNS_VIDEO,
 } from "../../../content/building5";
 import { c } from "../../../content/building5/strings";
 import { NOUNS_GAME_PATH, WORKSHEET } from "../config";
 import { FinishFloor } from "../../kit/building/FinishFloor";
 import type { FloorProps } from "../../kit/building/types";
-import { Checklist, Lyrics, Note, Panel, PrintLink, Reveal, Slideshow, StepLabel, Tabs, TaskCard, VideoButton } from "../../kit/building/widgets";
+import {
+  Checklist,
+  Lyrics,
+  Note,
+  Panel,
+  PrintLink,
+  Reveal,
+  Slideshow,
+  StepLabel,
+  Tabs,
+  TaskCard,
+  VideoButton,
+  VideoCard,
+} from "../../kit/building/widgets";
 
-const head = (n: number, name: string) => c("steps.head", { n, name: c(`steps.${name}`) });
+const head = (n: number, name: string) =>
+  c("steps.head", { n, name: c(`steps.${name}`) });
 
 /** Floor 1, language: nouns. A lesson, practice on screen and on the worksheet, then the pass quiz. */
 export function Floor1({ session, base }: FloorProps) {
@@ -45,7 +60,12 @@ export function Floor1({ session, base }: FloorProps) {
                     content: (
                       <Panel title={c("f1.videoTitle")}>
                         <p>{c("f1.videoIntro")}</p>
-                        <p className="tip">{c("f1.comingSoon")}</p>
+                        <VideoCard
+                          title={c("f1.videoLabel")}
+                          {...NOUNS_VIDEO}
+                          playLabel={c("video.play")}
+                          credit={c("video.credit")}
+                        />
                       </Panel>
                     ),
                   },
@@ -58,7 +78,10 @@ export function Floor1({ session, base }: FloorProps) {
                           slides={SLIDES}
                           after={
                             <div className="footer">
-                              <Link className="btn primary" to={NOUNS_GAME_PATH}>
+                              <Link
+                                className="btn primary"
+                                to={NOUNS_GAME_PATH}
+                              >
                                 {c("f1.toGame")}
                               </Link>
                             </div>
@@ -67,7 +90,12 @@ export function Floor1({ session, base }: FloorProps) {
                       </Panel>
                     ),
                   },
-                  { label: c("f1.tabLesson"), content: <Html className="b5-lesson" html={FLOOR1_LESSON_HTML} /> },
+                  {
+                    label: c("f1.tabLesson"),
+                    content: (
+                      <Html className="b5-lesson" html={FLOOR1_LESSON_HTML} />
+                    ),
+                  },
                 ]}
               />
             </Panel>
@@ -92,13 +120,22 @@ export function Floor1({ session, base }: FloorProps) {
                     content: (
                       <>
                         <Panel title={c("f1.sheetChoose")}>
-                          <small className="sub">{c("f1.sheetChooseLabel")}</small>
+                          <small className="sub">
+                            {c("f1.sheetChooseLabel")}
+                          </small>
                           <p>{c("f1.sheetChooseBody")}</p>
-                          <PrintLink href={MEDIA.worksheet}>{c("f1.sheetPrint")}</PrintLink>
+                          <PrintLink href={MEDIA.worksheet}>
+                            {c("f1.sheetPrint")}
+                          </PrintLink>
                         </Panel>
                         <div className="acts">
                           {WORKSHEET.map((id) => (
-                            <TaskCard key={id} id={id} session={session} base={base} />
+                            <TaskCard
+                              key={id}
+                              id={id}
+                              session={session}
+                              base={base}
+                            />
                           ))}
                         </div>
                         <p className="sub">{c("ws.end")}</p>
@@ -156,9 +193,13 @@ export function Floor2({ session, base, done }: FloorProps) {
                 <p>{c("f2.learnIntro")}</p>
                 {STRATEGIES.map((s, i) => (
                   <Panel key={i} tint={s.tint} title={s.title}>
-                    <small className="sub">{c("f2.strategy", { n: i + 1 })}</small>
+                    <small className="sub">
+                      {c("f2.strategy", { n: i + 1 })}
+                    </small>
                     <p>{s.body}</p>
-                    {s.example && <Html className="b5-example" html={s.example} />}
+                    {s.example && (
+                      <Html className="b5-example" html={s.example} />
+                    )}
                   </Panel>
                 ))}
               </Panel>
@@ -173,7 +214,9 @@ export function Floor2({ session, base, done }: FloorProps) {
                     label: c("f2.tabReferent"),
                     content: (
                       <Panel title={c("f2.practiceTitle")}>
-                        <blockquote className="b5-quote">{REFERENT_TEXT}</blockquote>
+                        <blockquote className="b5-quote">
+                          {REFERENT_TEXT}
+                        </blockquote>
                         {REFERENT_REVEALS.map((r) => (
                           <Reveal key={r.q} item={r} />
                         ))}
@@ -188,7 +231,11 @@ export function Floor2({ session, base, done }: FloorProps) {
                           <b>{c("f2.timelineBasedOn")}</b>
                         </p>
                         <div className="acts">
-                          <TaskCard id="timeline" session={session} base={base} />
+                          <TaskCard
+                            id="timeline"
+                            session={session}
+                            base={base}
+                          />
                         </div>
                         <Panel tint="teal" title={c("f2.timelinePrintTitle")}>
                           <p>{c("f2.timelinePrintBody")}</p>
@@ -197,11 +244,14 @@ export function Floor2({ session, base, done }: FloorProps) {
                           </PrintLink>
                         </Panel>
                         <p>
-                          <strong>{c("f2.timelineFolderLabel")}</strong> {c("f2.timelineFolder")}
+                          <strong>{c("f2.timelineFolderLabel")}</strong>{" "}
+                          {c("f2.timelineFolder")}
                         </p>
                         <div className="b5-project">
                           <p className="b5-project-tag">{c("f2.projectTag")}</p>
-                          <PrintLink href={MEDIA.timeline}>{c("f2.projectLink")}</PrintLink>
+                          <PrintLink href={MEDIA.timeline}>
+                            {c("f2.projectLink")}
+                          </PrintLink>
                           <p className="sub">{c("f2.projectPrinted")}</p>
                           <p className="sub">{c("f2.projectCredit")}</p>
                         </div>
@@ -214,7 +264,13 @@ export function Floor2({ session, base, done }: FloorProps) {
           },
         ]}
       />
-      <FinishFloor id="floor2" strings="f2" session={session} base={base} done={done} />
+      <FinishFloor
+        id="floor2"
+        strings="f2"
+        session={session}
+        base={base}
+        done={done}
+      />
     </>
   );
 }
@@ -240,7 +296,12 @@ export function Floor3({ session, base }: FloorProps) {
                       </Panel>
                     ),
                   },
-                  { label: c("f3.tabLesson"), content: <Html className="b5-lesson" html={FLOOR3_LESSON_HTML} /> },
+                  {
+                    label: c("f3.tabLesson"),
+                    content: (
+                      <Html className="b5-lesson" html={FLOOR3_LESSON_HTML} />
+                    ),
+                  },
                   {
                     label: c("f3.tabLyrics"),
                     content: (
@@ -303,7 +364,17 @@ function GroupNames() {
       {names.map((name, i) => (
         <label key={i} className="field">
           <span>{c("f4.member", { n: i + 1, role: GROUP_ROLES[i].name })}</span>
-          <input className="text" dir="auto" autoComplete="off" value={name} onChange={(e) => setNames((old) => old.map((v, k) => (k === i ? e.target.value : v)))} />
+          <input
+            className="text"
+            dir="auto"
+            autoComplete="off"
+            value={name}
+            onChange={(e) =>
+              setNames((old) =>
+                old.map((v, k) => (k === i ? e.target.value : v)),
+              )
+            }
+          />
         </label>
       ))}
     </div>
@@ -333,10 +404,20 @@ export function Floor4({ session, base }: FloorProps) {
                   <small className="sub">{c("f4.printLabel")}</small>
                   <p>{c("f4.printBody")}</p>
                   <figure className="b5-figure">
-                    <img src={MEDIA.journal} alt={c("f4.printAlt")} loading="lazy" width={1400} height={1867} />
-                    <figcaption className="sub">{c("f4.printCaption")}</figcaption>
+                    <img
+                      src={MEDIA.journal}
+                      alt={c("f4.printAlt")}
+                      loading="lazy"
+                      width={1400}
+                      height={1867}
+                    />
+                    <figcaption className="sub">
+                      {c("f4.printCaption")}
+                    </figcaption>
                   </figure>
-                  <PrintLink href={MEDIA.journal}>{c("f4.printOpen")}</PrintLink>
+                  <PrintLink href={MEDIA.journal}>
+                    {c("f4.printOpen")}
+                  </PrintLink>
                 </Panel>
                 <Panel title={c("f4.onScreen")}>
                   <p>{c("f4.journalIntro")}</p>
@@ -373,7 +454,9 @@ export function Floor4({ session, base }: FloorProps) {
                   ))}
                 </ol>
                 <p className="sub">{c("f4.stepsMark")}</p>
-                <Checklist items={GROUP_STEPS.map((_, i) => c("f4.stepN", { n: i + 1 }))} />
+                <Checklist
+                  items={GROUP_STEPS.map((_, i) => c("f4.stepN", { n: i + 1 }))}
+                />
                 <p className="sub">{c("f4.startersSub")}</p>
                 <h4>{c("f4.startersTitle")}</h4>
                 <ul className="chips">
