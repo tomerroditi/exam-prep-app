@@ -54,7 +54,7 @@ export default function ClassGames() {
             <h3>{t(`bonus.games.${g.id}.name`)}</h3>
             <div className="sub">{t(`bonus.games.${g.id}.teacher`)}</div>
             <div className="row" style={{ marginBlockStart: 6, justifyContent: "flex-start", flexWrap: "wrap" }}>
-              <label className="check">
+              <label className="check switch">
                 <input type="checkbox" checked={games.data?.includes(g.id) ?? false} disabled={setGame.isPending} onChange={(e) => setGame.mutate({ gameId: g.id, on: e.target.checked })} />
                 {t("classPage.gameOn")}
               </label>

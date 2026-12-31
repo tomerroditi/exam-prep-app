@@ -123,7 +123,7 @@ export default function App() {
           </Link>
         </nav>
         {/* Which build this device runs: what to read out when reporting a problem. */}
-        <p className="demo-note" dir="ltr">{t("pwa.build", { build: __APP_BUILD__ })}</p>
+        <p className="demo-note" dir="ltr">{t("pwa.build", { build: `\u2068${__APP_BUILD__}\u2069` })}</p>
       </footer>
     </div>
   );

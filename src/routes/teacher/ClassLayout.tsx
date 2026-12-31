@@ -33,7 +33,7 @@ export default function ClassLayout({ session }: { session: Session }) {
           <bdi>{t("home.classLine", { cls: classLabel(t, classRoom) })}</bdi>
         </h1>
         {/* Off: the students of this class get no sound, no vibration and no button to turn them on. */}
-        <label className="check" title={t("classPage.soundHint")}>
+        <label className="check switch" title={t("classPage.soundHint")}>
           <input type="checkbox" checked={classRoom.soundOn} disabled={setSound.isPending} onChange={(e) => setSound.mutate({ classId: classRoom.id, soundOn: e.target.checked })} />
           {t("classPage.sound")}
         </label>
@@ -43,7 +43,7 @@ export default function ClassLayout({ session }: { session: Session }) {
           {t("common.error")}
         </div>
       )}
-      <nav className="tabs start" aria-label={t("classPage.tabs")}>
+      <nav className="tabs start class-tabs" aria-label={t("classPage.tabs")}>
         <NavLink to="." end className={tabClass}>
           {t("classPage.students")}
         </NavLink>
