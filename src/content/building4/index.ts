@@ -3,8 +3,22 @@
 import type { Field } from "../../units/kit/building/FieldsForm";
 import type { PassQuestion } from "../../units/kit/building/PassQuiz";
 import type { RevealItem, Stanza } from "../../units/kit/building/types";
+import { withChecks } from "../../units/kit/building/withChecks";
+import * as checks from "./checks";
 import * as raw from "./data.raw";
 import * as lessons from "./lessons.raw";
+import bird01 from "./media/birds/b4-bird-01.webp";
+import bird02 from "./media/birds/b4-bird-02.webp";
+import bird03 from "./media/birds/b4-bird-03.webp";
+import bird04 from "./media/birds/b4-bird-04.webp";
+import bird05 from "./media/birds/b4-bird-05.webp";
+import bird06 from "./media/birds/b4-bird-06.webp";
+import bird07 from "./media/birds/b4-bird-07.webp";
+import bird08 from "./media/birds/b4-bird-08.webp";
+import bird09 from "./media/birds/b4-bird-09.webp";
+import bird10 from "./media/birds/b4-bird-10.webp";
+import bird11 from "./media/birds/b4-bird-11.webp";
+import bird12 from "./media/birds/b4-bird-12.webp";
 import buildingPicture from "./media/building.webp";
 import researchPdf from "./media/daf-heker.pdf";
 import songCardsPdf from "./media/kartisiyot-shir.pdf";
@@ -36,9 +50,9 @@ export const WS_A = raw.WS_A as { sentence: string; targets: string[] }[];
 export const WS_B = raw.WS_B as { word: string; hint: string; answer: string }[];
 /** Floor 1, part C: the Palmach passage and what each word refers to. */
 export const WS_C_PASSAGE = raw.WS_C_PASSAGE;
-export const WS_C: RevealItem[] = raw.WS_C;
-export const EXTEND_A: RevealItem = lessons.EXTEND_A;
-export const EXTEND_C: RevealItem = lessons.EXTEND_C;
+export const WS_C: RevealItem[] = withChecks(raw.WS_C, checks.WS_C_CHECKS);
+export const EXTEND_A: RevealItem = { ...lessons.EXTEND_A, check: checks.EXTEND_A_CHECK };
+export const EXTEND_C: RevealItem = { ...lessons.EXTEND_C, check: checks.EXTEND_C_CHECK };
 
 /** Same answer, ignoring extra spaces and Hebrew vowel marks, as on the author's worksheet. */
 export const sameAnswer = (typed: string, answer: string) => {
@@ -75,21 +89,25 @@ export const STRATEGY_HTML = asCards(lessons.STRATEGY, "h4", ["yellow", "blue"])
 export const Q1_PARTS_HTML = lessons.Q1_PARTS;
 export const Q2_PARTS_HTML = lessons.Q2_PARTS;
 export const KETA_TAHARLEV = raw.KETA_TAHARLEV;
-export const PERSONIFICATION_REVEAL: RevealItem = lessons.PERSONIFICATION_REVEAL;
-export const Q1_REVEALS: RevealItem[] = lessons.Q1_REVEALS;
-export const Q2_REVEALS: RevealItem[] = lessons.Q2_REVEALS;
+export const PERSONIFICATION_REVEAL: RevealItem = { ...lessons.PERSONIFICATION_REVEAL, check: checks.PERSONIFICATION_CHECK };
+export const Q1_REVEALS: RevealItem[] = withChecks(lessons.Q1_REVEALS, checks.Q1_CHECKS);
+export const Q2_REVEALS: RevealItem[] = withChecks(lessons.Q2_REVEALS, checks.Q2_CHECKS);
 
 /** Floor 3: questions on the song, and the simpler version (ש׳) the teacher may send a child to. */
-export const SONG_REVEALS: RevealItem[] = raw.SHIR_QUESTIONS;
-export const SONG_REVEALS_EASY: RevealItem[] = raw.SHIR_QUESTIONS_EASY;
+export const SONG_REVEALS: RevealItem[] = withChecks(raw.SHIR_QUESTIONS, checks.SONG_CHECKS);
+export const SONG_REVEALS_EASY: RevealItem[] = withChecks(raw.SHIR_QUESTIONS_EASY, checks.SONG_EASY_CHECKS);
 
 /** Floor 4. */
-export const BIRDS = raw.BIRDS as string[];
+const BIRD_SHEETS = [bird01, bird02, bird03, bird04, bird05, bird06, bird07, bird08, bird09, bird10, bird11, bird12];
+/** Each bird with its own page of the research sheets, in the order of the pages. © Lior Shaham. */
+export const BIRDS = (raw.BIRDS as string[]).map((name, i) => ({ name, sheet: BIRD_SHEETS[i] }));
 export const RESEARCH_ROLES = raw.RESEARCH_ROLES as { emoji: string; name: string; desc: string }[];
 export const STORY_STRUCTURE = raw.STORY_STRUCTURE as { title: string; body: string }[];
 export const PEER_RUBRIC = raw.PEER_RUBRIC as string[];
 export const PEER_FEEDBACK = raw.PEER_FEEDBACK as string[];
-export const STORY_FIELDS = raw.YOMAN_FIELDS as Field[];
+/** How much a part of the story needs before it counts: enough for a sentence or two. */
+const STORY_MIN: Record<string, number> = { opening: 6, body: 10, ending: 6 };
+export const STORY_FIELDS: Field[] = raw.YOMAN_FIELDS.map((f) => ({ ...f, minWords: STORY_MIN[f.key], about: checks.STORY_ABOUT[f.key], oneOf: f.key === "bird" ? raw.BIRDS : undefined }));
 
 /**
  * The building's printables and pictures, served with the unit's pages (downloaded only when

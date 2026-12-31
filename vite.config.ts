@@ -33,7 +33,9 @@ export default defineConfig({
         // App shell and static assets only. Never cache API or Supabase responses:
         // stale progress is wrong data, and cached authenticated responses leak on shared devices.
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
-        navigateFallbackDenylist: [/^\/api\//],
+        // A printable opened in a new tab is a file, not a page of the app: without /assets/ here the
+        // service worker answers it with the app itself.
+        navigateFallbackDenylist: [/^\/api\//, /^\/assets\//],
         runtimeCaching: [],
       },
       manifest: {
