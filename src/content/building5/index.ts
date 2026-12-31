@@ -1,5 +1,8 @@
 // Typed access to building 5 (בניין 5: מטיילים עם יורם טהרלב), Hebrew, grade 4.
 // The raw files are a verbatim port; this file is the only place that knows their shapes.
+import type { RevealItem } from "../../units/kit/building/types";
+import { withChecks } from "../../units/kit/building/withChecks";
+import * as checks from "./checks";
 import * as raw from "./data.raw";
 import * as lessons from "./lessons.raw";
 import * as slides from "./slides.raw";
@@ -31,10 +34,7 @@ export interface Stanza {
   lines: string[];
 }
 /** A question with a sample answer the child compares their own with. Nothing typed is saved. */
-export interface Reveal {
-  q: string;
-  a: string;
-}
+export type Reveal = RevealItem;
 export interface Strategy {
   title: string;
   tint: string;
@@ -83,9 +83,9 @@ export const STANZA_EXPLAINER = raw.STANZA_EXPLAINER;
 
 export const STRATEGIES = lessons.STRATEGIES as Strategy[];
 export const REFERENT_TEXT = lessons.REFERENT_TEXT;
-export const REFERENT_REVEALS: Reveal[] = lessons.REFERENT_REVEALS;
-export const SONG_REVEALS: Reveal[] = lessons.SONG_REVEALS;
-export const RHYME_REVEAL: Reveal = lessons.RHYME_REVEAL;
+export const REFERENT_REVEALS: Reveal[] = withChecks(lessons.REFERENT_REVEALS, checks.REFERENT_CHECKS);
+export const SONG_REVEALS: Reveal[] = withChecks(lessons.SONG_REVEALS, checks.SONG_CHECKS);
+export const RHYME_REVEAL: Reveal = { ...lessons.RHYME_REVEAL, check: checks.RHYME_CHECK };
 /**
  * Puts each part of a lesson that starts with `tag` in a pastel card of its own, as the author's
  * design asks ("every concept in its own pastel card"). The words are untouched.
@@ -102,7 +102,8 @@ export const FLOOR1_LESSON_HTML = asCards(lessons.FLOOR1_LESSON, "h3", ["blue", 
 export const FLOOR3_LESSON_HTML = asCards(lessons.FLOOR3_LESSON, "h4", ["purple", "teal"]);
 export const RHYME_LESSON_HTML = asCards(lessons.RHYME_LESSON, "h4", ["yellow"]);
 
-export const JOURNAL_FIELDS = raw.YOMAN_FIELDS as { key: string; label: string; hint: string }[];
+/** The travel journal: every part but the name and the place needs a few words. */
+export const JOURNAL_FIELDS = raw.YOMAN_FIELDS.map((f) => ({ ...f, minWords: f.key === "name" || f.key === "place" ? undefined : 3 }));
 export const GROUP_ROLES = raw.GROUP_ROLES as { emoji: string; name: string; desc: string }[];
 export const GROUP_STEPS = raw.GROUP_STEPS as string[];
 export const SENTENCE_STARTERS = raw.SENTENCE_STARTERS as string[];

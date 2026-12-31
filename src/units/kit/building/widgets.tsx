@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useMyProgress } from "../../../app/session";
 import { Html } from "../../../components/ui";
 import type { Session } from "../../../data";
+import { checkAnswer, type Verdict } from "./answerCheck";
 import { askedWords, markAsked } from "./askedWords";
 import { buildingActivity, useBuilding } from "./context";
 import type { RevealItem, Video } from "./types";
@@ -74,13 +75,20 @@ export function Note({ title, children, tone = "note" }: { title: ReactNode; chi
 }
 
 /**
- * A question with a sample answer. The child writes their own, then compares. What they type
- * stays on the screen and is never saved or sent.
+ * A question answered in the child's own words. The app checks it on the screen and the child may
+ * try again; the sample answer shows once it is right, or when they ask for it. What they type is
+ * never saved or sent.
  */
 export function Reveal({ item }: { item: RevealItem }) {
   const c = useC();
   const [mine, setMine] = useState("");
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [open, setOpen] = useState(false);
+  const check = () => {
+    const v = item.check ? checkAnswer(mine, item.check) : "open";
+    setVerdict(v);
+    setOpen(v === "right" || v === "open");
+  };
   return (
     <div className="b5-reveal">
       <p>
@@ -91,18 +99,40 @@ export function Reveal({ item }: { item: RevealItem }) {
           <p className="sub">
             <b>{c("check.youWrote")}</b> <span dir="auto">{mine}</span>
           </p>
+          {verdict === "right" && <Note title={c("check.written.right")} />}
           <Note title={c("check.sample")}>{item.a}</Note>
-          <p className="sub">{c("check.compareNote")}</p>
+          {verdict !== "right" && <p className="sub">{c("check.compareNote")}</p>}
         </>
       ) : (
         <>
           <label className="field">
             <span className="sr-only">{c("check.yourAnswer")}</span>
-            <textarea className="text" dir="auto" placeholder={c("check.yourAnswer")} value={mine} onChange={(e) => setMine(e.target.value)} />
+            <textarea
+              className="text"
+              dir="auto"
+              placeholder={c("check.yourAnswer")}
+              value={mine}
+              onChange={(e) => {
+                setMine(e.target.value);
+                setVerdict(null);
+              }}
+            />
           </label>
-          <button type="button" className="btn" disabled={!mine.trim()} onClick={() => setOpen(true)}>
-            {c("check.compare")}
-          </button>
+          {verdict && (
+            <Note title={c(`check.written.${verdict}`)} tone="warning">
+              {c(`check.written.${verdict}Body`)}
+            </Note>
+          )}
+          <div className="footer">
+            <button type="button" className="btn primary" disabled={!mine.trim() || verdict !== null} onClick={check}>
+              {c(item.check ? "check.written.check" : "check.compare")}
+            </button>
+            {verdict && (
+              <button type="button" className="btn" onClick={() => setOpen(true)}>
+                {c("check.written.show")}
+              </button>
+            )}
+          </div>
         </>
       )}
     </div>
