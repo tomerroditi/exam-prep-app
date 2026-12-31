@@ -236,6 +236,7 @@
     "unlockAll": "Open every level and task of this unit for the class",
     "noStudents": "No students in this class yet.",
     "colStudent": "Student",
+    "testStudent": "🧪 Test",
     "colLevels": "Tasks passed per level",
     "colAvg": "Average",
     "colWeak": "Needs work",
