@@ -1,7 +1,9 @@
 import { lazy } from "react";
 import { CONTENT_DIR, CONTENT_LOCALE, UNIT_ID } from "../../content/synonyms";
 import { c } from "../../content/synonyms/strings";
+import { playShortcuts } from "../shortcuts";
 import type { UnitDef } from "../types";
+import { ACTIVITIES } from "./config";
 import { RULES } from "./rules";
 
 /** Hebrew synonyms and opposites (מילים נרדפות והפכים), grade 4. Its screens load on demand. */
@@ -17,6 +19,7 @@ export const synonymsUnit: UnitDef = {
   contentLocale: CONTENT_LOCALE,
   contentDir: CONTENT_DIR,
   rules: RULES,
+  shortcuts: () => playShortcuts(ACTIVITIES, c),
   Pages: lazy(() => import("./pages/SynonymsPages")),
   ClassProgress: lazy(() => import("./pages/ClassProgress")),
 };

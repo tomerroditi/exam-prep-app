@@ -314,7 +314,16 @@
     "gameOn": "On for this class",
     "tryIt": "▶ Try the game",
     "tryWith": "Try with the questions of",
-    "previewUnit": "👁 Preview"
+    "previewUnit": "👁 Open the unit",
+    "foldersIntro": "Open a folder, then a unit, and go straight to a floor or a game.",
+    "allFolders": "← All folders",
+    "folderOn": "{{on}} of {{total}} on",
+    "shortcuts": {
+      "floors": "🏢 Floors",
+      "games": "🎮 Games",
+      "tasks": "✏️ Lessons and tasks",
+      "exams": "📝 Exams"
+    }
   },
   "bonus": {
     "title": "🎁 Bonus games",

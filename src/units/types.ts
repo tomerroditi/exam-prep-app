@@ -34,6 +34,17 @@ export interface UnitClassProgressProps {
   unlockAll: boolean;
 }
 
+/** One place inside a unit that a teacher can open without looking for it. */
+export interface Shortcut {
+  /** The heading it stands under: `classPage.shortcuts.<group>`. */
+  group: "floors" | "games" | "tasks" | "exams";
+  icon: string;
+  /** In the unit's content language. */
+  label: string;
+  /** Added to the unit's address: `/play/sort/0`, `?level=2`. */
+  to: string;
+}
+
 export interface UnitDef {
   /** Equals `units.id` in the database: attempts and class units point at it. */
   id: string;
@@ -51,6 +62,8 @@ export interface UnitDef {
   rules: ProgressRules;
   /** The unit's own name for a level, in the content language ("קומה 2"), when it is not easy, medium or hard. */
   levelName?: (level: number) => string;
+  /** The unit's floors, games or exams, for the teacher's Units page. */
+  shortcuts: () => Shortcut[];
   /** The unit's own screens. Lazy: a child downloads only the unit they open. */
   Pages: LazyExoticComponent<ComponentType<UnitPagesProps>>;
   /** The teacher's progress table for one class in this unit. */

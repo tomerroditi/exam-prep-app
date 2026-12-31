@@ -37,7 +37,7 @@ export default function UnitPreview({ session }: { session: Session }) {
           </span>
           <span className="row">
             <MuteButton />
-            <Link to={`/teacher/class/${classRoom.id}/units`} className="btn small">
+            <Link to={`/teacher/class/${classRoom.id}/units?folder=${unit.subjectId}&unit=${unit.id}`} className="btn small">
               {t("preview.back")}
             </Link>
           </span>

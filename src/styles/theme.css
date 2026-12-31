@@ -636,12 +636,6 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .book-town>img{display:block;inline-size:100%;block-size:auto}
 .book-town-row{display:flex;justify-content:center;align-items:flex-end;gap:7%;margin-block-end:-11%;position:relative}
 .book-town-row .bookb{inline-size:19%}.book-town-row .bookb:nth-child(2){inline-size:25%}
-.unit-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
-.unit-card{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:14px;align-content:center;align-items:center;background:var(--surface);color:var(--ink);text-decoration:none;border-radius:26px;padding:14px;box-shadow:0 5px 0 var(--shadow)}
-.unit-card>.balloon,.unit-card>.bookb{grid-row:1/4;inline-size:84px}
-.unit-card>:not(.balloon,.bookb){grid-column:2}
-.unit-card h3{font-size:20px;line-height:1.2}.unit-card p{margin:2px 0 0;font-size:15px;line-height:1.35;color:var(--muted)}
-.unit-card .balloon-ic{font-size:18px}
 /* The student's units: big balloons (or buildings) floating over clouds, no cards. */
 .unit-sky{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,210px),1fr));gap:44px 14px;padding-block:6px 40px}
 .unit-float{display:flex;flex-direction:column;align-items:center;color:var(--ink);text-decoration:none;text-align:center;border-radius:40px}
@@ -661,11 +655,25 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .unit-cloud .stop+.stop::before{inset-block-start:12px}
 .unit-cloud small{font-size:13px;color:var(--muted)}
 /* A unit on the teacher's Units tab: a card with its switches. */
-.unit-card.admin{align-content:start}.unit-card.admin>.balloon,.unit-card.admin>.bookb{grid-row:1/3}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:22px 14px;padding-block-start:14px}
+.folder{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 10px 14px;border-radius:4px 22px 22px 22px;background:var(--bg);color:var(--ink);text-align:center;text-decoration:none;box-shadow:0 5px 0 var(--c)}
+.folder::before{content:"";position:absolute;inset-block-start:-12px;inset-inline-start:0;inline-size:46%;block-size:14px;border-radius:12px 12px 0 0;background:var(--c)}
+[dir=rtl] .folder{border-radius:22px 4px 22px 22px}
+.folder-ic{font-size:40px;line-height:1.1}.folder b{font-size:18px;line-height:1.25}.folder small{font-size:14px}
+.unit-folders{display:grid;gap:10px}
+.unit-folder{background:var(--surface);border-radius:20px;box-shadow:0 4px 0 var(--shadow)}
+.unit-folder h3{margin:0}
+.unit-folder h3 button{display:flex;align-items:center;gap:12px;inline-size:100%;min-block-size:64px;padding:8px 14px;border:0;border-radius:20px;background:none;color:var(--ink);font:inherit;font-size:18px;font-weight:700;line-height:1.25;text-align:start;cursor:pointer}
+.unit-folder h3 .balloon,.unit-folder h3 .bookb{flex:none;inline-size:44px}.unit-folder .balloon-ic{font-size:12px}
+.unit-folder.off h3 .balloon,.unit-folder.off h3 .bookb{filter:grayscale(.8);opacity:.55}
+.unit-folder-arrow{margin-inline-start:auto;font-size:22px;color:var(--muted)}[aria-expanded=true]>.unit-folder-arrow{transform:rotate(180deg)}
+.unit-folder-body:not([hidden]){padding:0 14px 14px}
+.unit-folder h4{margin:14px 0 6px;font-size:16px}
+.shortcuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px}
+.shortcuts .btn{display:flex;align-items:center;gap:6px;min-block-size:44px;padding-inline:10px;text-align:start;text-decoration:none}
+.unit-folder .unit-switches{margin-block-start:14px;padding-block-start:6px;border-block-start:2px solid var(--line)}
 .unit-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block-start:8px}
 .unit-tools .btn{display:inline-flex;align-items:center;min-block-size:44px;text-decoration:none}
-.unit-card>.unit-switches{grid-column:1/-1;margin-block-start:12px;padding-block-start:6px;border-block-start:2px solid var(--line)}
-.unit-card.off>.balloon,.unit-card.off>.bookb{filter:grayscale(.8);opacity:.55}
 
 /* The book building. Physical left/right only: the drawing is the same in every direction. */
 .bookb{position:relative;display:block;flex:none}
