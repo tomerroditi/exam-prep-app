@@ -28,6 +28,7 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Round** | One play-through of one activity at one level, start to result screen. | `round` |
 | **Question** | One prompt with options, an answer and an explanation. | `Question` |
 | **Topic** | The skill an answer exercises (identifying nouns, gender, number…). Tallied per answer. | `Topic`, `Tally` |
+| **Unfinished attempt** | How far a child got in a long activity (a Tnufa exam) they started and left: only the number of questions answered. Shown to the teacher; counts for nothing. | `unfinishedOf`, `unfinishedId` |
 | **Attempt** | The saved record of one finished round. Append-only. | `Attempt` |
 | **Score** | 0–100 for one attempt. | `score` |
 | **Best** | The highest score for an activity at a level. | `Progress.best` |

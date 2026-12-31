@@ -244,12 +244,21 @@ export function createSupabaseStore(sb: SupabaseClient, config: { url: string; a
       if (error) fail(error);
       const students = (rows ?? []).map(toStudent);
       if (!students.length) return [];
-      const { data: attempts, error: attemptsError } = await sb
-        .from("attempts")
-        .select("*")
-        .in("student_id", students.map((s) => s.id));
-      if (attemptsError) fail(attemptsError);
-      const all = (attempts ?? []).map(toAttempt);
+      // The API returns at most 1,000 rows a request, which an active class passes: read page by page.
+      const PAGE = 1000;
+      const all: Attempt[] = [];
+      for (let from = 0; ; from += PAGE) {
+        const { data: page, error: attemptsError } = await sb
+          .from("attempts")
+          .select("*")
+          .in("student_id", students.map((s) => s.id))
+          .order("created_at")
+          .order("id")
+          .range(from, from + PAGE - 1);
+        if (attemptsError) fail(attemptsError);
+        all.push(...(page ?? []).map(toAttempt));
+        if ((page ?? []).length < PAGE) break;
+      }
       return students.map((student) => ({ student, attempts: all.filter((a) => a.studentId === student.id) }));
     },
 

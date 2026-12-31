@@ -241,6 +241,8 @@
     "unlockAll": "Open every level and task of this unit for the class",
     "noStudents": "No students in this class yet.",
     "colStudent": "Student",
+    "unfinished": "Started, not finished:",
+    "unfinishedOf": "{{n}} of {{total}} questions",
     "testStudent": "🧪 Test",
     "colLevels": "Tasks passed per level",
     "colAvg": "Average",

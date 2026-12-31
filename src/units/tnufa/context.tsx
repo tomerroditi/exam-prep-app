@@ -1,7 +1,7 @@
 // What the bank's screens share while it is open: each exam's points so far and the marker
 // highlights. Both live in memory only, as on the author's site ("on a full refresh you start
-// again"), so nothing a child did stays on a shared device; what is saved is each finished exam's
-// score, for the teacher.
+// again"), so nothing a child did stays on a shared device; what is saved, for the teacher, is each finished
+// exam's score, and of an exam left in the middle how many questions were answered.
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import type { Session } from "../../data";
 
@@ -15,6 +15,8 @@ interface Bank {
   setPoints: (sheet: string, n: string, points: number) => void;
   /** The best total saved for each sheet in this visit, so a score is saved once and again only when it improves. */
   savedBest: Record<string, number>;
+  /** How many answers of each unfinished sheet were saved in this visit. */
+  savedAnswered: Record<string, number>;
   marks: Record<string, string>;
   toggleMark: (key: string, tool: string) => void;
   /** The marker in hand (a colour or the eraser), the same for the texts and the questions. */
@@ -28,6 +30,7 @@ export function BankProvider({ session, base, children }: { session: Session; ba
   const [sheets, setSheets] = useState<Record<string, Sheet>>({});
   const [marks, setMarks] = useState<Record<string, string>>({});
   const [savedBest] = useState<Record<string, number>>({});
+  const [savedAnswered] = useState<Record<string, number>>({});
   const [tool, setTool] = useState("yellow");
   const value = useMemo<Bank>(
     () => ({
@@ -35,6 +38,7 @@ export function BankProvider({ session, base, children }: { session: Session; ba
       base,
       sheets,
       savedBest,
+      savedAnswered,
       // The best try counts, as on the author's site ("the highest score is kept").
       setPoints: (sheet, n, points) => setSheets((s) => ({ ...s, [sheet]: { ...s[sheet], [n]: Math.max(s[sheet]?.[n] ?? 0, points) } })),
       marks,
@@ -48,7 +52,7 @@ export function BankProvider({ session, base, children }: { session: Session; ba
       tool,
       setTool,
     }),
-    [session, base, sheets, savedBest, marks, tool],
+    [session, base, sheets, savedBest, savedAnswered, marks, tool],
   );
   return <BankContext.Provider value={value}>{children}</BankContext.Provider>;
 }

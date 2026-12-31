@@ -245,6 +245,8 @@
     "unlockAll": "פתיחת כל הרמות והמשימות של היחידה לכיתה",
     "noStudents": "עוד אין תלמידים בכיתה הזו.",
     "colStudent": "תלמיד/ה",
+    "unfinished": "התחילו ועוד לא סיימו:",
+    "unfinishedOf": "{{n}} מתוך {{total}} שאלות",
     "testStudent": "🧪 בדיקה",
     "colLevels": "משימות שעברו לפי רמה",
     "colAvg": "ממוצע",
