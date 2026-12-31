@@ -5,6 +5,7 @@
 import type { ComponentType } from "react";
 import type { Session } from "../../../data";
 import type { KitActivity, UnitKit } from "../types";
+import type { AnswerCheck } from "./answerCheck";
 
 export interface BuildingActivity extends KitActivity {
   /** The floor (level) the task belongs to. It is played only there. */
@@ -21,6 +22,8 @@ export interface Stanza {
 export interface RevealItem {
   q: string;
   a: string;
+  /** How the app checks what the child wrote. Without it the child only compares with the sample. */
+  check?: AnswerCheck;
 }
 
 /** A video, shown as a big button that opens it in a new window. */

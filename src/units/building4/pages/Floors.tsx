@@ -131,7 +131,7 @@ export function Floor1({ session, base }: FloorProps) {
                         {WS_C.map((r, i) => (
                           <Reveal
                             key={r.q}
-                            item={{ q: `${i + 1}. ${r.q}`, a: r.a }}
+                            item={{ ...r, q: `${i + 1}. ${r.q}` }}
                           />
                         ))}
                         <Reveal item={EXTEND_C} />
@@ -410,8 +410,15 @@ export function Floor4({ session, base }: FloorProps) {
                 <Html html={c("f4.researchTask")} />
                 <ul className="b5-starters">
                   {BIRDS.map((b) => (
-                    <li key={b} className="b5-starter">
-                      {b}
+                    <li key={b.name}>
+                      <a
+                        className="b5-starter b5-bird"
+                        href={b.sheet}
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        {b.name}
+                      </a>
                     </li>
                   ))}
                 </ul>
