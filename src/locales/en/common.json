@@ -45,6 +45,11 @@
     "holidays": "Holidays",
     "tnufa": "Tnufa tests"
   },
+  "front": {
+    "enterTeacher": "Go to my classes",
+    "signedInAs": "Signed in now:",
+    "someoneElse": "Someone else? Sign in as another person"
+  },
   "welcome": {
     "tagline": "Play, learn and level up!",
     "studentTab": "I'm a student",

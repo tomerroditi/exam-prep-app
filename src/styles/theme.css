@@ -624,6 +624,7 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .class-form{max-inline-size:520px;margin-inline:auto}
 .class-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
 .class-form-row .field{margin-block:0;min-inline-size:0}.class-form-row .btn{grid-column:1/-1}
+.front .authSwitch{line-height:1.6}.front .authSwitch b{color:var(--ink)}
 .book-town{max-inline-size:440px;margin:26px auto 0}
 .book-town>img{display:block;inline-size:100%;block-size:auto}
 .book-town-row{display:flex;justify-content:center;align-items:flex-end;gap:7%;margin-block-end:-11%;position:relative}
