@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuthOptions, useSchoolClasses, useSchools, useSetSession } from "../app/session";
 import { schoolLabel } from "../app/labels";
-import { AppLogo } from "../components/AppLogo";
+import { FullLogo } from "../components/AppLogo";
 import Captcha, { type CaptchaHandle, type CaptchaMode } from "../components/Captcha";
 import { GoogleButton } from "../components/GoogleButton";
 import { DataError, store } from "../data";
@@ -291,12 +291,8 @@ export default function Welcome() {
   return (
     <div className="welcome">
       <header className="authHead">
-        {tab === "student" ? (
-          <Mascot className="stack" mood="encouraging" size={88} say={t("mascot.welcome", { mascot: t("mascot.name") })} />
-        ) : (
-          <AppLogo size={72} />
-        )}
-        <h1>{t("appName")}</h1>
+        <FullLogo />
+        {tab === "student" && <Mascot className="stack" mood="encouraging" size={72} say={t("mascot.welcome", { mascot: t("mascot.name") })} />}
         <p className="sub">{t(tab === "student" ? "welcome.tagline" : "welcome.teacherTagline")}</p>
       </header>
       <div className="seg" role="tablist">
