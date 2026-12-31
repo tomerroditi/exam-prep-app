@@ -350,6 +350,8 @@ textarea.text{min-block-size:120px;resize:vertical}
 .side-link:focus-visible{outline:3px solid var(--primary);outline-offset:1px}
 .side-link.active{background:var(--primary-soft);color:var(--primary-strong);font-weight:700}
 .side-group>.side-link.active:has(+.side-subs .side-link.active){background:none}
+.side-link[aria-expanded]::after{content:"";margin-inline-start:auto;inline-size:8px;block-size:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+.side-link[aria-expanded=true]::after{transform:rotate(225deg)}
 .side-link.sub{font-size:15px;padding-inline-start:22px}
 .side-subs .side-link.sub{padding-inline-start:34px}
 .side-ic{inline-size:1.4em;text-align:center;flex:none}
