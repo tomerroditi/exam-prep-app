@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { usePlayFx } from "../../../rewards/PlayFx";
 import type { ActivityProps } from "../types";
-import { answerWords, wordCount } from "./answerCheck";
+import { answerWords, missingSubjects, wordCount, type Subject } from "./answerCheck";
 import { useBuilding } from "./context";
 import { Note } from "./widgets";
 
@@ -15,6 +15,8 @@ export interface Field {
   minWords?: number;
   /** The part must name one of these. */
   oneOf?: string[];
+  /** What the part should tell about. Missing ones are a tip and never stop the child: they may have used other words. */
+  about?: Subject[];
 }
 
 const named = (text: string, names: string[]) => {
@@ -36,6 +38,7 @@ export default function FieldsForm({ fields: JOURNAL_FIELDS, topic, onFinish }: 
   const [checked, setChecked] = useState(false);
   const missing = JOURNAL_FIELDS.filter((f) => !(values[f.key] ?? "").trim());
   const toFix = JOURNAL_FIELDS.filter((f) => !missing.includes(f) && partProblem(f, values[f.key] ?? ""));
+  const tips = JOURNAL_FIELDS.map((f) => ({ f, asks: missingSubjects(values[f.key] ?? "", f.about ?? []).map((s) => s.ask) })).filter((x) => x.asks.length > 0 && !missing.includes(x.f) && !toFix.includes(x.f));
   const good = missing.length + toFix.length === 0;
   return (
     <div className="card b5-sheet">
@@ -52,7 +55,7 @@ export default function FieldsForm({ fields: JOURNAL_FIELDS, topic, onFinish }: 
           type="button"
           className="btn primary"
           onClick={(e) => {
-            if (good) cheer.right(e.currentTarget);
+            if (good && tips.length === 0) cheer.right(e.currentTarget);
             else cheer.wrong();
             setChecked(true);
           }}
@@ -61,8 +64,26 @@ export default function FieldsForm({ fields: JOURNAL_FIELDS, topic, onFinish }: 
         </button>
       ) : good ? (
         <>
-          <Note title={c("journal.full")}>{c("journal.fullBody")}</Note>
+          {tips.length > 0 ? (
+            <Note title={c("journal.tips")} tone="warning">
+              <ul>
+                {tips.map(({ f, asks }) => (
+                  <li key={f.key}>
+                    <b>{f.label}:</b> {asks.join(" ")}
+                  </li>
+                ))}
+              </ul>
+              <p>{c("journal.tipsBody")}</p>
+            </Note>
+          ) : (
+            <Note title={c("journal.full")}>{c("journal.fullBody")}</Note>
+          )}
           <div className="footer">
+            {tips.length > 0 && (
+              <button type="button" className="btn" onClick={() => setChecked(false)}>
+                {c("journal.improve")}
+              </button>
+            )}
             <button type="button" className="btn primary" onClick={() => onFinish({ correct: JOURNAL_FIELDS.length, total: JOURNAL_FIELDS.length, topics: { [topic]: { ok: 1, bad: 0 } } })}>
               {c("check.toSummary")}
             </button>

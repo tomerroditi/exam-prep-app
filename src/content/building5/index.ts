@@ -103,7 +103,7 @@ export const FLOOR3_LESSON_HTML = asCards(lessons.FLOOR3_LESSON, "h4", ["purple"
 export const RHYME_LESSON_HTML = asCards(lessons.RHYME_LESSON, "h4", ["yellow"]);
 
 /** The travel journal: every part but the name and the place needs a few words. */
-export const JOURNAL_FIELDS = raw.YOMAN_FIELDS.map((f) => ({ ...f, minWords: f.key === "name" || f.key === "place" ? undefined : 3 }));
+export const JOURNAL_FIELDS = raw.YOMAN_FIELDS.map((f) => ({ ...f, minWords: f.key === "name" || f.key === "place" ? undefined : 3, about: checks.JOURNAL_ABOUT[f.key] }));
 export const GROUP_ROLES = raw.GROUP_ROLES as { emoji: string; name: string; desc: string }[];
 export const GROUP_STEPS = raw.GROUP_STEPS as string[];
 export const SENTENCE_STARTERS = raw.SENTENCE_STARTERS as string[];

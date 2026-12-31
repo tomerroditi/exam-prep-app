@@ -31,6 +31,19 @@ const has = (words: string[], term: string) => {
   return words.some((w) => re.test(w));
 };
 
+/** Something a written part should tell about, and the words that show it does. */
+export interface Subject {
+  /** The question put to the child when it is not found: "באיזו עונה?" */
+  ask: string;
+  words: string[];
+}
+
+/** What a text does not seem to tell about yet. */
+export const missingSubjects = (text: string, subjects: Subject[]) => {
+  const words = answerWords(text);
+  return subjects.filter((s) => !s.words.some((term) => has(words, term)));
+};
+
 /** Different real words: "אאא אאא" or one word typed again and again is not an answer. */
 export const wordCount = (text: string) => new Set(answerWords(text).filter((w) => w.length > 1 && !/^(.)\1+$/.test(w))).size;
 

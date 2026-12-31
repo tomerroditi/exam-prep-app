@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as b4 from "../../../content/building4";
 import * as b5 from "../../../content/building5";
-import { checkAnswer, wordCount } from "./answerCheck";
+import { checkAnswer, missingSubjects, wordCount } from "./answerCheck";
 import { partProblem } from "./FieldsForm";
 import type { RevealItem } from "./types";
 
@@ -41,6 +41,14 @@ describe("a part of the story", () => {
     expect(partProblem(part("bird"), "חסידה לבנה")).toBeNull();
     expect(partProblem(part("opening"), "היא עפה")).toBe("short");
     expect(partProblem(part("opening"), "בסתיו יצאה החסידה מאירופה אל ישראל החמה")).toBeNull();
+  });
+  it("says what the text does not tell about yet", () => {
+    const asks = (key: string, text: string) => missingSubjects(text, part(key).about!).map((s) => s.ask);
+    expect(asks("opening", "בסתיו יצאה החסידה הלבנה מאירופה אל ישראל")).toEqual([]);
+    expect(asks("opening", "אתמול שיחקתי כדורגל עם חברים שלי בפארק")).toHaveLength(3);
+    expect(asks("body", "הייתה סערה חזקה מעל הים והיא פחדה אבל המשיכה לעוף")).toEqual([]);
+    expect(asks("body", "הייתה סערה חזקה מעל הים")).toEqual(["איך הציפור התמודדה?"]);
+    expect(asks("ending", "היא הגיעה לישראל, שמחה מאוד ובנתה קן חדש")).toEqual([]);
   });
   it("has a sheet for each bird", () => {
     expect(b4.BIRDS).toHaveLength(12);

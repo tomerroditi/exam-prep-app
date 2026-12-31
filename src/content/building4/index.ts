@@ -107,7 +107,7 @@ export const PEER_RUBRIC = raw.PEER_RUBRIC as string[];
 export const PEER_FEEDBACK = raw.PEER_FEEDBACK as string[];
 /** How much a part of the story needs before it counts: enough for a sentence or two. */
 const STORY_MIN: Record<string, number> = { opening: 6, body: 10, ending: 6 };
-export const STORY_FIELDS: Field[] = raw.YOMAN_FIELDS.map((f) => ({ ...f, minWords: STORY_MIN[f.key], oneOf: f.key === "bird" ? raw.BIRDS : undefined }));
+export const STORY_FIELDS: Field[] = raw.YOMAN_FIELDS.map((f) => ({ ...f, minWords: STORY_MIN[f.key], about: checks.STORY_ABOUT[f.key], oneOf: f.key === "bird" ? raw.BIRDS : undefined }));
 
 /**
  * The building's printables and pictures, served with the unit's pages (downloaded only when
