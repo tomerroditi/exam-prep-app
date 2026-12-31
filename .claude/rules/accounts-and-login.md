@@ -58,6 +58,8 @@ Three kinds of people, three ways in. Do not blur them.
   has and the names of the students in them, read-only, through `admin_list_classes` and
   `admin_list_class_students`. They never read a personal code or an attempt unless they are also
   the class's teacher, and the `students` policy gives an admin no rows (`docs/adr/0002`).
+- Every visit opens on a first page: signed out it is `Welcome`; still signed in it is `FrontPage`,
+  which leads into the person's own pages or signs them out for somebody else.
 - Screens route on the session: no session → `Welcome`; teacher not approved or without a school
   → `TeacherOnboarding`; approved teacher → `/teacher` (classes, then a class page with Students,
   Progress, Units and Bonus games, and a preview of any unit where nothing is saved); `isAdmin` adds the control panel at `/admin`; student → the student home,

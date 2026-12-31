@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, Navigate, Route, Routes, ScrollRestoration } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useSession } from "./app/session";
@@ -23,7 +24,15 @@ import Classes from "./routes/teacher/Classes";
 import Onboarding from "./routes/teacher/Onboarding";
 import TeacherLayout from "./routes/teacher/TeacherLayout";
 import UnitPreview from "./routes/teacher/UnitPreview";
+import FrontPage from "./routes/FrontPage";
 import Welcome from "./routes/Welcome";
+
+/**
+ * Whether this visit starts on the front page: the app was opened at its address, or at the
+ * teacher's home. A reload deeper in the app stays there, and so does the return from Google or
+ * an emailed link (its answer is in the address), where the person has just signed in.
+ */
+const startsAtFront = ["/", "/teacher"].includes(window.location.pathname) && !/[?&#](code|access_token)=/.test(window.location.href);
 
 function LocaleSwitch() {
   const { i18n } = useTranslation();
@@ -94,8 +103,12 @@ function routesFor(session: Session | null) {
 export default function App() {
   const { t } = useTranslation();
   const session = useSession();
+  const [entered, setEntered] = useState(!startsAtFront);
+  // Signed out, `Welcome` is the first page, and signing in there goes straight in.
+  if (session.data === null && !entered) setEntered(true);
+  const atFront = !!session.data && !entered;
   // Teachers work with tables; children get the narrow column the activities were drawn for.
-  const wide = session.data?.profile.role === "teacher";
+  const wide = !atFront && session.data?.profile.role === "teacher";
 
   return (
     <div className={`app ${wide ? "wide" : ""}`}>
@@ -105,7 +118,11 @@ export default function App() {
           {/* Open to everyone, before any session routing: Google sign-in links to both. */}
           <Route path="/privacy" element={<Legal doc="privacy" />} />
           <Route path="/terms" element={<Legal doc="terms" />} />
-          {routesFor(session.data ?? null)}
+          {session.data && !entered ? (
+            <Route path="*" element={<FrontPage session={session.data} onEnter={() => setEntered(true)} />} />
+          ) : (
+            routesFor(session.data ?? null)
+          )}
         </Routes>
       )}
       {/* A new page starts at the top; Back and Forward return to where the page was scrolled. */}
