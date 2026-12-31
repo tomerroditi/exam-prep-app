@@ -2,7 +2,7 @@
 // The raw files are a verbatim port; this file is the only place that knows their shapes.
 import type { Field } from "../../units/kit/building/FieldsForm";
 import type { PassQuestion } from "../../units/kit/building/PassQuiz";
-import type { RevealItem, Stanza } from "../../units/kit/building/types";
+import type { RevealItem, Stanza, Video } from "../../units/kit/building/types";
 import { withChecks } from "../../units/kit/building/withChecks";
 import * as checks from "./checks";
 import * as raw from "./data.raw";
@@ -96,6 +96,9 @@ export const Q2_REVEALS: RevealItem[] = withChecks(lessons.Q2_REVEALS, checks.Q2
 /** Floor 3: questions on the song, and the simpler version (ש׳) the teacher may send a child to. */
 export const SONG_REVEALS: RevealItem[] = withChecks(raw.SHIR_QUESTIONS, checks.SONG_CHECKS);
 export const SONG_REVEALS_EASY: RevealItem[] = withChecks(raw.SHIR_QUESTIONS_EASY, checks.SONG_EASY_CHECKS);
+
+/** Floor 3: the song sung by the Parvarim, on YouTube. */
+export const SONG_VIDEO: Video = { label: "לחצו לשמיעת השיר", youtubeId: "H727v73rdBA", emoji: "🎧" };
 
 /** Floor 4. */
 const BIRD_SHEETS = [bird01, bird02, bird03, bird04, bird05, bird06, bird07, bird08, bird09, bird10, bird11, bird12];

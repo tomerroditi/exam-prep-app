@@ -172,15 +172,43 @@ export function HintReveal({ item }: { item: RevealItem }) {
 /**
  * A video as a big button that opens it in a new window, as the author's design asks: nothing
  * external is embedded in the page. It opens on youtube-nocookie.com, never youtube.com
- * (`.claude/rules/children-and-privacy.md`).
+ * (`.claude/rules/children-and-privacy.md`). No `noreferrer`: YouTube refuses to play without the
+ * site's address (error 153), and the browser sends the address of the site only, never the page.
  */
 export function VideoButton({ video }: { video: Video }) {
   return (
     <p className="b5-big">
-      <a className="btn primary" href={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtubeId)}`} target="_blank" rel="noopener noreferrer">
+      <a className="btn primary" href={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtubeId)}`} target="_blank" rel="noopener">
         {video.emoji} {video.label}
       </a>
     </p>
+  );
+}
+
+/**
+ * A song on YouTube, played in the page above its words so the child can follow along. Nothing is
+ * asked of YouTube until the child taps, and then only of youtube-nocookie.com.
+ */
+export function SongPlayer({ video }: { video: Video }) {
+  const [playing, setPlaying] = useState(false);
+  if (!playing)
+    return (
+      <p className="b5-big">
+        <button type="button" className="btn primary" onClick={() => setPlaying(true)}>
+          {video.emoji} {video.label}
+        </button>
+      </p>
+    );
+  return (
+    <div className="b5-song">
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtubeId)}?autoplay=1&playsinline=1&rel=0`}
+        title={video.label}
+        allow="autoplay; encrypted-media; fullscreen"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allowFullScreen
+      />
+    </div>
   );
 }
 

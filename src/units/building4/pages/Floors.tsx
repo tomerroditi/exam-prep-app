@@ -18,6 +18,7 @@ import {
   RESEARCH_ROLES,
   SONG_REVEALS,
   SONG_REVEALS_EASY,
+  SONG_VIDEO,
   STORY_STRUCTURE,
   STRATEGY_HTML,
   WS_C,
@@ -37,6 +38,7 @@ import {
   Panel,
   PrintLink,
   Reveal,
+  SongPlayer,
   StepLabel,
   Tabs,
   TaskCard,
@@ -271,6 +273,7 @@ export function Floor3({ session, base }: FloorProps) {
             <Panel title={c("f3.readTitle")}>
               <small className="sub">{c("f3.readLabel")}</small>
               <p className="sub">{c("f3.songBy")}</p>
+              <SongPlayer video={SONG_VIDEO} />
               <Lyrics />
               <p>
                 <strong>{c("f3.cardsLead")}</strong>
