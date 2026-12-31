@@ -79,8 +79,8 @@ One meaning per word. Use these names in code, comments and conversations. Backe
 | **Leave guard** | Asks before a round in progress is left by any way: a button, the sidebar or the browser's Back. | `useLeaveGuard` |
 | **Student home** | The first page a student sees: their subjects and the units that are on for their class. | `routes/student/StudentHome.tsx` |
 | **Session** | Who is signed in on this device, plus the student's class and the school. | `Session` |
-| **Folder** | On the teacher's Units page: a subject, or a unit in it, that opens to what is inside. What is open is in the address |
-| **Shortcut** | A link from a unit's folder straight to one of its floors, games, tasks or exams (`UnitDef.shortcuts`). It opens in the preview |
+| **Folder** | On the teacher's Units page: a subject, or a unit in it, that opens to what is inside. What is open is in the address. | `ClassUnits`, `UnitFolder` |
+| **Shortcut** | A link from a unit's folder straight to one of its floors, games, tasks or exams. It opens in the preview. | `UnitDef.shortcuts`, `units/shortcuts.ts` |
 
 ## Rewards
 
