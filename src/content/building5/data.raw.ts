@@ -6,8 +6,7 @@
 
 export const VIDEOS = {
   song: { label: "השיר בביצוע אילנה אביטל (כאן מוזיקה)", href: "https://youtu.be/n2e21o3lEWc" },
-  rhymeMain: { label: "ראיון עם יורם טהרלב על ספרו ״לו רק״ (ספריית פיג׳מה)", href: "https://youtu.be/VpPaO6P9Swo" },
-  rhymeKids: { label: "מילים בחרוזים — איך כותבים חרוזים? (אנימציה לילדים)", href: "https://www.youtube.com/watch?v=Z8dhgPpQM6s" }
+  rhymeMain: { label: "ראיון עם יורם טהרלב על ספרו ״לו רק״ (ספריית פיג׳מה)", href: "https://youtu.be/VpPaO6P9Swo" }
 };
 export const NOUN_WORDS = [
   { word: "שעון", noun: true },

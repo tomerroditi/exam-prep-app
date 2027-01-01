@@ -7,7 +7,7 @@ import {
   NOUN_WORDS,
   PASS_LASHON,
   PASS_SHIR,
-  RHYME_VIDEOS,
+  RHYME_VIDEO,
   SLIDES,
   SONG_VIDEO,
   TIMELINE,
@@ -80,7 +80,7 @@ describe("the building 5 content", () => {
   it("reads the YouTube id from both kinds of link", () => {
     expect(youtubeId("https://youtu.be/n2e21o3lEWc")).toBe("n2e21o3lEWc");
     expect(youtubeId("https://www.youtube.com/watch?v=Z8dhgPpQM6s")).toBe("Z8dhgPpQM6s");
-    for (const v of [SONG_VIDEO, ...RHYME_VIDEOS]) expect(v.youtubeId).toMatch(/^[\w-]{11}$/);
+    for (const v of [SONG_VIDEO, RHYME_VIDEO]) expect(v.youtubeId).toMatch(/^[\w-]{11}$/);
   });
 
   it("accepts a typed plural with spaces or vowel marks, and nothing else", () => {
