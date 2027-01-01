@@ -51,7 +51,7 @@ export default function BuildingHome({ session, base, unlockAll }: UnitPagesProp
     }, DOORS_MS);
   };
 
-  // The floor's own door opens with a creak, and then the page goes in.
+  // The floor's own door opens with its sound, and then the page goes in.
   const enterFloor = (f: number) => {
     if (opening !== null) return;
     cue("door", 20);

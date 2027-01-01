@@ -20,13 +20,11 @@ interface Note {
 // C major, so everything a child hears in a row sounds like one tune.
 const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5, E6 = 1318.5, G6 = 1568;
 
-// A wooden door: the handle clicks, the hinge creaks (a quick run of short rubs that climb, as wood
-// sticks and slips), and the door comes to rest with a soft thump.
+// A magic door, the author's choice: the handle clicks softly, then bells climb as it swings open.
 const DOOR: Note[] = [
-  { f: 1500, at: 0, len: 0.035, to: 500, wave: "square", vol: 0.35 },
-  { f: 900, at: 0.07, len: 0.04, to: 260, wave: "square", vol: 0.35 },
-  ...Array.from({ length: 13 }, (_, i): Note => ({ f: 170 + i * 15 + (i % 3) * 22, at: 0.15 + i * 0.032, len: 0.045, to: 215 + i * 19, wave: "sawtooth", vol: 0.2 + 0.16 * Math.sin((i / 12) * Math.PI) })),
-  { f: 150, at: 0.6, len: 0.16, to: 62, wave: "sine", vol: 1 },
+  { f: 1500, at: 0, len: 0.035, to: 500, wave: "square", vol: 0.25 },
+  { f: 900, at: 0.07, len: 0.04, to: 260, wave: "square", vol: 0.25 },
+  ...[C5, E5, G5, C6, E6, G6].map((f, i): Note => ({ f, at: 0.12 + i * 0.075, len: 0.35, wave: "sine", vol: 0.85 })),
 ];
 
 const SOUNDS: Record<SoundName, Note[]> = {
