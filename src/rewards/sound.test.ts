@@ -12,6 +12,9 @@ class FakeContext {
   resume = vi.fn(async () => {
     this.state = "running";
   });
+  close = vi.fn(async () => {
+    this.state = "closed";
+  });
   constructor() {
     FakeContext.instances.push(this);
   }
@@ -83,6 +86,42 @@ describe("unlockSound", () => {
     const ctx = FakeContext.instances[0];
     expect(ctx.resume).toHaveBeenCalled();
     expect(ctx.started).toEqual(["silence"]);
+  });
+
+  it("starts new audio on the tap after an iPhone took the sound away", async () => {
+    const { unlockSound, playSound } = await load();
+    unlockSound();
+    const old = FakeContext.instances[0];
+    (old as { state: string }).state = "interrupted";
+    unlockSound();
+    playSound("door");
+    expect(old.close).toHaveBeenCalled();
+    expect(FakeContext.instances).toHaveLength(2);
+    expect(FakeContext.instances[1].started).toHaveLength(9);
+  });
+
+  it("starts new audio when a video has played since the last tap", async () => {
+    const doc = new EventTarget();
+    vi.stubGlobal("document", doc);
+    vi.stubGlobal("window", new EventTarget());
+    const { unlockSound } = await load();
+    unlockSound();
+    unlockSound();
+    expect(FakeContext.instances).toHaveLength(1);
+    doc.dispatchEvent(new Event("play"));
+    unlockSound();
+    expect(FakeContext.instances).toHaveLength(2);
+  });
+
+  it("starts new audio when the clock stands still although it says it runs", async () => {
+    const now = vi.spyOn(performance, "now").mockReturnValue(1000);
+    const { unlockSound } = await load();
+    unlockSound();
+    unlockSound();
+    now.mockReturnValue(3000);
+    unlockSound();
+    expect(FakeContext.instances).toHaveLength(2);
+    now.mockRestore();
   });
 
   it("asks iPhones to play the sounds even when the phone is on silent", async () => {
