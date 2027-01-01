@@ -4,6 +4,7 @@ import { UnitArt } from "../../art/UnitArt";
 import { useClassUnitActions, useClassUnits } from "../../app/session";
 import { Content } from "../../components/ui";
 import { orderForGrade } from "../../domain/catalogue";
+import { RewardsProvider, useRewards } from "../../rewards/RewardsProvider";
 import { SUBJECTS, unitsOfSubject, type SubjectDef, type UnitDef } from "../../units/registry";
 import type { Shortcut } from "../../units/types";
 import { useClassRoom } from "./ClassLayout";
@@ -62,18 +63,20 @@ export default function ClassUnits() {
           <h2 style={{ marginBlock: "14px 10px" }}>
             <span aria-hidden="true">{subject.icon}</span> {t(`subjects.${subject.id}`)}
           </h2>
-          <div className="unit-folders">
-            {units.map((unit, i) => (
-              <UnitFolder
-                key={unit.id}
-                subject={subject}
-                unit={unit}
-                index={i}
-                open={openUnit === unit.id}
-                onToggle={() => setParams({ folder: subject.id, unit: openUnit === unit.id ? "" : unit.id }, { replace: true })}
-              />
-            ))}
-          </div>
+          <RewardsProvider allowed={classRoom.soundOn}>
+            <div className="unit-folders">
+              {units.map((unit, i) => (
+                <UnitFolder
+                  key={unit.id}
+                  subject={subject}
+                  unit={unit}
+                  index={i}
+                  open={openUnit === unit.id}
+                  onToggle={() => setParams({ folder: subject.id, unit: openUnit === unit.id ? "" : unit.id }, { replace: true })}
+                />
+              ))}
+            </div>
+          </RewardsProvider>
         </>
       )}
     </>
@@ -88,6 +91,7 @@ function UnitFolder({ subject, unit, index, open, onToggle }: { subject: Subject
   const classRoom = useClassRoom();
   const classUnits = useClassUnits(classRoom.id);
   const actions = useClassUnitActions(classRoom.id);
+  const { cue } = useRewards();
   const busy = actions.setOn.isPending || actions.setUnlockAll.isPending;
   const row = classUnits.data?.find((cu) => cu.unitId === unit.id);
   const base = `/teacher/class/${classRoom.id}/preview/${unit.id}`;
@@ -122,7 +126,7 @@ function UnitFolder({ subject, unit, index, open, onToggle }: { subject: Subject
                   <h4>{t(`classPage.shortcuts.${group}`)}</h4>
                   <Content className="shortcuts" locale={unit.contentLocale} dir={unit.contentDir}>
                     {links.map((s) => (
-                      <Link key={s.to} to={`${base}${s.to}`} className="btn small">
+                      <Link key={s.to} to={`${base}${s.to}`} className="btn small" onClick={() => group === "floors" && cue("door", 20)}>
                         <span aria-hidden="true">{s.icon}</span> {s.label}
                       </Link>
                     ))}

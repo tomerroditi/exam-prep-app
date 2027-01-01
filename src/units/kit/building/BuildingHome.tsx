@@ -6,6 +6,7 @@ import { BookBuildingFront } from "../../../art/BookBuilding";
 import roof from "../../../art/book-roof.svg";
 import { Content } from "../../../components/ui";
 import { isUnlocked, passedCount } from "../../../domain/progress";
+import { useRewards } from "../../../rewards/RewardsProvider";
 import type { UnitPagesProps } from "../../types";
 import { useTimers } from "../util";
 import { useBuilding } from "./context";
@@ -27,6 +28,8 @@ export default function BuildingHome({ session, base, unlockAll }: UnitPagesProp
   const LEVEL_COUNT = RULES.levelCount;
   const [params, setParams] = useSearchParams();
   const [entering, setEntering] = useState(false);
+  const [opening, setOpening] = useState<number | null>(null);
+  const { cue } = useRewards();
   const later = useTimers();
   const { progress, isPending } = useMyProgress(session, def.kit.id, RULES);
   if (isPending) return <p className="sub">{t("common.loading")}</p>;
@@ -39,11 +42,25 @@ export default function BuildingHome({ session, base, unlockAll }: UnitPagesProp
   const toMap = () => setParams({ inside: "1" });
   const enter = () => {
     if (entering) return;
+    cue("door", 20);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return toMap();
     setEntering(true);
     later(() => {
       setEntering(false);
       toMap();
+    }, DOORS_MS);
+  };
+
+  // The floor's own door opens with a creak, and then the page goes in.
+  const enterFloor = (f: number) => {
+    if (opening !== null) return;
+    cue("door", 20);
+    const go = () => setParams({ level: String(f) });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return go();
+    setOpening(f);
+    later(() => {
+      setOpening(null);
+      go();
     }, DOORS_MS);
   };
 
@@ -88,9 +105,15 @@ export default function BuildingHome({ session, base, unlockAll }: UnitPagesProp
           {floors.map((f) => {
             const inner = (unlocked: boolean) => (
               <>
-                <span className="num" aria-hidden="true">
-                  {unlocked ? f + 1 : "🔒"}
-                </span>
+                {unlocked ? (
+                  <span className={`b5-fdoor ${opening === f ? "open" : ""}`} aria-hidden="true">
+                    <span>{f + 1}</span>
+                  </span>
+                ) : (
+                  <span className="num" aria-hidden="true">
+                    🔒
+                  </span>
+                )}
                 <span className="text">
                   <b>{c(`floors.${f}.title`)}</b>
                   <small>{unlocked ? c(`floors.${f}.subtitle`) : c(`floors.locked.${f}`)}</small>
@@ -104,7 +127,7 @@ export default function BuildingHome({ session, base, unlockAll }: UnitPagesProp
             );
             // As on the author's site: a locked floor is not a button at all, only its lock note.
             return open(f) ? (
-              <button key={f} type="button" className={`b5-floor f${f}`} onClick={() => setParams({ level: String(f) })}>
+              <button key={f} type="button" className={`b5-floor f${f}`} onClick={() => enterFloor(f)}>
                 {inner(true)}
               </button>
             ) : (
