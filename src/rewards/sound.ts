@@ -1,7 +1,7 @@
 // Reward sounds, made in the browser with WebAudio: no audio files to download, cache or license,
 // and nothing fetched from a third party (docs/adr/0003). Every sound is a few short notes.
 
-export type SoundName = "right" | "wrong" | "streak" | "win" | "fanfare" | "sticker" | "tap" | "pair";
+export type SoundName = "right" | "wrong" | "streak" | "win" | "fanfare" | "sticker" | "tap" | "pair" | "door";
 
 interface Note {
   /** Hz. */
@@ -20,6 +20,13 @@ interface Note {
 // C major, so everything a child hears in a row sounds like one tune.
 const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5, E6 = 1318.5, G6 = 1568;
 
+// A magic door, the author's choice: the handle clicks softly, then bells climb as it swings open.
+const DOOR: Note[] = [
+  { f: 1500, at: 0, len: 0.035, to: 500, wave: "square", vol: 0.25 },
+  { f: 900, at: 0.07, len: 0.04, to: 260, wave: "square", vol: 0.25 },
+  ...[C5, E5, G5, C6, E6, G6].map((f, i): Note => ({ f, at: 0.12 + i * 0.075, len: 0.35, wave: "sine", vol: 0.85 })),
+];
+
 const SOUNDS: Record<SoundName, Note[]> = {
   right: [{ f: E5, at: 0, len: 0.09 }, { f: C6, at: 0.08, len: 0.16 }],
   // Soft and low, never a buzzer: a wrong answer is a step, not a failure.
@@ -31,6 +38,7 @@ const SOUNDS: Record<SoundName, Note[]> = {
     { f: E6, at: 0.62, len: 0.12 }, { f: G6, at: 0.75, len: 0.4 }, { f: C6, at: 0.75, len: 0.4, vol: 0.5 },
   ],
   sticker: [{ f: G5, at: 0, len: 0.07 }, { f: E6, at: 0.08, len: 0.2, wave: "sine" }],
+  door: DOOR,
   tap: [{ f: 880, at: 0, len: 0.04, vol: 0.4 }],
   // A pair found in the memory game: two bright notes, one for each card, and a sparkle above
   // them, so it is told apart from an ordinary right answer.

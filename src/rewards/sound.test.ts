@@ -55,6 +55,12 @@ describe("playSound", () => {
     expect(FakeContext.instances[0].started).toHaveLength(4);
   });
 
+  it("has a magic door for going into a floor: a handle, then climbing bells", async () => {
+    const { playSound } = await load();
+    playSound("door");
+    expect(FakeContext.instances[0].started).toHaveLength(8);
+  });
+
   it("waits for suspended audio to resume, then plays", async () => {
     FakeContext.startState = "suspended";
     const { playSound } = await load();

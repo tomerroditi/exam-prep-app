@@ -696,6 +696,10 @@ table.roster input.text{min-block-size:44px;inline-size:100%}
 .b5-floor.f0,.b5-floor.f2{inline-size:100%}
 .b5-floor .num{flex:none;display:grid;place-items:center;inline-size:54px;block-size:54px;border-radius:50%;background:#fffaf2;border:3px solid #e6b84f;font-family:var(--font-head);font-size:28px}
 .b5-floor .text{display:flex;flex-direction:column;gap:2px;flex:1;min-inline-size:0}.b5-floor .text b{font-family:var(--font-head);font-weight:400;font-size:22px;line-height:1.15}.b5-floor small{font-size:15px;line-height:1.3;color:var(--ink)}
+.b5-fdoor{flex:none;position:relative;inline-size:54px;block-size:76px;border:4px solid #a98ff0;border-block-end-width:0;border-radius:27px 27px 4px 4px;background:linear-gradient(#fff6c9,#ffd76a);perspective:260px}
+.b5-fdoor>span{position:absolute;inset:0;display:grid;place-items:center;border-radius:23px 23px 0 0;background:#fffaf2;box-shadow:inset 0 0 0 3px #e6b84f;font-family:var(--font-head);font-size:28px;line-height:1;transform-origin:100% 50%;transition:transform .6s ease}
+.b5-fdoor>span::after{content:"";position:absolute;left:7px;top:60%;inline-size:7px;block-size:7px;border-radius:50%;background:#a98ff0}
+.b5-fdoor.open>span{transform:rotateY(82deg)}
 .b5-done{font-size:24px}
 button.b5-floor{box-shadow:0 0 0 3px #fff,0 6px 14px rgba(91,42,122,.22);position:relative}
 .b5-floor.locked{--gold:#ecd9a6}.b5-floor.locked .num{border-color:#ecd9a6;font-size:22px}.b5-floor.locked small{font-size:14px;color:var(--muted)}
