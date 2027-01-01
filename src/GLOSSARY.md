@@ -92,7 +92,7 @@ A child is compared only with themself, and nothing is stored to reward them (`d
 | **Mood** | How the mascot looks: idle, happy, cheering, thinking or encouraging. | `Mood` |
 | **Burst** | The stars that fly from a right answer. | `PlayFxProvider`, `usePlayFx().right` |
 | **Streak** | Right answers in a row inside one round. It grows the burst at 3, 5 and 8, and a wrong answer resets it quietly. Never a daily streak. | `PlayFxProvider` |
-| **Cue** | A reward sound, with a short vibration on phones. Made in the browser, played only when the class sound is on and the device is not muted. | `useRewards().cue`, `rewards/sound.ts` |
+| **Cue** | A reward sound, with a short vibration on phones. Made in the browser, played only when the class sound is on and the device is not muted. Going into a building or one of its floors plays the door cue. | `useRewards().cue`, `rewards/sound.ts` |
 | **Mute** | The child's own sound button. A device preference, kept on the device like the UI language. | `RewardsProvider` |
 | **Big moment** | The full-screen celebration when a level opens or a unit is finished. | `BigMoment` |
 | **Personal best** | A round that beats the child's own earlier best score in the same task and level. | `Finished.newBest` |

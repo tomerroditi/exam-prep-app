@@ -117,7 +117,7 @@ export function youtubeId(href: string): string {
 }
 const video = (v: { label: string; href: string }, emoji: string): Video => ({ label: v.label, youtubeId: youtubeId(v.href), emoji });
 export const SONG_VIDEO = video(raw.VIDEOS.song, "▶️");
-export const RHYME_VIDEOS = [video(raw.VIDEOS.rhymeMain, "🎤"), video(raw.VIDEOS.rhymeKids, "✍️")];
+export const RHYME_VIDEO = video(raw.VIDEOS.rhymeMain, "🎤");
 
 /** Same plural, ignoring spaces around it and Hebrew vowel marks, as on the author's worksheet. */
 export const samePlural = (typed: string, plural: string) => typed.trim().replace(/[\u0591-\u05C7]/g, "") === plural;

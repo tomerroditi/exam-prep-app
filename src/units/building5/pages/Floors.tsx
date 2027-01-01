@@ -13,7 +13,7 @@ import {
   REFERENT_TEXT,
   RHYME_LESSON_HTML,
   RHYME_REVEAL,
-  RHYME_VIDEOS,
+  RHYME_VIDEO,
   SENTENCE_STARTERS,
   SLIDES,
   SONG_REVEALS,
@@ -306,9 +306,7 @@ export function Floor3({ session, base }: FloorProps) {
                         <Html className="b5-lesson" html={RHYME_LESSON_HTML} />
                         <Reveal item={RHYME_REVEAL} />
                         <Html html={c("f3.rhymesVideos")} />
-                        {RHYME_VIDEOS.map((v) => (
-                          <VideoButton key={v.youtubeId} video={v} />
-                        ))}
+                        <VideoButton video={RHYME_VIDEO} />
                       </Panel>
                     ),
                   },

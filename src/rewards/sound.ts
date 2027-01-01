@@ -49,6 +49,44 @@ const SOUNDS: Record<SoundName, Note[]> = {
 const MASTER = 0.32;
 let audio: AudioContext | null = null;
 let unlocked = false;
+// The audio may have been taken from the page since it last played: see `watch`.
+let stale = false;
+let watching = false;
+/** The audio clock at the last tap, to notice audio that says it runs but stands still. */
+let lastTap: { clock: number; at: number } | null = null;
+
+/**
+ * An iPhone takes the sound away when a video plays, a song plays in a frame or a new tab, or the
+ * page goes to the background. Afterwards the old audio often stays silent, sometimes while
+ * claiming to run. So after any of these the next tap starts with new audio.
+ */
+function watch(): void {
+  if (watching || typeof document === "undefined") return;
+  watching = true;
+  const mark = () => {
+    stale = true;
+  };
+  document.addEventListener("visibilitychange", () => document.hidden && mark());
+  window.addEventListener("blur", mark);
+  // Media events do not bubble, but they can be caught on the way down.
+  for (const e of ["play", "pause", "ended"]) document.addEventListener(e, mark, true);
+}
+
+/** Lets go of audio that can no longer be trusted to sound. The next use makes a new one. */
+function dropDeadAudio(): void {
+  if (!audio) return;
+  const now = performance.now();
+  const stuck = audio.state === "running" && lastTap !== null && now - lastTap.at > 400 && audio.currentTime === lastTap.clock;
+  // "interrupted" is an iPhone's own state, which the type does not know.
+  const dead = (audio.state as string) === "interrupted" || audio.state === "closed";
+  if (stale || stuck || dead) {
+    void audio.close().catch(() => {});
+    audio = null;
+    unlocked = false;
+    lastTap = null;
+  } else if (lastTap === null || now - lastTap.at > 400) lastTap = { clock: audio.currentTime, at: now };
+  stale = false;
+}
 
 /** The page's one audio context, made on first use. */
 function context(): AudioContext {
@@ -59,6 +97,7 @@ function context(): AudioContext {
     const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
     if (session) session.type = "playback";
     audio = new AudioContext();
+    watch();
   }
   return audio;
 }
@@ -69,6 +108,7 @@ function context(): AudioContext {
  */
 export function unlockSound(): void {
   try {
+    dropDeadAudio();
     const ctx = context();
     if (ctx.state !== "running") void ctx.resume().catch(() => {});
     if (unlocked) return;
