@@ -295,8 +295,9 @@ function Sheet({ version, onBack, onFinish }: { version: TrailVersion; onBack: (
       ) : (
         <>
           <Note title={c("pass.score", { n: score })}>{c("trail.scoreNote")}</Note>
+          {/* Saved as points of 100: a count of questions would tell which sheet it was. */}
           <div className="footer">
-            <button type="button" className="btn primary" onClick={() => onFinish({ correct: items.filter((it, i) => points[i] === worthOf(it)).length, total: items.length, score, topics: topics.current })}>
+            <button type="button" className="btn primary" onClick={() => onFinish({ correct: score, total: 100, score, topics: topics.current })}>
               {c("check.toSummary")}
             </button>
           </div>

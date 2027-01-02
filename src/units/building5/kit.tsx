@@ -56,5 +56,5 @@ export const building5Kit: UnitKit = {
   },
   // A floor is not a difficulty level, so the building offers no bonus games for now.
   mixedQuestions: () => [],
-  resultUnit: (activityId) => c(activityId === "journal" ? "finish.unitFields" : activityId === "timeline" ? "finish.unitInPlace" : "finish.unitCorrect"),
+  resultUnit: (activityId) => c(activityId === "trail" ? "trail.unitPoints" : activityId === "journal" ? "finish.unitFields" : activityId === "timeline" ? "finish.unitInPlace" : "finish.unitCorrect"),
 };
