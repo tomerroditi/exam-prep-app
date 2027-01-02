@@ -443,7 +443,7 @@ export function Floor4({ session, base }: FloorProps) {
           {
             label: <StepLabel n={3} name={c("steps.group")} />,
             content: (
-              <GroupTask work={work} onChange={setWork} />
+              <GroupTask session={session} work={work} onChange={setWork} />
             ),
           },
         ]}
