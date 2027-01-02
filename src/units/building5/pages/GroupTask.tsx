@@ -8,11 +8,13 @@ import { GROUP_CHECKLIST, GROUP_ROLES, GROUP_RUBRIC, GROUP_STEPS, SENTENCE_START
 import { c } from "../../../content/building5/strings";
 import { SendToTeacher } from "../../kit/building/SendToTeacher";
 import { Checklist, Note, Panel } from "../../kit/building/widgets";
+import type { Session } from "../../../data/types";
+import { GroupDone } from "./GroupDone";
 import { hasWriting, MAX_STATIONS, MIN_STATIONS, missingIn, withStarter, type GroupWork, type Station } from "../groupWork";
 
 const LEVELS = ["rubricOk", "rubricGood", "rubricGreat"] as const;
 
-export function GroupTask({ work, onChange }: { work: GroupWork; onChange: (work: GroupWork) => void }) {
+export function GroupTask({ session, work, onChange }: { session: Session; work: GroupWork; onChange: (work: GroupWork) => void }) {
   const { t } = useTranslation();
   const [checked, setChecked] = useState(false);
   // The station a tapped sentence opener goes into.
@@ -51,6 +53,9 @@ export function GroupTask({ work, onChange }: { work: GroupWork; onChange: (work
           <p>{c("group.goal")}</p>
           <button type="button" className="btn primary" onClick={toAnswers}>
             {c("group.toAnswers")}
+          </button>{" "}
+          <button type="button" className="btn" onClick={() => document.getElementById("group-done")?.scrollIntoView({ block: "center" })}>
+            {c("group.toDone")}
           </button>
         </div>
         <div className="group-station s0">
@@ -171,6 +176,7 @@ export function GroupTask({ work, onChange }: { work: GroupWork; onChange: (work
           ))}
         <p className="sub">{c("group.notSaved")}</p>
       </Panel>
+      <GroupDone session={session} groupmates={work.names.map((n) => n.trim()).filter(Boolean).join(", ")} />
       {guard}
     </>
   );

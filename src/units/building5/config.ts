@@ -1,6 +1,6 @@
 import type { KitActivity } from "../kit/types";
 
-export type ActivityId = "tap" | "gender" | "plural" | "concrete" | "passage" | "context" | "pass1" | "timeline" | "floor2" | "trail" | "pass3" | "journal";
+export type ActivityId = "tap" | "gender" | "plural" | "concrete" | "passage" | "context" | "pass1" | "timeline" | "floor2" | "trail" | "pass3" | "journal" | "group";
 
 export interface ActivityDef extends KitActivity {
   id: ActivityId;
@@ -23,6 +23,8 @@ export const ACTIVITIES: ActivityDef[] = [
   { id: "trail", floor: 2, icon: "🥾", bg: "#d9f2e6", color: "#7cc9a5", scored: true, wide: true },
   { id: "pass3", floor: 2, icon: "🚪", bg: "#e5dcf8", color: "#baa7e9", scored: true, wide: true },
   { id: "journal", floor: 3, icon: "📔", bg: "#fce2cf", color: "#f0bc8f", scored: true, wide: true },
+  // Not played: each child marks it as done at the end of the group task (pages/GroupDone.tsx).
+  { id: "group", floor: 3, icon: "🧑‍🤝‍🧑", bg: "#fff3c4", color: "#f5d76a", scored: true },
 ];
 
 /** The four floors are the unit's levels. */
