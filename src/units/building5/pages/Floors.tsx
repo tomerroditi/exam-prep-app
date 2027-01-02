@@ -4,17 +4,14 @@ import { Html } from "../../../components/ui";
 import {
   FLOOR1_LESSON_HTML,
   FLOOR3_LESSON_HTML,
-  GROUP_CHECKLIST,
   GROUP_ROLES,
   GROUP_RUBRIC,
-  GROUP_STEPS,
   MEDIA,
   REFERENT_REVEALS,
   REFERENT_TEXT,
   RHYME_LESSON_HTML,
   RHYME_REVEAL,
   RHYME_VIDEO,
-  SENTENCE_STARTERS,
   SLIDES,
   SONG_REVEALS,
   SONG_VIDEO,
@@ -26,10 +23,11 @@ import { TRAIL_SHEETS } from "../../../content/building5/trail";
 import { usePreview } from "../../../app/session";
 import { TrailText } from "../activities/Trail";
 import { NOUNS_GAME_UNIT, WORKSHEET } from "../config";
+import { emptyWork } from "../groupWork";
+import { GroupTask } from "./GroupTask";
 import { FinishFloor } from "../../kit/building/FinishFloor";
 import type { FloorProps } from "../../kit/building/types";
 import {
-  Checklist,
   AskedPassage,
   Lyrics,
   siblingUnit,
@@ -391,33 +389,12 @@ export function Floor3({ session, base }: FloorProps) {
   );
 }
 
-/** The group's names, one per role, as on the author's page. Typed names stay on this screen only. */
-function GroupNames() {
-  const [names, setNames] = useState<string[]>(["", "", "", ""]);
-  return (
-    <div className="b5-names">
-      {names.map((name, i) => (
-        <label key={i} className="field">
-          <span>{c("f4.member", { n: i + 1, role: GROUP_ROLES[i].name })}</span>
-          <input
-            className="text"
-            dir="auto"
-            autoComplete="off"
-            value={name}
-            onChange={(e) =>
-              setNames((old) =>
-                old.map((v, k) => (k === i ? e.target.value : v)),
-              )
-            }
-          />
-        </label>
-      ))}
-    </div>
-  );
-}
-
 /** Floor 4, writing: what a travel journal is, the child's own journal, and the group task. */
 export function Floor4({ session, base }: FloorProps) {
+  // Kept here, so looking at another step does not lose what the group wrote.
+  const [work, setWork] = useState(() =>
+    emptyWork(GROUP_ROLES.length, GROUP_RUBRIC.length),
+  );
   return (
     <>
       <Tabs
@@ -466,74 +443,7 @@ export function Floor4({ session, base }: FloorProps) {
           {
             label: <StepLabel n={3} name={c("steps.group")} />,
             content: (
-              <Panel title={c("f4.groupTitle")}>
-                <p>{c("f4.groupIntro")}</p>
-                <p className="sub">{c("f4.rolesSub")}</p>
-                <h4>{c("f4.rolesTitle")}</h4>
-                <ul className="b5-roles">
-                  {GROUP_ROLES.map((r) => (
-                    <li key={r.name}>
-                      <b>
-                        {r.emoji} {r.name}
-                      </b>
-                      <span>{r.desc}</span>
-                    </li>
-                  ))}
-                </ul>
-                <GroupNames />
-                <p className="sub">{c("f4.stepsSub")}</p>
-                <h4>{c("f4.stepsTitle")}</h4>
-                <ol>
-                  {GROUP_STEPS.map((s) => (
-                    <li key={s}>{s}</li>
-                  ))}
-                </ol>
-                <p className="sub">{c("f4.stepsMark")}</p>
-                <Checklist
-                  items={GROUP_STEPS.map((_, i) => c("f4.stepN", { n: i + 1 }))}
-                />
-                <p className="sub">{c("f4.startersSub")}</p>
-                <h4>{c("f4.startersTitle")}</h4>
-                <ul className="chips">
-                  {SENTENCE_STARTERS.map((s) => (
-                    <li key={s} className="chip">
-                      {s}
-                    </li>
-                  ))}
-                </ul>
-                <p className="sub">{c("f4.checklistSub")}</p>
-                <h4>{c("f4.checklistTitle")}</h4>
-                <Checklist items={GROUP_CHECKLIST} />
-                <p className="sub">{c("f4.notSaved")}</p>
-                <p className="sub">{c("f4.rubricSub")}</p>
-                <h4>{c("f4.rubricTitle")}</h4>
-                <p>{c("f4.rubricIntro")}</p>
-                <div className="table-wrap">
-                  <table className="b5-table">
-                    <thead>
-                      <tr>
-                        <th />
-                        <th>{c("f4.rubricOk")}</th>
-                        <th>{c("f4.rubricGood")}</th>
-                        <th>{c("f4.rubricGreat")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {GROUP_RUBRIC.map((r) => (
-                        <tr key={r.what}>
-                          <th>{r.what}</th>
-                          <td>{r.ok}</td>
-                          <td>{r.good}</td>
-                          <td>{r.great}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <div className="tip blue">
-                  <b>{c("f4.tipTitle")}</b> {c("f4.tip")}
-                </div>
-              </Panel>
+              <GroupTask work={work} onChange={setWork} />
             ),
           },
         ]}

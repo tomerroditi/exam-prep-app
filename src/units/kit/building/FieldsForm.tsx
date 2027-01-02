@@ -3,6 +3,7 @@ import { usePlayFx } from "../../../rewards/PlayFx";
 import type { ActivityProps } from "../types";
 import { answerWords, missingSubjects, wordCount, type Subject } from "./answerCheck";
 import { useBuilding } from "./context";
+import { SendToTeacher } from "./SendToTeacher";
 import { Note } from "./widgets";
 
 export interface Field {
@@ -31,7 +32,7 @@ export const partProblem = (f: Field, text: string): "short" | "pick" | null => 
  * it: none may be empty, and each says what it still needs. What they write stays on this screen and is never saved: the saved attempt
  * says only how many parts were filled, and a full form finishes the floor.
  */
-export default function FieldsForm({ fields: JOURNAL_FIELDS, topic, onFinish }: ActivityProps & { fields: Field[]; topic: string }) {
+export default function FieldsForm({ fields: JOURNAL_FIELDS, topic, send, onFinish }: ActivityProps & { fields: Field[]; topic: string; /** Offer to send the writing to the teacher. */ send?: boolean }) {
   const { c } = useBuilding().kit;
   const cheer = usePlayFx();
   const [values, setValues] = useState<Record<string, string>>({});
@@ -78,13 +79,14 @@ export default function FieldsForm({ fields: JOURNAL_FIELDS, topic, onFinish }: 
           ) : (
             <Note title={c("journal.full")}>{c("journal.fullBody")}</Note>
           )}
+          {send && <SendToTeacher strings="send" parts={JOURNAL_FIELDS.map((f) => ({ label: f.label, text: values[f.key] ?? "" }))} />}
           <div className="footer">
             {tips.length > 0 && (
               <button type="button" className="btn" onClick={() => setChecked(false)}>
                 {c("journal.improve")}
               </button>
             )}
-            <button type="button" className="btn primary" onClick={() => onFinish({ correct: JOURNAL_FIELDS.length, total: JOURNAL_FIELDS.length, topics: { [topic]: { ok: 1, bad: 0 } } })}>
+            <button type="button" className="btn primary" onClick={() => onFinish({ correct: JOURNAL_FIELDS.length, total: JOURNAL_FIELDS.length, topics: { [topic]: { ok: 1, bad: 0 } }, extra: send && <p className="sub">{c("send.onlyFull")}</p> })}>
               {c("check.toSummary")}
             </button>
           </div>
