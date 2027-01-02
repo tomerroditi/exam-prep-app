@@ -13,7 +13,7 @@ import { ACTIVITIES, activity, type ActivityId } from "./config";
 import { RULES } from "./rules";
 
 const Pass1 = (props: ActivityProps) => <PassQuiz {...props} questions={PASS_LASHON} passKey="pass.pass1" failKey="pass.fail1" />;
-const Journal = (props: ActivityProps) => <FieldsForm {...props} fields={JOURNAL_FIELDS} topic="journal" />;
+const Journal = (props: ActivityProps) => <FieldsForm {...props} fields={JOURNAL_FIELDS} topic="journal" send />;
 const Pass3 = (props: ActivityProps) => <PassQuiz {...props} questions={PASS_SHIR} passKey="pass.pass3" failKey="pass.fail3" fold={(first) => first && <SideTexts texts={[{ label: c("f3.showSong"), content: <Lyrics beside /> }]} />} />;
 
 // "floor2" is not played: it is the button at the end of floor 2 (pages/Floors.tsx).
