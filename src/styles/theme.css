@@ -788,7 +788,7 @@ button.b5-floor{box-shadow:0 0 0 3px #fff,0 6px 14px rgba(91,42,122,.22);positio
 .b5 .b5-ws-row{margin-block-end:14px}
 .b5-send{margin-block:12px;padding:14px 16px;border-radius:16px;background:#e3f8e8;border:2px solid #6fd18a;text-align:center}.b5-send p{margin:6px 0 10px}
 /* Building 5, floor 4: the group task. Each station has its own colour, as the steps ask. */
-.group-goal{margin-block-end:14px;padding:14px 16px;border-radius:18px;background:#fff3c4;border:3px solid #f5d76a}.group-goal>b{font-size:1.2em}.group-goal p,.group-station>p{margin:4px 0 0}
+.group-goal{margin-block-end:14px;padding:14px 16px;border-radius:18px;background:#fff3c4;border:3px solid #f5d76a}.group-goal>b{font-size:1.2em}.group-goal .btn{margin-block-start:12px}.group-goal p,.group-station>p{margin:4px 0 0}
 .group-where{margin:6px 0 0;padding-inline-start:4px;list-style:none;display:grid;gap:6px}
 .group-role{background:#fff8cc;border-radius:14px;padding:12px}.group-role>span{display:block;font-size:15px;margin-block:2px 8px}
 .group-station{margin:0 0 14px;padding:10px 14px 14px;border:3px solid var(--st);border-radius:18px;background:#fff}

@@ -29,6 +29,11 @@ export function GroupTask({ work, onChange }: { work: GroupWork; onChange: (work
     setStation(i, { sentence: withStarter(work.stations[i].sentence, starter) });
     document.getElementById(`group-s-${i}`)?.focus();
   };
+  const toAnswers = () => {
+    const first = document.getElementById("group-p-0");
+    first?.focus({ preventScroll: true });
+    first?.closest("fieldset")?.scrollIntoView({ block: "center" });
+  };
   const message = [
     { label: c("group.nameLabel"), text: work.groupName },
     { label: c("group.members"), text: work.names.map((n, i) => (n.trim() ? `${GROUP_ROLES[i].name}: ${n.trim()}` : "")).filter(Boolean).join("\n") },
@@ -44,6 +49,9 @@ export function GroupTask({ work, onChange }: { work: GroupWork; onChange: (work
         <div className="group-goal">
           <b>{c("group.goalTitle")}</b>
           <p>{c("group.goal")}</p>
+          <button type="button" className="btn primary" onClick={toAnswers}>
+            {c("group.toAnswers")}
+          </button>
         </div>
         <div className="group-station s0">
           <b>{c("group.exampleTitle")}</b>
@@ -102,11 +110,11 @@ export function GroupTask({ work, onChange }: { work: GroupWork; onChange: (work
             <legend>{c("group.station", { n: i + 1 })}</legend>
             <label className="field">
               <span>{c("group.place")}</span>
-              <input className="text" dir="auto" autoComplete="off" value={s.place} onChange={(e) => setStation(i, { place: e.target.value })} />
+              <input id={`group-p-${i}`} className="text" dir="auto" autoComplete="off" placeholder={c("group.placeHint")} value={s.place} onChange={(e) => setStation(i, { place: e.target.value })} />
             </label>
             <label className="field">
               <span>{c("group.sentence")}</span>
-              <textarea id={`group-s-${i}`} className="text" dir="auto" rows={2} value={s.sentence} onChange={(e) => setStation(i, { sentence: e.target.value })} />
+              <textarea id={`group-s-${i}`} className="text" dir="auto" rows={2} placeholder={c("group.sentenceHint")} value={s.sentence} onChange={(e) => setStation(i, { sentence: e.target.value })} />
             </label>
           </fieldset>
         ))}
