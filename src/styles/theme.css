@@ -786,6 +786,7 @@ button.b5-floor{box-shadow:0 0 0 3px #fff,0 6px 14px rgba(91,42,122,.22);positio
 .b5 .b5-starters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px;padding:0;list-style:none}
 .b5 .b5-starter{background:#fff0a0;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600}
 .b5 .b5-ws-row{margin-block-end:14px}
+.b5-send{margin-block:12px;padding:14px 16px;border-radius:16px;background:#e3f8e8;border:2px solid #6fd18a;text-align:center}.b5-send p{margin:6px 0 10px}
 /* A text or a song kept in sight above the questions. */
 .side-texts{position:sticky;inset-block-start:0;z-index:5;margin-block:10px 16px;padding:8px;background:#fff;border:2px solid #d9cdf7;border-radius:16px;box-shadow:0 6px 16px rgba(60,60,110,.16)}
 .side-texts-bar{display:flex;flex-wrap:wrap;gap:8px}.side-texts-bar .btn{flex:1 1 0;min-block-size:44px}

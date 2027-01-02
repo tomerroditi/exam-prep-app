@@ -3,6 +3,7 @@ import { usePlayFx } from "../../../rewards/PlayFx";
 import type { ActivityProps } from "../types";
 import { answerWords, missingSubjects, wordCount, type Subject } from "./answerCheck";
 import { useBuilding } from "./context";
+import { shareText, writingText, type ShareOutcome } from "./shareText";
 import { Note } from "./widgets";
 
 export interface Field {
@@ -26,12 +27,28 @@ const named = (text: string, names: string[]) => {
 /** What is wrong with a part that has something written in it. */
 export const partProblem = (f: Field, text: string): "short" | "pick" | null => (f.oneOf && !named(text, f.oneOf) ? "pick" : f.minWords && wordCount(text) < f.minWords ? "short" : null);
 
+/** Sends what the child wrote to the teacher, by an app the child picks. Its words are the unit's `send.*`. */
+function SendToTeacher({ parts }: { parts: { label: string; text: string }[] }) {
+  const { c } = useBuilding().kit;
+  const [outcome, setOutcome] = useState<ShareOutcome | null>(null);
+  return (
+    <div className="b5-send">
+      <b>{c("send.title")}</b>
+      <p>{c("send.body")}</p>
+      <button type="button" className="btn primary" onClick={() => void shareText(writingText(c("send.heading"), parts)).then(setOutcome)}>
+        {c("send.button")}
+      </button>
+      {outcome && outcome !== "cancelled" && <p role="status">{c(`send.${outcome}`)}</p>}
+    </div>
+  );
+}
+
 /**
  * A floor 4 writing form (a travel journal, a story): the child fills in every part and checks
  * it: none may be empty, and each says what it still needs. What they write stays on this screen and is never saved: the saved attempt
  * says only how many parts were filled, and a full form finishes the floor.
  */
-export default function FieldsForm({ fields: JOURNAL_FIELDS, topic, onFinish }: ActivityProps & { fields: Field[]; topic: string }) {
+export default function FieldsForm({ fields: JOURNAL_FIELDS, topic, send, onFinish }: ActivityProps & { fields: Field[]; topic: string; /** Offer to send the writing to the teacher. */ send?: boolean }) {
   const { c } = useBuilding().kit;
   const cheer = usePlayFx();
   const [values, setValues] = useState<Record<string, string>>({});
@@ -78,13 +95,14 @@ export default function FieldsForm({ fields: JOURNAL_FIELDS, topic, onFinish }: 
           ) : (
             <Note title={c("journal.full")}>{c("journal.fullBody")}</Note>
           )}
+          {send && <SendToTeacher parts={JOURNAL_FIELDS.map((f) => ({ label: f.label, text: values[f.key] ?? "" }))} />}
           <div className="footer">
             {tips.length > 0 && (
               <button type="button" className="btn" onClick={() => setChecked(false)}>
                 {c("journal.improve")}
               </button>
             )}
-            <button type="button" className="btn primary" onClick={() => onFinish({ correct: JOURNAL_FIELDS.length, total: JOURNAL_FIELDS.length, topics: { [topic]: { ok: 1, bad: 0 } } })}>
+            <button type="button" className="btn primary" onClick={() => onFinish({ correct: JOURNAL_FIELDS.length, total: JOURNAL_FIELDS.length, topics: { [topic]: { ok: 1, bad: 0 } }, extra: send && <p className="sub">{c("send.onlyFull")}</p> })}>
               {c("check.toSummary")}
             </button>
           </div>

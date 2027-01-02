@@ -71,7 +71,9 @@ child.
   her rubrics. One sheet is adapted for children in the inclusion programme: a child's screen calls
   them sheet A and sheet B, the child opens the one the teacher told them, and the saved attempt does
   not say which it was. The printed sheets are open to everyone; the answer keys show in the
-  teacher's preview only.
+  teacher's preview only. The travel journal can be sent to the teacher: a button opens the device's
+  own share sheet with the text (or copies it), the child picks the app, and the app itself neither
+  sends nor saves what was written.
   Building 4 follows the same template (`src/units/kit/building/`): its referents game is the
   referents unit, Lior Shaham's three printables (the "about me" card, the song's task cards, the
   bird research sheets) ship with it and carry her credit, and its two lesson videos play in
