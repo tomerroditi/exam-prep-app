@@ -22,6 +22,9 @@ import {
   NOUNS_VIDEO,
 } from "../../../content/building5";
 import { c } from "../../../content/building5/strings";
+import { TRAIL_SHEETS } from "../../../content/building5/trail";
+import { usePreview } from "../../../app/session";
+import { TrailText } from "../activities/Trail";
 import { NOUNS_GAME_UNIT, WORKSHEET } from "../config";
 import { FinishFloor } from "../../kit/building/FinishFloor";
 import type { FloorProps } from "../../kit/building/types";
@@ -33,6 +36,7 @@ import {
   Panel,
   PrintLink,
   Reveal,
+  SideTexts,
   Slideshow,
   StepLabel,
   Tabs,
@@ -262,7 +266,24 @@ export function Floor2({ session, base, done }: FloorProps) {
   );
 }
 
-/** Floor 3, reading: the song, rhymes, questions on the song, then the pass quiz. */
+/** For the class's teacher only (in the preview): both sheets and their answer keys, to print. */
+function TrailTeacherFiles() {
+  if (!usePreview()) return null;
+  return (
+    <Panel title={c("trail.teacherTitle")} tint="blue">
+      <p>{c("trail.teacherIntro")}</p>
+      {(["full", "adapted"] as const).map((v) => (
+        <div key={v} className="trail-files">
+          <b>{c(`trail.${v}Files`)}</b>
+          <PrintLink href={TRAIL_SHEETS[v].pdf}>{c("trail.fileQuestions")}</PrintLink>
+          <PrintLink href={TRAIL_SHEETS[v].keyPdf}>{c("trail.fileKey")}</PrintLink>
+        </div>
+      ))}
+    </Panel>
+  );
+}
+
+/** Floor 3, reading: the song, rhymes, questions on the song, a text with its questions, then the pass quiz. */
 export function Floor3({ session, base }: FloorProps) {
   return (
     <Tabs
@@ -319,6 +340,9 @@ export function Floor3({ session, base }: FloorProps) {
           label: <StepLabel n={2} name={c("steps.practice")} />,
           content: (
             <Panel title={c("f3.practiceTitle")}>
+              <SideTexts
+                texts={[{ label: c("f3.showSong"), content: <Lyrics beside /> }]}
+              />
               {SONG_REVEALS.map((r) => (
                 <Reveal key={r.q} item={r} />
               ))}
@@ -326,7 +350,33 @@ export function Floor3({ session, base }: FloorProps) {
           ),
         },
         {
-          label: <StepLabel n={3} name={c("steps.pass")} />,
+          label: <StepLabel n={3} name={c("trail.step")} />,
+          content: (
+            <>
+              <TrailTeacherFiles />
+              <Panel title={c("trail.readTitle")}>
+                <p>{c("trail.readIntro")}</p>
+                <TrailText />
+              </Panel>
+              <Panel title={c("trail.questionsTitle")}>
+                <p>{c("trail.questionsIntro")}</p>
+                <div className="acts">
+                  <TaskCard id="trail" session={session} base={base} />
+                </div>
+                <p className="sub">{c("trail.printIntro")}</p>
+                <div className="footer">
+                  {(["full", "adapted"] as const).map((v) => (
+                    <PrintLink key={v} href={TRAIL_SHEETS[v].pdf}>
+                      {c(`trail.${v}Print`)}
+                    </PrintLink>
+                  ))}
+                </div>
+              </Panel>
+            </>
+          ),
+        },
+        {
+          label: <StepLabel n={4} name={c("steps.pass")} />,
           content: (
             <Panel title={c("f3.passTitle")}>
               <p>{c("f3.passIntro")}</p>

@@ -5,15 +5,16 @@ import { c, cList } from "../../content/building5/strings";
 import type { ActivityProps, UnitKit } from "../kit/types";
 import FieldsForm from "../kit/building/FieldsForm";
 import PassQuiz from "../kit/building/PassQuiz";
-import { LyricsFold } from "../kit/building/widgets";
+import { Lyrics, SideTexts } from "../kit/building/widgets";
 import Timeline from "./activities/Timeline";
+import Trail from "./activities/Trail";
 import { ConcreteSheet, ContextSheet, GenderSheet, PassageNouns, PluralSheet, TapNouns } from "./activities/Sheets";
 import { ACTIVITIES, activity, type ActivityId } from "./config";
 import { RULES } from "./rules";
 
 const Pass1 = (props: ActivityProps) => <PassQuiz {...props} questions={PASS_LASHON} passKey="pass.pass1" failKey="pass.fail1" />;
 const Journal = (props: ActivityProps) => <FieldsForm {...props} fields={JOURNAL_FIELDS} topic="journal" />;
-const Pass3 = (props: ActivityProps) => <PassQuiz {...props} questions={PASS_SHIR} passKey="pass.pass3" failKey="pass.fail3" fold={() => <LyricsFold />} />;
+const Pass3 = (props: ActivityProps) => <PassQuiz {...props} questions={PASS_SHIR} passKey="pass.pass3" failKey="pass.fail3" fold={(first) => first && <SideTexts texts={[{ label: c("f3.showSong"), content: <Lyrics beside /> }]} />} />;
 
 // "floor2" is not played: it is the button at the end of floor 2 (pages/Floors.tsx).
 const PLAYED: Partial<Record<ActivityId, ComponentType<ActivityProps>>> = {
@@ -25,6 +26,7 @@ const PLAYED: Partial<Record<ActivityId, ComponentType<ActivityProps>>> = {
   context: ContextSheet,
   pass1: Pass1,
   timeline: Timeline,
+  trail: Trail,
   pass3: Pass3,
   journal: Journal,
 };

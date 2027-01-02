@@ -251,13 +251,13 @@ export function VideoCard({ title, src, poster, length, playLabel, credit }: { t
   );
 }
 
-/** The song, verse by verse. */
-export function Lyrics() {
+/** The song, verse by verse. `beside` the questions it starts straight with the words. */
+export function Lyrics({ beside }: { beside?: boolean }) {
   const lyrics = useBuilding().lyrics;
   if (!lyrics) return null;
   return (
     <div className="b5-lyrics">
-      <p className="b5-stanza-explainer">💡 {lyrics.explainer}</p>
+      {!beside && <p className="b5-stanza-explainer">💡 {lyrics.explainer}</p>}
       {lyrics.stanzas.map((s, i) => (
         <div key={i} className={`b5-stanza ${s.kind}`}>
           <span className="b5-stanza-label">
@@ -280,6 +280,32 @@ export function LyricsFold() {
       <summary>{c("lyrics.show")}</summary>
       <Lyrics />
     </details>
+  );
+}
+
+/**
+ * Texts to keep in sight while answering: a bar of buttons that stays at the top of the screen, and
+ * the chosen text under it, scrolling on its own while the questions scroll below.
+ */
+export function SideTexts({ texts }: { texts: { label: string; content: ReactNode }[] }) {
+  const c = useC();
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <div className="side-texts">
+      <div className="side-texts-bar">
+        {texts.map((text, i) => (
+          <button key={i} type="button" className={`btn small ${open === i ? "sel" : ""}`} aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
+            {open === i ? c("lyrics.hide", { label: text.label }) : text.label}
+          </button>
+        ))}
+      </div>
+      {open !== null && (
+        // Focusable, so the text can be scrolled from the keyboard.
+        <div key={open} className="side-texts-body" role="region" aria-label={texts[open].label} tabIndex={0}>
+          {texts[open].content}
+        </div>
+      )}
+    </div>
   );
 }
 
