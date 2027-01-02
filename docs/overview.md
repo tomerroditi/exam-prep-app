@@ -67,6 +67,11 @@ child.
   and the timeline activity and sheet credited to Lior Shaham. Her lesson video plays in the page
   (`VideoCard`; see "Content and media"). The printables and pictures ship with the unit's
   pages for now (`src/content/building5/media/`) and move to R2 once media is served from there.
+  Floor 3 also has her text on the Israel Trail with two sheets of questions, checked on the screen by
+  her rubrics. One sheet is adapted for children in the inclusion programme: a child's screen calls
+  them sheet A and sheet B, the child opens the one the teacher told them, and the saved attempt does
+  not say which it was. The printed sheets are open to everyone; the answer keys show in the
+  teacher's preview only.
   Building 4 follows the same template (`src/units/kit/building/`): its referents game is the
   referents unit, Lior Shaham's three printables (the "about me" card, the song's task cards, the
   bird research sheets) ship with it and carry her credit, and its two lesson videos play in

@@ -19,7 +19,7 @@ export const CONTENT_LOCALE = "he";
 export const CONTENT_DIR = "rtl";
 
 /** What an answer practises: what is tallied and reported to the teacher. */
-export type Topic = "noun" | "gender" | "plural" | "concrete" | "proper" | "context" | "detail" | "reference" | "rhyme" | "verb" | "absurd" | "journal" | "sequence";
+export type Topic = "noun" | "gender" | "plural" | "concrete" | "proper" | "context" | "detail" | "reference" | "rhyme" | "verb" | "absurd" | "journal" | "sequence" | "textDetail" | "infer" | "explain";
 
 /** A multiple-choice question of a pass quiz: `correct` is the index of the right option. */
 export interface PassQuestion {
