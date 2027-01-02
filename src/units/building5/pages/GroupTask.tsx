@@ -41,6 +41,15 @@ export function GroupTask({ work, onChange }: { work: GroupWork; onChange: (work
   return (
     <>
       <Panel title={c("f4.groupTitle")}>
+        <div className="group-goal">
+          <b>{c("group.goalTitle")}</b>
+          <p>{c("group.goal")}</p>
+        </div>
+        <div className="group-station s0">
+          <b>{c("group.exampleTitle")}</b>
+          <p>{c("group.examplePlace")}</p>
+          <p>{c("group.exampleSentence")}</p>
+        </div>
         <p>{c("group.intro")}</p>
         <div className="tip blue">
           <b>{c("group.whereTitle")}</b>
