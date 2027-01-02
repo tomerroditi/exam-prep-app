@@ -728,7 +728,7 @@ button.b5-floor{box-shadow:0 0 0 3px #fff,0 6px 14px rgba(91,42,122,.22);positio
 .b5-q{border:none;padding:0;margin:0 0 16px}.b5-q legend{font-weight:700;margin-block-end:6px;padding:0}
 .opt.picked{border-color:var(--primary);background:#fff}
 .b5-words{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px 14px}.b5-words .tok{min-block-size:44px;padding:4px 10px;border:2px solid var(--line);background:#fff}
-.b5-checklist{list-style:none;padding:0}.b5-checklist label{display:flex;align-items:center;gap:8px;min-block-size:44px}.b5-checklist input{inline-size:22px;block-size:22px}
+.b5-checklist{list-style:none;padding:0}.b5-checklist label{display:flex;align-items:center;gap:8px;min-block-size:44px}.b5-checklist input{flex:none;inline-size:22px;block-size:22px}.b5-checklist li+li{margin-block-start:8px}
 .b5-roles{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.b5-roles li{background:#fff8cc;border-radius:12px;padding:8px 10px}.b5-roles b,.b5-roles span{display:block}
 .b5 .chips{list-style:none;padding:0}
 .b5-credit{text-align:center;margin-block-start:14px}
@@ -787,6 +787,15 @@ button.b5-floor{box-shadow:0 0 0 3px #fff,0 6px 14px rgba(91,42,122,.22);positio
 .b5 .b5-starter{background:#fff0a0;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600}
 .b5 .b5-ws-row{margin-block-end:14px}
 .b5-send{margin-block:12px;padding:14px 16px;border-radius:16px;background:#e3f8e8;border:2px solid #6fd18a;text-align:center}.b5-send p{margin:6px 0 10px}
+/* Building 5, floor 4: the group task. Each station has its own colour, as the steps ask. */
+.group-where{margin:6px 0 0;padding-inline-start:4px;list-style:none;display:grid;gap:6px}
+.group-role{background:#fff8cc;border-radius:14px;padding:12px}.group-role>span{display:block;font-size:15px;margin-block:2px 8px}
+.group-station{margin:0 0 14px;padding:10px 14px 14px;border:3px solid var(--st);border-radius:18px;background:#fff}
+.group-station legend{padding:2px 14px;border-radius:99px;background:var(--st);color:#2e2e52;font-weight:700}
+.group-station.current{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--st)}
+.group-station.s0{--st:#ffc28a}.group-station.s1{--st:#9fdcb0}.group-station.s2{--st:#9fd3f2}.group-station.s3{--st:#f7b3cb}.group-station.s4{--st:#c9b8f5}.group-station.s5{--st:#f5d76a}
+.group-mark{margin-block:0 16px}.group-mark>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-block-start:6px}
+.group-mark .opt{display:flex;flex-direction:column;gap:2px;font-size:15px;font-weight:400}
 /* A text or a song kept in sight above the questions. */
 .side-texts{position:sticky;inset-block-start:0;z-index:5;margin-block:10px 16px;padding:8px;background:#fff;border:2px solid #d9cdf7;border-radius:16px;box-shadow:0 6px 16px rgba(60,60,110,.16)}
 .side-texts-bar{display:flex;flex-wrap:wrap;gap:8px}.side-texts-bar .btn{flex:1 1 0;min-block-size:44px}

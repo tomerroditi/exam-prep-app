@@ -3,7 +3,7 @@ import { usePlayFx } from "../../../rewards/PlayFx";
 import type { ActivityProps } from "../types";
 import { answerWords, missingSubjects, wordCount, type Subject } from "./answerCheck";
 import { useBuilding } from "./context";
-import { shareText, writingText, type ShareOutcome } from "./shareText";
+import { SendToTeacher } from "./SendToTeacher";
 import { Note } from "./widgets";
 
 export interface Field {
@@ -26,22 +26,6 @@ const named = (text: string, names: string[]) => {
 };
 /** What is wrong with a part that has something written in it. */
 export const partProblem = (f: Field, text: string): "short" | "pick" | null => (f.oneOf && !named(text, f.oneOf) ? "pick" : f.minWords && wordCount(text) < f.minWords ? "short" : null);
-
-/** Sends what the child wrote to the teacher, by an app the child picks. Its words are the unit's `send.*`. */
-function SendToTeacher({ parts }: { parts: { label: string; text: string }[] }) {
-  const { c } = useBuilding().kit;
-  const [outcome, setOutcome] = useState<ShareOutcome | null>(null);
-  return (
-    <div className="b5-send">
-      <b>{c("send.title")}</b>
-      <p>{c("send.body")}</p>
-      <button type="button" className="btn primary" onClick={() => void shareText(writingText(c("send.heading"), parts)).then(setOutcome)}>
-        {c("send.button")}
-      </button>
-      {outcome && outcome !== "cancelled" && <p role="status">{c(`send.${outcome}`)}</p>}
-    </div>
-  );
-}
 
 /**
  * A floor 4 writing form (a travel journal, a story): the child fills in every part and checks
@@ -95,7 +79,7 @@ export default function FieldsForm({ fields: JOURNAL_FIELDS, topic, send, onFini
           ) : (
             <Note title={c("journal.full")}>{c("journal.fullBody")}</Note>
           )}
-          {send && <SendToTeacher parts={JOURNAL_FIELDS.map((f) => ({ label: f.label, text: values[f.key] ?? "" }))} />}
+          {send && <SendToTeacher strings="send" parts={JOURNAL_FIELDS.map((f) => ({ label: f.label, text: values[f.key] ?? "" }))} />}
           <div className="footer">
             {tips.length > 0 && (
               <button type="button" className="btn" onClick={() => setChecked(false)}>
